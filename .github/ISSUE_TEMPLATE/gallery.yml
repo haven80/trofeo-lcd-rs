@@ -39,6 +39,11 @@ body:
       label: Theme file (optional)
       description: Drag here the file "your-name.theme.txt" that the editor saved next to the picture ("Save my look as a theme file to attach"). Others can import it in the editor with "Import a theme file".
   - type: textarea
+    id: background_file
+    attributes:
+      label: Background picture (optional)
+      description: Drag here the file "your-name.background.jpg" that the editor saved next to the theme file, if your look uses a background picture. It becomes public too, so use a picture you may show. Put it in the same folder as the theme file, and "Import a theme file" takes it along.
+  - type: textarea
     id: notes
     attributes:
       label: Notes

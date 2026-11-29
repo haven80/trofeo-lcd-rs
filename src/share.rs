@@ -107,6 +107,47 @@ pub fn look_pairs(doc: &ConfDoc, fields: &[Field], dir: Option<&std::path::Path>
     out
 }
 
+/// What happened to the background picture when a look was saved as a theme or a theme file.
+#[derive(Debug, PartialEq)]
+pub enum Background {
+    /// The look has no background picture.
+    None,
+    /// A copy was written here.
+    Saved(PathBuf),
+    /// It has one, but it was not copied (a video or a GIF, a file that is gone, ...): why.
+    Left(String),
+}
+
+/// The picture the look uses as background: `background` of the configuration file, else the
+/// picture of the theme of your own that is in use. A relative path is taken from `conf_dir`.
+pub fn background_source(doc: &ConfDoc, conf_dir: &Path, themes_dir: Option<&Path>) -> Option<PathBuf> {
+    if let Some(v) = doc.get("background").filter(|v| doc.is_set("background") && !v.trim().is_empty()) {
+        let p = PathBuf::from(v.trim().trim_matches('"'));
+        return Some(if p.is_relative() { conf_dir.join(p) } else { p });
+    }
+    let name = doc.get("theme").map(|t| t.trim().to_ascii_lowercase()).filter(|t| !t.is_empty() && t != "none")?;
+    crate::themes::background_of(themes_dir?, &name)
+}
+
+/// Copies the background picture of the look next to a theme: `dir/<name>.background.jpg`,
+/// made smaller. A look without a picture removes an old one of the same name.
+pub fn save_background(doc: &ConfDoc, conf_dir: &Path, themes_dir: Option<&Path>, dir: &Path, name: &str) -> Background {
+    let Some(src) = background_source(doc, conf_dir, themes_dir) else {
+        crate::themes::remove_background(dir, name);
+        return Background::None;
+    };
+    if !src.is_file() {
+        return Background::Left(format!("{}: file not found", src.display()));
+    }
+    if !crate::themes::is_still_picture(&src) {
+        return Background::Left("a video or a GIF is not shared (only a still picture)".to_string());
+    }
+    match crate::themes::set_background(dir, name, &src) {
+        Ok(p) => Background::Saved(p),
+        Err(e) => Background::Left(e),
+    }
+}
+
 /// The settings of the look that the user has set, as `key = value` lines (a theme of your own
 /// is written out as its settings, see [`look_pairs`]).
 pub fn settings_text(doc: &ConfDoc, fields: &[Field]) -> String {
@@ -286,5 +327,41 @@ mod tests {
         assert_eq!(imp.skipped.len(), 1);
         assert!(parse_import("theme = ocean\n", &f).apply.len() == 1);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_background_of_a_look_is_copied_next_to_the_theme() {
+        let root = tmp("bgshare");
+        let themes = root.join("themes");
+        let out = root.join("out");
+        let pic = root.join("wall.png");
+        image::RgbImage::from_pixel(2400, 600, image::Rgb([10, 90, 160])).save(&pic).unwrap();
+        // the picture of the configuration file
+        let doc = ConfDoc::parse(&format!("background = {}\n", pic.display()));
+        let r = save_background(&doc, &root, Some(&themes), &out, "mine");
+        assert_eq!(r, Background::Saved(out.join("mine.background.jpg")));
+        assert_eq!(image::image_dimensions(out.join("mine.background.jpg")).unwrap(), (1920, 480));
+        // a relative path is taken from the folder of the file
+        let rel = ConfDoc::parse("background = wall.png\n");
+        assert!(matches!(save_background(&rel, &root, Some(&themes), &out, "rel"), Background::Saved(_)));
+        // the picture of the theme in use, when the file has none
+        crate::themes::save_user(&themes, "mine", &[("clock_color".to_string(), "#00FF00".to_string())]).unwrap();
+        crate::themes::set_background(&themes, "mine", &pic).unwrap();
+        let by_theme = ConfDoc::parse("theme = mine\n");
+        let out2 = root.join("out2");
+        assert!(matches!(save_background(&by_theme, &root, Some(&themes), &out2, "copy"), Background::Saved(_)));
+        // no picture: nothing is written and an old copy of the same name goes
+        assert_eq!(save_background(&ConfDoc::parse("clock_color = #FF0000\n"), &root, Some(&themes), &out, "mine"), Background::None);
+        assert!(!out.join("mine.background.jpg").exists());
+        // a video, a GIF or a missing file is left out, with the reason
+        for f in ["clip.mp4", "anim.gif", "gone.png"] {
+            if f != "gone.png" {
+                std::fs::write(root.join(f), b"x").unwrap();
+            }
+            let d = ConfDoc::parse(&format!("background = {}\n", root.join(f).display()));
+            assert!(matches!(save_background(&d, &root, Some(&themes), &out, "x"), Background::Left(_)), "{f}");
+        }
+        assert!(!out.join("x.background.jpg").exists());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

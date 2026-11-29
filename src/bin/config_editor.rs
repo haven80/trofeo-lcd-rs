@@ -1037,6 +1037,20 @@ fn pick_folder(title: &str) -> Option<PathBuf> {
     }
 }
 
+/// What to add to a message when a look was saved as a theme: what became of its background picture.
+fn background_note(l: Lang, bg: &share::Background, to_attach: bool) -> String {
+    match bg {
+        share::Background::None => String::new(),
+        share::Background::Saved(p) => format!(
+            "  +  {} {}{}",
+            tr(l, "background picture:", "immagine di sfondo:"),
+            p.display(),
+            if to_attach { tr(l, " (drag it into the page too)", " (trascinala anche nella pagina)") } else { "" }
+        ),
+        share::Background::Left(why) => format!("  ({} {why})", tr(l, "background not included:", "sfondo non incluso:")),
+    }
+}
+
 fn pick_file(title: &str, start: Option<&Path>) -> Option<PathBuf> {
     #[cfg(windows)]
     {
@@ -1253,6 +1267,10 @@ struct App {
     /// The section the preview's screen was last matched to.
     pv_section: String,
     animate: bool,
+    /// The preview strip can be hidden, to leave the room to the settings on a small screen.
+    show_preview: bool,
+    /// The window was fitted to the screen (done once, on the first frame).
+    fitted: bool,
     anim_start: Instant,
     raw_text: Option<String>,
     confirm: Option<Confirm>,
@@ -1326,6 +1344,8 @@ impl App {
             layout_idx: 0,
             pv_section: String::new(),
             animate: false,
+            show_preview: true,
+            fitted: false,
             anim_start: Instant::now(),
             raw_text: None,
             confirm: None,
@@ -1501,7 +1521,7 @@ impl App {
 
     fn top_bar(&mut self, ui: &mut egui::Ui) {
         let l = self.lang;
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.button(tr(l, "New", "Nuovo")).clicked() {
                 if self.dirty {
                     self.confirm = Some(Confirm::New);
@@ -1537,20 +1557,20 @@ impl App {
                 self.load(&p);
             }
             ui.separator();
-            ui.label(RichText::new(self.path.display().to_string()).weak());
             if self.dirty {
                 ui.label(RichText::new(tr(l, "● unsaved changes", "● modifiche non salvate")).color(Color32::from_rgb(255, 190, 90)));
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.selectable_label(self.lang == Lang::En, "EN").clicked() {
-                    self.lang = Lang::En;
-                    save_lang_pref(&pref_dirs(), Lang::En);
-                }
-                if ui.selectable_label(self.lang == Lang::It, "IT").clicked() {
-                    self.lang = Lang::It;
-                    save_lang_pref(&pref_dirs(), Lang::It);
-                }
-            });
+            ui.checkbox(&mut self.show_preview, tr(l, "Preview", "Anteprima"))
+                .on_hover_text(tr(l, "Show or hide the picture of the screen (hide it on a small display to have more room)", "Mostra o nasconde l'immagine dello schermo (nascondila su un monitor piccolo per avere più spazio)"));
+            if ui.selectable_label(self.lang == Lang::En, "EN").clicked() {
+                self.lang = Lang::En;
+                save_lang_pref(&pref_dirs(), Lang::En);
+            }
+            if ui.selectable_label(self.lang == Lang::It, "IT").clicked() {
+                self.lang = Lang::It;
+                save_lang_pref(&pref_dirs(), Lang::It);
+            }
+            ui.add(egui::Label::new(RichText::new(self.path.display().to_string()).weak()).truncate());
         });
         // a path box for systems without file dialogs
         if !cfg!(windows) {
@@ -1616,9 +1636,14 @@ impl App {
         }
         if let Some(t) = &self.preview.tex {
             let sz = t.size_vec2();
-            let scale = if side { (ui.available_width() / sz.x).min(ui.available_height() / sz.y).min(1.0) } else { (ui.available_width() / sz.x).min(0.62) };
+            // The strip never takes more than about a third of the window, so a small display keeps
+            // room for the settings; a tall window gets the bigger picture.
+            let room = ui.ctx().screen_rect().height() * 0.32;
+            let scale = if side { (ui.available_width() / sz.x).min(ui.available_height() / sz.y).min(1.0) } else { (ui.available_width() / sz.x).min(0.62).min(room / sz.y) };
             let scale = scale.max(0.05);
-            ui.add(egui::Image::new(egui::load::SizedTexture::new(t.id(), sz * scale)).rounding(4.0));
+            ui.vertical_centered(|ui| {
+                ui.add(egui::Image::new(egui::load::SizedTexture::new(t.id(), sz * scale)).rounding(4.0));
+            });
         }
     }
 
@@ -1626,7 +1651,8 @@ impl App {
         let l = self.lang;
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(tr(l, "Search settings...", "Cerca impostazioni...")).desired_width(150.0));
+            let w = (ui.available_width() - 28.0).max(80.0);
+            ui.add(egui::TextEdit::singleline(&mut self.query).hint_text(tr(l, "Search settings...", "Cerca impostazioni...")).desired_width(w));
             if !self.query.is_empty() && ui.small_button("x").on_hover_text(tr(l, "Clear the search", "Cancella la ricerca")).clicked() {
                 self.query.clear();
             }
@@ -1645,6 +1671,8 @@ impl App {
         let force = self.open_cat.take();
         let browsing = !searching && !self.only_changed;
         let mut picked: Option<String> = None;
+        // The list of sections scrolls: on a small display the lower ones are no longer out of reach.
+        egui::ScrollArea::vertical().id_salt("sections_scroll").auto_shrink([false, false]).show(ui, |ui| {
         for (ci, (cen, cit, ids)) in schema::CATEGORIES.iter().enumerate() {
             let section_text = |id: &str, ed: &Ed, fields: &[Field]| {
                 let (en, it) = schema::SECTIONS.iter().find(|(s, _, _)| *s == id).map(|(_, en, it)| (*en, *it)).unwrap_or((id, id));
@@ -1686,6 +1714,7 @@ impl App {
         ui.add_space(8.0);
         ui.label(RichText::new(tr(l, "* needs a restart of trofeo_lcd", "* serve riavviare trofeo_lcd")).weak().small());
         ui.label(RichText::new(tr(l, "(n) = settings you changed", "(n) = impostazioni che hai cambiato")).weak().small());
+        });
     }
 
     /// A list of settings from different sections (the search, the changed ones), each editable
@@ -1876,7 +1905,7 @@ impl App {
                     }
                     if ui
                         .button(tr(l, "Save my look as a theme file to attach", "Salva il mio aspetto come file di tema da allegare"))
-                        .on_hover_text(tr(l, "Writes name.theme.txt next to the picture; drag it into the page too (name taken from the box in Your themes, below)", "Scrive nome.theme.txt accanto all'immagine; trascinalo anche nella pagina (il nome è quello della casella in I tuoi temi, qui sotto)"))
+                        .on_hover_text(tr(l, "Writes name.theme.txt next to the picture, and name.background.jpg when the look has a background picture; drag them into the page too (name taken from the box in Your themes, below)", "Scrive nome.theme.txt accanto all'immagine, e nome.background.jpg se l'aspetto ha un'immagine di sfondo; trascinali anche nella pagina (il nome è quello della casella in I tuoi temi, qui sotto)"))
                         .clicked()
                     {
                         let name = if self.theme_name.trim().is_empty() { "my-look".to_string() } else { self.theme_name.trim().to_string() };
@@ -1887,8 +1916,14 @@ impl App {
                             .map_err(|e| format!("'{name}': {e}"))
                             .and_then(|()| if pairs.is_empty() { Err("there is nothing to save: every setting of the look is at its default".to_string()) } else { Ok(()) })
                             .and_then(|()| std::fs::write(&file, trofeo_lcd::themes::render(&name, &pairs)).map_err(|e| format!("cannot write {}: {e}", file.display())));
+                        // the background picture goes next to it: name.background.jpg
+                        let bg = if r.is_ok() {
+                            share::save_background(&self.ed.doc, &dir, Some(&dir.join(trofeo_lcd::themes::FOLDER)), &out_dir, &name)
+                        } else {
+                            share::Background::None
+                        };
                         self.share.message = Some(match r {
-                            Ok(()) => (format!("{} {}", tr(l, "Theme file saved:", "File di tema salvato:"), file.display()), false),
+                            Ok(()) => (format!("{} {}{}", tr(l, "Theme file saved:", "File di tema salvato:"), file.display(), background_note(l, &bg, true)), false),
                             Err(e) => (e, true),
                         });
                     }
@@ -1904,8 +1939,8 @@ impl App {
                 ui.add_space(4.0);
                 ui.label(RichText::new(tr(
                     l,
-                    "In the page: drag the picture file into the box for the picture, paste the settings in the box for the settings (or drag the theme file into the box for it), then send.",
-                    "Nella pagina: trascina il file dell'immagine nella casella dell'immagine, incolla le impostazioni nella casella delle impostazioni (o trascina il file di tema nella sua casella), poi invia.",
+                    "In the page: drag the picture file into the box for the picture, paste the settings in the box for the settings (or drag the theme file into the box for it, and the background picture into its own box), then send. A background picture is public too: use one you may show.",
+                    "Nella pagina: trascina il file dell'immagine nella casella dell'immagine, incolla le impostazioni nella casella delle impostazioni (o trascina il file di tema nella sua casella, e l'immagine di sfondo nella sua), poi invia. Anche lo sfondo diventa pubblico: usane uno che puoi mostrare.",
                 )).weak());
             }
             ui.add_space(10.0);
@@ -1958,8 +1993,24 @@ impl App {
                         self.import_msg = Some(match (std::fs::read_to_string(&file), name) {
                             (Ok(text), Some(name)) => {
                                 let imp = share::parse_import(&text, &self.fields);
-                                match trofeo_lcd::themes::save_user(&dir_of(&self.path).join(trofeo_lcd::themes::FOLDER), &name, &imp.apply) {
-                                    Ok(_) => (format!("{} {name}  ({} {})", tr(l, "Theme saved:", "Tema salvato:"), imp.apply.len(), tr(l, "settings; use it with  theme = name", "impostazioni; usalo con  theme = nome")), false),
+                                let folder = dir_of(&self.path).join(trofeo_lcd::themes::FOLDER);
+                                match trofeo_lcd::themes::save_user(&folder, &name, &imp.apply) {
+                                    Ok(_) => {
+                                        // the picture that came with it (name.background.jpg in the same folder)
+                                        let bg = match trofeo_lcd::themes::sibling_background(&file) {
+                                            Some(pic) => match trofeo_lcd::themes::set_background(&folder, &name, &pic) {
+                                                Ok(p) => share::Background::Saved(p),
+                                                Err(e) => share::Background::Left(e),
+                                            },
+                                            None => share::Background::None,
+                                        };
+                                        let hint = if matches!(bg, share::Background::None) {
+                                            tr(l, " If the post has a background picture, put it in the same folder as the theme file (name.background.jpg) and import the theme again, or use \"Background picture...\" on the theme below.", " Se il post ha un'immagine di sfondo, mettila nella stessa cartella del file di tema (nome.background.jpg) e importa di nuovo il tema, oppure usa \"Immagine di sfondo...\" sul tema qui sotto.")
+                                        } else {
+                                            ""
+                                        };
+                                        (format!("{} {name}  ({} {}){}{hint}", tr(l, "Theme saved:", "Tema salvato:"), imp.apply.len(), tr(l, "settings; use it with  theme = name", "impostazioni; usalo con  theme = nome"), background_note(l, &bg, false)), false)
+                                    }
                                     Err(e) => (e, true),
                                 }
                             }
@@ -2113,7 +2164,9 @@ impl App {
                     Ok(p) => {
                         let name = self.theme_name.trim().to_string();
                         self.theme_name.clear();
-                        (format!("{} {name} ({}).", tr(l, "Saved:", "Salvato:"), p.display()), false)
+                        // its background picture, made smaller, goes next to it
+                        let bg = share::save_background(&self.ed.doc, dir, Some(&folder), &folder, &name);
+                        (format!("{} {name} ({}){}.", tr(l, "Saved:", "Salvato:"), p.display(), background_note(l, &bg, false)), false)
                     }
                     Err(e) => (e, true),
                 });
@@ -2129,7 +2182,11 @@ impl App {
         let mut message: Option<(String, bool)> = None;
         for name in own {
             ui.horizontal_wrapped(|ui| {
+                let has_bg = th::background_of(&folder, &name).is_some();
                 ui.label(RichText::new(&name).monospace());
+                if has_bg {
+                    ui.label(RichText::new(tr(l, "+ background", "+ sfondo")).weak().small());
+                }
                 if ui.small_button(tr(l, "Use", "Usa")).on_hover_text("theme = name").clicked() {
                     self.ed.bufs.remove("theme");
                     self.ed.set("theme", &name);
@@ -2146,6 +2203,22 @@ impl App {
                 }
                 if ui.small_button(tr(l, "Open the file", "Apri il file")).clicked() {
                     share::open(&th::path_of(&folder, &name).to_string_lossy());
+                }
+                if ui
+                    .small_button(tr(l, "Background picture...", "Immagine di sfondo..."))
+                    .on_hover_text(tr(l, "Pick a picture to be the background of this theme (made smaller, kept next to the theme file as name.background.jpg)", "Scegli un'immagine come sfondo di questo tema (viene ridotta e tenuta accanto al file del tema come nome.background.jpg)"))
+                    .clicked()
+                {
+                    if let Some(pic) = pick_file(tr(l, "Background picture", "Immagine di sfondo"), None) {
+                        message = Some(match th::set_background(&folder, &name, &pic) {
+                            Ok(p) => (format!("{} {}", tr(l, "Background saved:", "Sfondo salvato:"), p.display()), false),
+                            Err(e) => (e, true),
+                        });
+                    }
+                }
+                if has_bg && ui.small_button(tr(l, "No background", "Senza sfondo")).clicked() {
+                    th::remove_background(&folder, &name);
+                    message = Some((tr(l, "The background picture of the theme was removed.", "L'immagine di sfondo del tema è stata tolta.").to_string(), false));
                 }
             });
         }
@@ -2324,6 +2397,17 @@ impl App {
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.frames += 1;
+        if !self.fitted {
+            // A window bigger than the display has its lower part out of reach: fit it once.
+            self.fitted = true;
+            let (monitor, inner) = ctx.input(|i| (i.viewport().monitor_size, i.viewport().inner_rect));
+            if let (Some(m), Some(r)) = (monitor, inner) {
+                let (w, h) = (r.width().min(m.x * 0.96), r.height().min(m.y * 0.88));
+                if w < r.width() - 1.0 || h < r.height() - 1.0 {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(w, h)));
+                }
+            }
+        }
         trofeo_lcd::themes::set_user_dir(trofeo_lcd::themes::folder_of(&self.path));
         trofeo_lcd::free::set_dir(trofeo_lcd::free::folder_of(&self.path));
         self.refresh_dirty();
@@ -2372,12 +2456,14 @@ impl eframe::App for App {
         // (the builder page has the screen in it: the preview of the whole file is not wanted there)
         if self.section == "builder" && self.query.trim().is_empty() && !self.only_changed {
             // nothing
+        } else if !self.show_preview {
+            // hidden from the top bar
         } else if portrait {
             egui::SidePanel::right("preview").resizable(true).default_width(300.0).show(ctx, |ui| self.preview_panel(ui, true));
         } else {
             egui::TopBottomPanel::top("preview").show(ctx, |ui| self.preview_panel(ui, false));
         }
-        egui::SidePanel::left("sections").resizable(false).exact_width(190.0).show(ctx, |ui| self.sections_panel(ui));
+        egui::SidePanel::left("sections").resizable(true).default_width(190.0).width_range(150.0..=320.0).show(ctx, |ui| self.sections_panel(ui));
         egui::CentralPanel::default().show(ctx, |ui| self.form(ui));
         self.confirm_window(ctx);
 
@@ -2414,6 +2500,7 @@ fn main() -> eframe::Result<()> {
     let (mut lang, mut section, mut shot): (Option<Lang>, _, _) = (None, None, None);
     let mut size = [1280.0f32, 860.0];
     let (mut query, mut changed): (Option<String>, bool) = (None, false);
+    let mut no_preview = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -2421,6 +2508,7 @@ fn main() -> eframe::Result<()> {
             "--section" => section = it.next().cloned(),
             "--query" => query = it.next().cloned(),
             "--changed" => changed = true,
+            "--no-preview" => no_preview = true,
             "--screenshot" => shot = it.next().map(PathBuf::from),
             "--size" => {
                 if let Some((w, h)) = it.next().and_then(|v| v.split_once('x')) {
@@ -2438,7 +2526,7 @@ fn main() -> eframe::Result<()> {
         initial_lang(load_lang_pref(&pref_dirs()), &std::fs::read_to_string(&path).unwrap_or_default(), system.as_deref())
     });
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size(size).with_min_inner_size([900.0, 560.0]).with_title("Trofeo LCD - config"),
+        viewport: egui::ViewportBuilder::default().with_inner_size(size).with_min_inner_size([640.0, 420.0]).with_title("Trofeo LCD - config"),
         ..Default::default()
     };
     eframe::run_native(
@@ -2454,6 +2542,7 @@ fn main() -> eframe::Result<()> {
             // developer options, for screenshots of the window
             app.query = query.clone().unwrap_or_default();
             app.only_changed = changed;
+            app.show_preview = !no_preview;
             Ok(Box::new(app))
         }),
     )

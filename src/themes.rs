@@ -220,6 +220,99 @@ pub fn path_of(dir: &Path, name: &str) -> PathBuf {
     dir.join(format!("{}.{EXT}", name.trim()))
 }
 
+// --- the background picture of a theme -------------------------------------------------------
+//
+// A theme file is plain text and carries no files. The picture of a theme is a separate file
+// next to it: `themes/<name>.background.jpg`. When it is there, `theme = <name>` also gives the
+// `background` setting (the configuration file still wins, like for every other setting). To
+// share it, the picture is made smaller (it has to fit what GitHub accepts) and travels beside
+// the theme file: `<name>.theme.txt` + `<name>.background.jpg`.
+
+/// The word between the theme name and the extension: `name.background.jpg`.
+pub const BACKGROUND_WORD: &str = "background";
+/// The still pictures a theme may use as background (video and GIF are too heavy to share).
+const STILL_EXT: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp"];
+/// The longest side of a shared background, in pixels (the panels are at most 1920 wide).
+pub const BACKGROUND_MAX_SIDE: u32 = 1920;
+/// A shared background must stay under this many bytes (GitHub takes 10 MB per picture).
+const BACKGROUND_MAX_BYTES: usize = 4 * 1024 * 1024;
+
+/// The file name of the background of the theme `name` that this program writes.
+pub fn background_file_name(name: &str) -> String {
+    format!("{}.{BACKGROUND_WORD}.jpg", name.trim())
+}
+
+/// Is this a still picture a theme can carry (by its extension)?
+pub fn is_still_picture(path: &Path) -> bool {
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| STILL_EXT.contains(&e.to_ascii_lowercase().as_str()))
+}
+
+/// The background picture of the theme `name` in `dir`, if there is one.
+pub fn background_of(dir: &Path, name: &str) -> Option<PathBuf> {
+    let name = name.trim();
+    STILL_EXT.iter().map(|e| dir.join(format!("{name}.{BACKGROUND_WORD}.{e}"))).find(|p| p.is_file())
+}
+
+/// The picture that goes with a theme file somebody gave you: `cool.theme.txt` is followed by
+/// `cool.background.jpg` (or png, webp...) in the same folder.
+pub fn sibling_background(theme_file: &Path) -> Option<PathBuf> {
+    let dir = theme_file.parent()?;
+    let file = theme_file.file_name()?.to_str()?;
+    let lower = file.to_ascii_lowercase();
+    let base = lower.strip_suffix(".txt").unwrap_or(&lower);
+    let base = base.strip_suffix(&format!(".{EXT}")).unwrap_or(base);
+    let base = &file[..base.len()];
+    std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).find(|p| {
+        let Some(n) = p.file_name().and_then(|n| n.to_str()) else { return false };
+        let n = n.to_ascii_lowercase();
+        is_still_picture(p) && n.starts_with(&format!("{}.{BACKGROUND_WORD}.", base.to_ascii_lowercase())) && n.matches('.').count() == base.matches('.').count() + 2
+    })
+}
+
+/// Makes the picture `src` the background of the theme `name` in `dir`: it is read, made no
+/// bigger than [`BACKGROUND_MAX_SIDE`] and written again as a JPEG `name.background.jpg` (this also
+/// drops what a camera or an editor hides in a picture, and keeps it small enough to post).
+/// Returns the file written, or why it could not be done.
+pub fn set_background(dir: &Path, name: &str, src: &Path) -> Result<PathBuf, String> {
+    valid_name(name).map_err(|e| format!("'{}': {e}", name.trim()))?;
+    if !is_still_picture(src) {
+        return Err(format!("{}: only a still picture (jpg, png, webp, bmp) can be the background of a theme; a video or a GIF is not shared", src.display()));
+    }
+    let img = image::open(src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let img = if img.width().max(img.height()) > BACKGROUND_MAX_SIDE {
+        img.resize(BACKGROUND_MAX_SIDE, BACKGROUND_MAX_SIDE, image::imageops::FilterType::Triangle)
+    } else {
+        img
+    };
+    let rgb = img.to_rgb8();
+    let mut bytes = Vec::new();
+    for quality in [88u8, 75, 60, 45] {
+        bytes.clear();
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, quality)
+            .encode_image(&rgb)
+            .map_err(|e| format!("{}: {e}", src.display()))?;
+        if bytes.len() <= BACKGROUND_MAX_BYTES {
+            break;
+        }
+    }
+    if bytes.len() > BACKGROUND_MAX_BYTES {
+        return Err(format!("{}: the picture is too big to share even when made smaller", src.display()));
+    }
+    std::fs::create_dir_all(dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+    remove_background(dir, name);
+    let out = dir.join(background_file_name(name));
+    std::fs::write(&out, &bytes).map_err(|e| format!("cannot write {}: {e}", out.display()))?;
+    Ok(out)
+}
+
+/// Takes away the background picture of a theme (whatever its extension).
+pub fn remove_background(dir: &Path, name: &str) {
+    let name = name.trim();
+    for e in STILL_EXT {
+        let _ = std::fs::remove_file(dir.join(format!("{name}.{BACKGROUND_WORD}.{e}")));
+    }
+}
+
 /// The themes of your own that are in `dir`, sorted.
 pub fn list_user(dir: &Path) -> Vec<String> {
     let mut out: Vec<String> = std::fs::read_dir(dir)
@@ -303,7 +396,14 @@ pub fn settings_of(name: &str, dir: Option<&Path>) -> Result<Vec<(String, String
     if valid_name(&name).is_ok() {
         if let Some(d) = dir {
             if path_of(d, &name).is_file() {
-                return load_user(d, &name);
+                let mut settings = load_user(d, &name)?;
+                // the picture next to the theme file is its background
+                if let Some(pic) = background_of(d, &name) {
+                    if !settings.iter().any(|(k, _)| k == "background") {
+                        settings.push(("background".to_string(), pic.to_string_lossy().into_owned()));
+                    }
+                }
+                return Ok(settings);
             }
         }
     }
@@ -459,5 +559,87 @@ mod tests {
         f.set("theme", "ghost");
         assert!(f.apply_theme_in(Some(&dir)).unwrap_err().contains("mine"), "the message lists the themes of your own");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn picture(path: &Path, w: u32, h: u32) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        image::RgbImage::from_pixel(w, h, image::Rgb([200, 80, 40])).save(path).unwrap();
+    }
+
+    #[test]
+    fn a_background_is_made_smaller_and_kept_as_a_jpeg_next_to_the_theme() {
+        let d = tmp("bg");
+        let big = d.join("src").join("Holiday photo.png");
+        picture(&big, 4000, 1000);
+        let themes = d.join("themes");
+        let out = set_background(&themes, "mine", &big).unwrap();
+        assert_eq!(out, themes.join("mine.background.jpg"));
+        let (w, h) = image::image_dimensions(&out).unwrap();
+        assert_eq!((w, h), (1920, 480), "the long side is 1920, the shape is kept");
+        assert_eq!(background_of(&themes, "mine"), Some(out.clone()));
+        // a small picture is not enlarged; a new one replaces the old one whatever its extension
+        std::fs::write(themes.join("mine.background.png"), b"old").unwrap();
+        let small = d.join("src").join("s.jpg");
+        picture(&small, 300, 200);
+        set_background(&themes, "mine", &small).unwrap();
+        assert_eq!(image::image_dimensions(themes.join("mine.background.jpg")).unwrap(), (300, 200));
+        assert!(!themes.join("mine.background.png").exists());
+        remove_background(&themes, "mine");
+        assert_eq!(background_of(&themes, "mine"), None);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn only_a_still_picture_that_can_be_read_is_a_background() {
+        let d = tmp("bg_bad");
+        std::fs::create_dir_all(&d).unwrap();
+        for f in ["clip.mp4", "anim.gif", "notes.txt"] {
+            std::fs::write(d.join(f), b"x").unwrap();
+            let e = set_background(&d, "mine", &d.join(f)).unwrap_err();
+            assert!(e.contains("still picture"), "{f}: {e}");
+        }
+        std::fs::write(d.join("broken.jpg"), b"not a picture").unwrap();
+        assert!(set_background(&d, "mine", &d.join("broken.jpg")).is_err());
+        assert!(set_background(&d, "Not Valid", &d.join("broken.jpg")).is_err());
+        assert_eq!(background_of(&d, "mine"), None, "nothing is left behind");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_picture_of_a_theme_is_its_background_and_the_file_wins() {
+        use crate::config::ConfigFile;
+        let d = tmp("bg_theme");
+        save_user(&d, "mine", &pairs(&[("clock_color", "#00FF00")])).unwrap();
+        // no picture: no background
+        assert!(!settings_of("mine", Some(&d)).unwrap().iter().any(|(k, _)| k == "background"));
+        picture(&d.join("src.png"), 640, 480);
+        let pic = set_background(&d, "mine", &d.join("src.png")).unwrap();
+        let s = settings_of("mine", Some(&d)).unwrap();
+        assert!(s.contains(&("background".to_string(), pic.to_string_lossy().into_owned())), "{s:?}");
+        // the theme gives it as a default; a background written in the file wins
+        let mut cfg = ConfigFile::parse_raw_for_tests("theme = mine\n");
+        cfg.apply_theme_in(Some(&d)).unwrap();
+        assert_eq!(cfg.get("background"), Some(pic.to_string_lossy().as_ref()));
+        let mut own = ConfigFile::parse_raw_for_tests("theme = mine\nbackground = other.jpg\n");
+        own.apply_theme_in(Some(&d)).unwrap();
+        assert_eq!(own.get("background"), Some("other.jpg"));
+        // the picture is not part of what a theme file says
+        assert!(!std::fs::read_to_string(path_of(&d, "mine")).unwrap().contains("background"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_picture_that_comes_with_a_theme_file_is_found_by_its_name() {
+        let d = tmp("bg_sibling");
+        std::fs::create_dir_all(&d).unwrap();
+        for f in ["cool.theme.txt", "cool.background.JPG", "other.background.jpg", "cool.theme.txt.png", "cool.background.mp4"] {
+            std::fs::write(d.join(f), b"x").unwrap();
+        }
+        assert_eq!(sibling_background(&d.join("cool.theme.txt")), Some(d.join("cool.background.JPG")));
+        assert_eq!(sibling_background(&d.join("cool.theme")), Some(d.join("cool.background.JPG")));
+        assert_eq!(sibling_background(&d.join("other.theme.txt")), Some(d.join("other.background.jpg")));
+        assert_eq!(sibling_background(&d.join("none.theme.txt")), None);
+        assert_eq!(background_file_name(" cool "), "cool.background.jpg");
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

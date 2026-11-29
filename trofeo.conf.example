@@ -599,7 +599,8 @@ language = en
 # anything you set yourself in this file wins over the theme.
 #   none | midnight | ocean | sunset | forest | ember | neon | matrix | mono
 #   or the name of a theme of your own: the file themes/<name>.theme next to this file (the settings
-#   editor, Share your design, saves your look as one and imports other people's)
+#   editor, Share your design, saves your look as one and imports other people's).
+#   A picture themes/<name>.background.jpg next to the theme file is its background.
 # theme = none
 # clock_format = 24h
 # clock_ampm = true           # 12h only: the AM / PM after the time

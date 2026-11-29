@@ -20,7 +20,7 @@ the same file for you.
   of a rotation.
 - **Search.** The box at the top of the list finds a setting by its label (English or Italian), its key (`clock_format`) or its hint: every word you type must match. The results come from all the sections, grouped under the name of their section, and can be changed right there; *go to the section* opens the section they belong to. The X next to the box clears the search.
 - **Settings I changed** (under the search box) lists only the settings that are written in the file, from all sections, each with its `x` to put it back to the default.
-- **Categories.** The sections are gathered by theme: *Screen and sensors*, *Look*, *Screens*, *Music and games*, *Online*, *System* and *Share*. The group that holds the section you are in is open; the others are closed until you click them.
+- **Categories.** The sections are gathered by theme: *Screen and sensors*, *Look*, *Screens*, *Music and games*, *Online*, *System* and *Share*. The group that holds the section you are in is open; the others are closed until you click them. The list scrolls and its width can be dragged, so every section can be reached on a small display; the **Preview** box in the top bar hides the picture of the screen to leave all the room to the settings, and the window is fitted to the display when it opens.
 - **Restart notice.** After saving, if one of the settings you changed needs a restart of `trofeo_lcd`, a notice at the bottom lists them; press OK to dismiss it. The others apply by themselves within a second.
 - **Import a design.** On the *Share your design* page, paste the settings of a design from the gallery and press *Import*: only the look is taken (see [Share your design](#share-your-design)), the values that are not valid and the settings that are not part of the look are listed and left out, and nothing is saved until you press Save.
 - **Sections** on the left cover everything in this guide. An asterisk marks the settings
@@ -905,6 +905,13 @@ panel_opacity = 30
 - **To give a theme to someone:** press **Copy the text** next to it (a message, a forum post), or send the file. The other person pastes the text in **Import a design**, types a name and presses **Import as a theme**, or presses **Import a theme file...** and picks the file; it is saved in their `themes` folder.
 - **To post it in the gallery:** after taking the picture, **Save my look as a theme file to attach** writes `<name>.theme.txt` next to the picture (GitHub does not accept `.theme` files, hence the `.txt`); drag it into the *Theme file* box of the gallery page. Whoever downloads it imports it with **Import a theme file...** (the name is taken from the file name).
 - In the settings text of a gallery post, a theme of your own is written out as its settings (others do not have your file); a built-in theme stays `theme = name`.
+
+**The background picture of a theme.** A theme can have a picture of its own as the background. It is a separate file next to the theme: `themes/<name>.background.jpg`. When it is there, `theme = <name>` also sets `background` (as always, a `background` written in your configuration file wins).
+
+- **Save my look as a theme** (and **Save my look as a theme file to attach**) copies the picture you use as `background` (or the one of the theme in use) next to the theme. It is made smaller first (the long side at most 1920 px, saved again as a JPEG, so it is light enough for GitHub and whatever a camera hides in a picture is dropped). Only a **still picture** (jpg, png, webp, bmp) is taken: a video or a GIF is not shared, and the message says so. The animated *effects* (`background_effect`) and the solid color, darkening, fit and position are in the theme anyway.
+- Under **Your themes**, a theme with a picture says *+ background*. **Background picture...** picks a picture for a theme (also for one you imported), **No background** takes it away.
+- **To post it in the gallery:** drag `name.background.jpg` into the *Background picture* box of the form, together with the theme file. It becomes public like the screen picture, so use one you may show.
+- **To use one from the gallery:** download the theme file and the picture into the **same folder**, then **Import a theme file...** picks the picture by itself (`name.theme.txt` + `name.background.jpg`). If it is missing, put it there and import again, or use *Background picture...*. Pasting the text of a theme cannot bring a picture.
 
 ## DeepCool integration *(restart required)*
 
@@ -1875,7 +1882,7 @@ The settings editor has a page of its own, **Share your design** (last in the li
 
 1. Press **Take a picture of my screen**. The editor asks the running `trofeo_lcd` (it must be running with the same configuration file, version 2.17 or newer) to save the picture it is showing; within a second the picture appears in the editor. The files go to a `gallery` folder next to `trofeo.conf`. **Use the preview instead** makes the picture from the editor's preview, which uses made-up values.
 2. **Look at the picture.** It is public once posted: the title of the song playing, the name of a game, the city of the weather or other names may be on it.
-3. **Copy the settings** copies the settings of the look that you set (screens, colors, fonts, tiles, music design...). Files, folders, the weather city, the sensors and the system settings are never included.
+3. **Copy the settings** copies the settings of the look that you set (screens, colors, fonts, tiles, music design...). Files, folders, the weather city, the sensors and the system settings are never included. The **background picture** is not in the text: it travels as a file, with **Save my look as a theme file to attach** (it writes `name.theme.txt` and, if you use a still picture as background, `name.background.jpg`; see [the background of a theme](#your-own-themes--save-export-share-import)).
 4. **Open the GitHub page**: the gallery form of the project. Drag the picture file into the box for it, paste the settings, and send. You need a GitHub account; the program does not send anything by itself and keeps no token.
 
 **Import a design** goes the other way: paste the settings of a gallery post and press *Import*; the settings of the look are applied to your file (not saved until you press Save), the others are listed and left out.

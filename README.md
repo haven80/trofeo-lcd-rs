@@ -385,6 +385,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.2.0 — backgrounds in shared themes, editor for small displays.** A theme you save or share can carry its background picture (`name.background.jpg` next to the theme file, made smaller; stills only), and the settings editor scrolls its list of sections, can hide the preview and fits the display.<br>
 **3.1.0 — Pi-hole.** The statistics of a Pi-hole 6 on your screen: seven designs (`pihole`, `pihole-cards`, `pihole-ring`, `pihole-console`, `pihole-minimal`, `pihole-light`, `pihole-flow`), a `pihole` panel in deck, cards, orbit and console and a tile in tiles, and `{pihole_...}` texts and bars in your own layouts. One login, the session is kept and used again; address, password and refresh time are in the configuration (`pihole_url`, `pihole_password`, `pihole_interval`).<br>
 **3.0.0 — the music spectrum in your layouts.** A new `spectrum` element: a row, a column or a circle, left or right channel, bass, mids or highs, mirrored, with your own colours and gradients; four new designs (`pulse`, `radial`, `stereo`, `bands`); gain, compressor and the audio device to listen to; and flowing colours on the classic screens too (`dash_flow`, `tiles_flow`).<br>
 **2.25.0 — eight more screens and bars that flow.** `swiss`, `dusk`, `aurora`, `carbon`, `eclipse`, `ledger`, `haiku`, `peach`; `color2` and `flow` give bars and rings a gradient that travels (`bar_animation = false` keeps them still).<br>
