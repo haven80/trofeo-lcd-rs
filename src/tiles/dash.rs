@@ -154,6 +154,8 @@ pub struct Settings {
     pub cards: Vec<Vec<PKind>>,
     pub cards_radius: Option<u32>,
     pub cards_gap: u32,
+    /// Contrast of the history graph behind each card, % (`cards_history_contrast`, 100 = standard).
+    pub cards_history_contrast: u32,
     pub orbit: Vec<PKind>,
     pub orbit_clock: bool,
     pub orbit_legend: bool,
@@ -204,6 +206,7 @@ impl Default for Settings {
             ],
             cards_radius: None,
             cards_gap: 12,
+            cards_history_contrast: 100,
             orbit: vec![PKind::Cpu, PKind::Gpu, PKind::Ram],
             flow: 0.0,
             orbit_clock: true,
@@ -369,6 +372,9 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
     s.cards_radius = num("cards_radius", 0, 60)?;
     if let Some(v) = num("cards_gap", 0, 40)? {
         s.cards_gap = v;
+    }
+    if let Some(v) = num("cards_history_contrast", 0, 400)? {
+        s.cards_history_contrast = v;
     }
     if let Some(v) = file.get("orbit") {
         s.orbit = parse_kinds("orbit", v, 4)?;
@@ -1189,7 +1195,8 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
         // clip by drawing inside the rounded corner: the area is faded at the bottom, the corners
         // are trimmed afterwards by the card outline, so keep a margin
         let rect = (rect.0 + radius * 0.25, rect.1, rect.2 - radius * 0.5, rect.3 - radius * 0.3);
-        p.layer.spark(rect, &data, span, ink, 1.0, 54, 0, false);
+        let alpha = (54 * c.s.cards_history_contrast / 100).min(255) as u8;
+        p.layer.spark(rect, &data, span, ink, 1.0, alpha, 0, false);
     }
     let lcap = (h * 0.085).clamp(8.0, 17.0);
     let lbase = y + pad + lcap;
@@ -2098,6 +2105,26 @@ mod tests {
         for kind in [PKind::Cpu, PKind::Gpu] {
             assert_eq!(panel(kind, &d, &hw, &temp, &ts, &now).unit, "%");
         }
+    }
+
+    #[test]
+    fn the_history_contrast_changes_the_graph_behind_the_cards() {
+        let eff = effect::Settings::default();
+        let env = Env { fps: 30.0, ffmpeg: None, effect: &eff, secs: Some(0.0) };
+        let ts = tiles::Settings::default();
+        let at = |contrast: u32| {
+            let s = Settings { cards: vec![vec![PKind::Cpu]], cards_history_contrast: contrast, ..Settings::default() };
+            let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(480, 480));
+            fb.clear(8, 8, 16);
+            DashScreen::new().draw(&mut fb, (0, 0, 480, 480), Style::Cards, &data(), ColorMode::Default, &s, &ts, &env);
+            fb.as_bytes().to_vec()
+        };
+        assert_eq!(Settings::default().cards_history_contrast, 100);
+        assert_ne!(at(0), at(300));
+        assert!(parse_cfg("cards_history_contrast = 401
+").is_err());
+        assert!(parse_cfg("cards_history_contrast = 250
+").is_ok_and(|s| s.cards_history_contrast == 250));
     }
 
     #[test]

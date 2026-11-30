@@ -744,6 +744,10 @@ pub fn fields() -> Vec<Field> {
         .def("false")
         .group("cards")
         .help("The load of each logical processor next to the CPU value, with the number of cores and threads below", "Il carico di ogni processore logico accanto al valore della CPU, con il numero di core e thread sotto"));
+    add(Field::new("cards_history_contrast", "dash", "History graph contrast (%)", "Contrasto del grafico storico (%)", int(0, 400))
+        .def("100")
+        .group("cards")
+        .help("How visible the history graph behind each card is: 0 = hidden, 100 = standard, 400 = strongest", "Quanto si vede il grafico storico dietro ogni card: 0 = nascosto, 100 = normale, 400 = il più marcato"));
     add(Field::new("orbit", "dash", "Devices", "Dispositivi", Panels { columns: false })
         .def("cpu, gpu, ram")
         .group("orbit")
