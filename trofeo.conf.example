@@ -356,6 +356,7 @@ language = en
 # cards = clock | cpu | gpu | ram, disk | music, net   # "|" = next column, "," = stacked in the column
 # cards_radius = 26                     # corner radius (0-60), default by size
 # cards_gap = 12                        # pixels between the cards (0-40)
+# cards_history_contrast = 100          # history graph behind the cards, % (0 = hidden, 100 = standard, max 400)
 # layout = orbit
 # orbit = cpu, gpu, ram                 # a cluster of concentric rings per device (1-4)
 # orbit_clock = true                    # the clock block on the right

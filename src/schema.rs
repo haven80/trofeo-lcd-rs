@@ -740,6 +740,10 @@ pub fn fields() -> Vec<Field> {
             "I giri della ventola in alto a destra nelle card CPU e GPU (serve LibreHardwareMonitor)",
         ));
     add(Field::new("cards_gap", "dash", "Gap between cards", "Spazio tra le card", int(0, 40)).def("12").group("cards"));
+    add(Field::new("cards_history_contrast", "dash", "History graph contrast (%)", "Contrasto del grafico storico (%)", int(0, 400))
+        .def("100")
+        .group("cards")
+        .help("How visible the history graph behind each card is: 0 = hidden, 100 = standard, 400 = strongest", "Quanto si vede il grafico storico dietro ogni card: 0 = nascosto, 100 = normale, 400 = il più marcato"));
     add(Field::new("orbit", "dash", "Devices", "Dispositivi", Panels { columns: false })
         .def("cpu, gpu, ram")
         .group("orbit")

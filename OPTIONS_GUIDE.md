@@ -1668,6 +1668,7 @@ the weather and the playing track). `fans` needs [LibreHardwareMonitor](#fans-an
 | `cards` | `\|` between columns, `,` stacks cards in a column; up to 6 columns of 3 cards | `clock \| cpu \| gpu \| ram, disk \| music, net` |
 | `cards_radius` | corner radius, `0`-`60` | by size |
 | `cards_gap` | pixels between cards, `0`-`40` | `12` |
+| `cards_history_contrast` | how visible the history graph behind each card is, `0` (hidden)-`400` % | `100` |
 | `orbit` | 1 to 4 devices, one cluster of rings each | `cpu, gpu, ram` |
 | `orbit_clock` | the clock block on the right | `true` |
 | `orbit_legend` | the names of the rings under each cluster | `true` |
