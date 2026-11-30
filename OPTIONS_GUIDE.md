@@ -1941,6 +1941,14 @@ apply live, no restart needed:
 | — | `--active-fps <N>` | frames/sec | `15` |
 | `silence_threshold` | `--silence-threshold <N>` | `0.0`-`1.0` peak amplitude | `0.005` |
 | `silence_timeout_ms` | `--silence-timeout-ms <N>` | milliseconds | `800` |
+| `performance_max_fps` | — | `0` (no cap) or `1`-`30` frames/sec | `0` |
+| `performance_sensor_interval_ms` | — | `250`-`5000` milliseconds | `500` |
+| `performance_spectrum_fps` | — | `0` (every frame) or `5`-`60` analyses/sec | `0` |
+
+The `performance_*` keys are read at start-up (restart after changing them), and their defaults
+change nothing: `performance_max_fps` caps every screen, `performance_sensor_interval_ms` sets
+how often CPU / memory / GPU / network / disk are read, `performance_spectrum_fps` how often the
+spectrum is recomputed (the audio capture itself stays continuous).
 
 The panel sends frames at `idle_fps` while there's no sound (to save CPU —
 JPEG encoding + USB transfer are the main cost) and jumps to `active_fps` as

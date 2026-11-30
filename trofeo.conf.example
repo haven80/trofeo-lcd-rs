@@ -97,6 +97,11 @@ language = en
 # and look like silence — lower it if the bars don't react at low volume.
 # silence_threshold = 0.005     # 0.0-1.0 peak amplitude (lower = more sensitive)
 # silence_timeout_ms = 800      # how long it must stay quiet before dropping to idle-fps
+# Performance (restart after changing): a cap on the frame rate, how often the sensors are read,
+# how often the spectrum is recomputed. The defaults change nothing.
+# performance_max_fps = 0                # 0 = no cap; 1..30 = never more than that many frames a second
+# performance_sensor_interval_ms = 500   # 250..5000; higher = less CPU spent reading the sensors
+# performance_spectrum_fps = 0           # 0 = every frame; 5..60 = at most that many analyses a second
 # Which sound to listen to. Empty = what the computer plays (the default output).
 # Windows: part of the name of an output (what it plays is listened to) or of an input
 # (a microphone, a line in), as written in the sound settings. Linux: the name of a
@@ -620,7 +625,7 @@ language = en
 # restarting (orientation, margins, background, language, colors, layouts, brightness, etc.).
 # If the file has an error, the previous configuration stays valid and the reason is
 # written to trofeo-errors.txt (next to trofeo_lcd.exe).
-# Only deepcool, fps_monitor, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, audio_device, pihole_*,
+# Only deepcool, fps_monitor, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, audio_device, pihole_*, performance_*,
 # ticker_source and ticker_refresh_min require a restart. weather_unit, the "weather"
 # show/hide/size/position/color/backdrop options, and ticker_position/ticker_size/
 # ticker_color/ticker_backdrop/ticker_width all apply live, like everything else.
