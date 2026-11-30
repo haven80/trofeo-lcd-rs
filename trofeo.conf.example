@@ -356,6 +356,33 @@ language = en
 # cards = clock | cpu | gpu | ram, disk | music, net   # "|" = next column, "," = stacked in the column
 # cards_radius = 26                     # corner radius (0-60), default by size
 # cards_gap = 12                        # pixels between the cards (0-40)
+# Spectrum cards: spectrum (L and R side by side, or as cards_spectrum_channel says),
+# spectrum_l, spectrum_r, spectrum_mix, spectrum_mix_2 (L + R). For example:
+#   cards = clock | cpu, gpu | spectrum_l, spectrum_r | spectrum_mix
+# cards_spectrum_style = bars           # bars | led | mirror
+# cards_spectrum_channel = stereo       # what the plain `spectrum` card shows: stereo | combined | left | right
+# Each of the four has its own options: cards_spectrum_<left|right|mix|mix2>_<option>, e.g.
+# cards_spectrum_left_source = output||           # output|<device>| or input|<device>| (pick it in the settings editor);
+#                                                  # output|| = the main capture (audio_device), restart after changing
+# cards_spectrum_left_gain = 50                    # 0-100, 50 = unchanged
+# cards_spectrum_left_compressor = 0               # 0-100: raises the quiet bars, the full height stays
+# cards_spectrum_left_auto_normalize = false       # true = the scale follows the volume; false = fixed scale
+# cards_spectrum_left_fixed_scale = 100            # sensitivity of the fixed scale, 10-500 %
+# cards_spectrum_left_fft = 1024                   # 256 | 512 | 1024 | 2048 (restart)
+# cards_spectrum_left_bars = 48                    # 16-96 (restart)
+# cards_spectrum_left_smoothing = 50               # 0 = immediate, 100 = very smooth
+# cards_spectrum_left_min_hz = 32                  # frequency window, 20-20000 Hz (restart)
+# cards_spectrum_left_max_hz = 16000
+# The same keys exist for right, mix and mix2:
+# cards_spectrum_right_source, cards_spectrum_right_gain, cards_spectrum_right_compressor, cards_spectrum_right_auto_normalize,
+# cards_spectrum_right_fixed_scale, cards_spectrum_right_fft, cards_spectrum_right_bars, cards_spectrum_right_smoothing,
+# cards_spectrum_right_min_hz, cards_spectrum_right_max_hz,
+# cards_spectrum_mix_source, cards_spectrum_mix_gain, cards_spectrum_mix_compressor, cards_spectrum_mix_auto_normalize,
+# cards_spectrum_mix_fixed_scale, cards_spectrum_mix_fft, cards_spectrum_mix_bars, cards_spectrum_mix_smoothing,
+# cards_spectrum_mix_min_hz, cards_spectrum_mix_max_hz,
+# cards_spectrum_mix2_source, cards_spectrum_mix2_gain, cards_spectrum_mix2_compressor, cards_spectrum_mix2_auto_normalize,
+# cards_spectrum_mix2_fixed_scale, cards_spectrum_mix2_fft, cards_spectrum_mix2_bars, cards_spectrum_mix2_smoothing,
+# cards_spectrum_mix2_min_hz, cards_spectrum_mix2_max_hz
 # layout = orbit
 # orbit = cpu, gpu, ram                 # a cluster of concentric rings per device (1-4)
 # orbit_clock = true                    # the clock block on the right

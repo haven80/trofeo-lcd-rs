@@ -16,6 +16,8 @@
 //! Other quick tuning knobs are in the `NUM_BARS`, `FFT_SIZE`, etc. constants below.
 
 mod audio;
+mod audio_cards;
+mod cards_spectrum;
 mod cpu_freq;
 mod cpu_sensor;
 mod deepcool;
@@ -2355,6 +2357,8 @@ fn main() -> anyhow::Result<()> {
 
     audio::set_device(config.audio_device.clone());
     let audio_ring = audio::spawn_capture()?;
+    // The Spectrum cards of `cards`: their own captures (when they pick another device) and FFTs.
+    let mut cards_spectrum = cards_spectrum::CardsSpectrum::start(&config.ui.dash);
     #[cfg(not(any(windows, target_os = "linux")))]
     println!(
         "WARNING: this build is not Windows/Linux, so the EQ bar uses a \
@@ -2624,7 +2628,9 @@ fn main() -> anyhow::Result<()> {
         }
         // Music screen: a track is playing (sound + player info) and we're not gaming.
         let track = track_shared.lock().ok().and_then(|g| g.clone());
-        let music_screen_on = music_screen_active(
+        // `cards` with a Spectrum card shows the music itself: it stays on screen while music plays.
+        let cards_spectrum_on = active_def.is_some_and(|d| d.name == "cards") && tiles::dash::spectrum_cards::cards_have_spectrum(&opts().dash);
+        let music_screen_on = !cards_spectrum_on && music_screen_active(
             opts().music_screen,
             track.is_some(),
             gaming_active,
@@ -2675,8 +2681,12 @@ fn main() -> anyhow::Result<()> {
             && active_def.is_some_and(|d| d.name == "frame")
             && !(gaming_now && ui_show.dashboard);
         // `deck`, `cards`, `orbit` (see `tiles/dash.rs`): the graphs move once a second.
-        let dash_style = active_def.and_then(|d| tiles::dash::Style::from_layout(d.name)).filter(|_| is_idle && !(gaming_now && ui_show.dashboard));
+        let dash_style = active_def
+            .and_then(|d| tiles::dash::Style::from_layout(d.name))
+            .filter(|_| (is_idle || cards_spectrum_on) && !(gaming_now && ui_show.dashboard));
         let target_fps = match dash_style {
+            // the Spectrum cards move with the sound
+            Some(tiles::dash::Style::Cards) if cards_spectrum_on => target_fps.max(config.active_fps),
             Some(_) => target_fps.max(tiles::dash::DashScreen::wanted_fps(&opts().dash, config.ui.effect.fps as f32, config.active_fps)),
             None => target_fps,
         };
@@ -2736,6 +2746,9 @@ fn main() -> anyhow::Result<()> {
         let peak_now = Instant::now();
         let peak_dt = (peak_now - last_peak_update).as_secs_f32().min(0.25);
         peak_tracker.update(&bar_heights, peak_dt);
+        if cards_spectrum_on {
+            cards_spectrum.update(&opts().dash, peak_dt);
+        }
         last_peak_update = peak_now;
         // The bars of the `spectrum` elements of a free layout: both channels mixed, and (only
         // when something asks for one channel) the left and the right one.
@@ -2892,7 +2905,7 @@ fn main() -> anyhow::Result<()> {
         };
 
         // Data of the panel layouts (also used by the tiles screen, which paints on `fb`).
-        let widget_data = (game_style.is_some() || (is_idle && active_def.is_some() && !(gaming_mode && ui_show.dashboard))).then(|| layouts::WidgetData {
+        let widget_data = (game_style.is_some() || ((is_idle || cards_spectrum_on) && active_def.is_some() && !(gaming_mode && ui_show.dashboard))).then(|| layouts::WidgetData {
             cpu_pct: sys.global_cpu_info().cpu_usage(),
             cpu_temp: latest_cpu_temp,
             cpu_power: latest_cpu_power,
@@ -3317,6 +3330,7 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
             (0, 0, fb.width(), fb.height())
         };
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
+        tiles::dash::spectrum_cards::set_preview_frame(req.secs);
         tiles::dash::DashScreen::new().draw(&mut fb, area, style, &wd, color_mode, &o.dash, &o.tiles, &env);
     }
     if steam_now {
@@ -5700,7 +5714,7 @@ mod layout_tests {
                 Kind::ColorList if matches!(key, "effect_colors" | "spectrum_gradient" | "tiles_colors") => values.push("#112233, #445566".into()),
                 Kind::ColorList => values.extend(["#112233".into(), "#112233, #445566".into()]),
                 Kind::BarColor => values.extend(["auto".into(), "#112233".into(), "#112233, #445566".into()]),
-                Kind::Text | Kind::Secret | Kind::Path | Kind::Folder | Kind::Layout | Kind::Tiles | Kind::TileColumn => {}
+                Kind::Text | Kind::Secret | Kind::Path | Kind::Folder | Kind::Layout | Kind::Tiles | Kind::TileColumn | Kind::AudioSource => {}
                 Kind::Panels { columns } => {
                     if *columns {
                         values.extend(["cpu".into(), "clock | cpu, gpu | music, net, disk".into()]);

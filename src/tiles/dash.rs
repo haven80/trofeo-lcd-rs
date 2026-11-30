@@ -23,6 +23,9 @@
 use super::*;
 use std::collections::{HashMap, VecDeque};
 
+/// The Spectrum cards of `cards` (`spectrum`, `spectrum_l`, `spectrum_r`, `spectrum_mix`, `spectrum_mix_2`).
+pub mod spectrum_cards;
+
 // ------------------------------------------------------------------ settings
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -83,10 +86,15 @@ pub enum PKind {
     Music,
     Fps,
     Pihole,
+    Spectrum,
+    SpectrumLeft,
+    SpectrumRight,
+    SpectrumMix,
+    SpectrumMix2,
 }
 
 impl PKind {
-    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole";
+    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole, spectrum, spectrum_l, spectrum_r, spectrum_mix, spectrum_mix_2";
 
     pub fn parse(s: &str) -> Option<PKind> {
         Some(match s.trim().to_ascii_lowercase().replace(['-', ' '], "_").as_str() {
@@ -100,6 +108,11 @@ impl PKind {
             "weather" | "meteo" => PKind::Weather,
             "music" | "nowplaying" | "now_playing" | "musica" => PKind::Music,
             "fps" | "framerate" | "frame_rate" => PKind::Fps,
+            "spectrum" | "eq" | "audio_spectrum" => PKind::Spectrum,
+            "spectrum_l" | "spectrum_left" => PKind::SpectrumLeft,
+            "spectrum_r" | "spectrum_right" => PKind::SpectrumRight,
+            "spectrum_mix" | "spectrum_m" => PKind::SpectrumMix,
+            "spectrum_mix_2" | "spectrum_mix2" => PKind::SpectrumMix2,
             "pihole" | "pi_hole" | "pihole6" | "adblock" => PKind::Pihole,
             _ => return None,
         })
@@ -110,6 +123,7 @@ impl PKind {
         match self {
             PKind::Clock => 1.15,
             PKind::Weather | PKind::Music => 1.1,
+            k if spectrum_cards::is_spectrum(k) => 2.3,
             _ => 1.0,
         }
     }
@@ -149,6 +163,8 @@ pub struct Settings {
     pub cards: Vec<Vec<PKind>>,
     pub cards_radius: Option<u32>,
     pub cards_gap: u32,
+    /// The Spectrum cards (`cards_spectrum_*`).
+    pub cards_spectrum: spectrum_cards::CardsSpectrum,
     pub orbit: Vec<PKind>,
     pub orbit_clock: bool,
     pub orbit_legend: bool,
@@ -198,6 +214,7 @@ impl Default for Settings {
             ],
             cards_radius: None,
             cards_gap: 12,
+            cards_spectrum: spectrum_cards::CardsSpectrum::default(),
             orbit: vec![PKind::Cpu, PKind::Gpu, PKind::Ram],
             flow: 0.0,
             orbit_clock: true,
@@ -361,6 +378,7 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
     if let Some(v) = num("cards_gap", 0, 40)? {
         s.cards_gap = v;
     }
+    s.cards_spectrum = spectrum_cards::CardsSpectrum::parse(file)?;
     if let Some(v) = file.get("orbit") {
         s.orbit = parse_kinds("orbit", v, 4)?;
     }
@@ -736,6 +754,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
                 }
             }
         }
+        PKind::Spectrum | PKind::SpectrumLeft | PKind::SpectrumRight | PKind::SpectrumMix | PKind::SpectrumMix2 => spectrum_cards::fill_panel(&mut p),
         PKind::Music => {
             p.title = i18n::t().now_playing.to_string();
             p.text = true;
@@ -1117,7 +1136,7 @@ fn draw_cards(p: &mut Painter, c: &Ctx, cols: &[Vec<PKind>], panels: &[Vec<Panel
     if is_portrait(area) {
         // one card under the other (the columns of the config are read one after the other)
         let flat: Vec<&Panel> = panels.iter().flatten().collect();
-        let weights: Vec<f32> = flat.iter().map(|q| if q.kind == PKind::Clock { 1.1 } else { 1.0 }).collect();
+        let weights: Vec<f32> = flat.iter().map(|q| if q.kind == PKind::Clock { 1.1 } else if spectrum_cards::is_spectrum(q.kind) { 2.4 } else { 1.0 }).collect();
         for (idx, (panel, (off, ch))) in flat.into_iter().zip(split(h as u32, gap, &weights)).enumerate() {
             card(p, c, panel, idx, (x, y + off as f32, w, ch as f32));
         }
@@ -1127,8 +1146,8 @@ fn draw_cards(p: &mut Painter, c: &Ctx, cols: &[Vec<PKind>], panels: &[Vec<Panel
     let xs = split(w as u32, gap, &weights);
     let mut idx = 0usize;
     for ((stack, panels), (off, cw)) in cols.iter().zip(panels).zip(xs) {
-        let n = stack.len() as u32;
-        let ys = split(h as u32, gap, &vec![1.0; n as usize]);
+        // a Spectrum card takes more of the column than a reading
+        let ys = split(h as u32, gap, &stack.iter().map(|k| if spectrum_cards::is_spectrum(*k) { 2.4 } else { 1.0 }).collect::<Vec<_>>());
         for (panel, (yoff, ch)) in panels.iter().zip(ys) {
             let rect = (x + off as f32, y + yoff as f32, cw as f32, ch as f32);
             card(p, c, panel, idx, rect);
@@ -1191,6 +1210,10 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
     // the fan is in the header: do not repeat it among the small readings
     let hide_fan = fan_txt.is_some() && show_sub;
     let stats: Vec<&Stat> = panel.stats.iter().filter(|s| !(hide_fan && s.label == "FAN")).collect();
+    if spectrum_cards::is_spectrum(panel.kind) {
+        spectrum_cards::draw(p, c, panel, idx, (x, y, h), pad, inner, lbase, lcap, ink);
+        return;
+    }
     if panel.kind == PKind::Clock {
         let tw = if p.font == FontStyle::Smooth { W::Medium } else { W::Regular };
         let cap = p.fit(&panel.hero, h * 0.3, inner, tw);
@@ -1720,7 +1743,7 @@ impl DashScreen {
         };
         let focus = if style == Style::Console { self.pick_focus(&kinds_flat, data, ram_pct, s, secs) } else { None };
         let panels: Vec<Panel> = kinds_flat.iter().map(|k| mk(*k)).collect();
-        let sig = format!("{style:?}|{s:?}|{area:?}|{panels:?}|{clock_panel:?}|{}|{:?}|{focus:?}", self.hist.rev, color_mode);
+        let sig = format!("{style:?}|{s:?}|{area:?}|{panels:?}|{clock_panel:?}|{}|{:?}|{focus:?}|{}", self.hist.rev, color_mode, spectrum_cards::revision());
         if sig != self.sig {
             if self.layer.w != aw as usize || self.layer.h != ah as usize {
                 self.layer = Layer::new(aw, ah);

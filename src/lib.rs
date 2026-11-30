@@ -43,6 +43,7 @@ use rusb::{Context, DeviceHandle, UsbContext};
 use std::time::Duration;
 use thiserror::Error;
 
+pub mod audio_devices;
 pub mod font;
 pub mod smooth_font;
 pub mod dxgi_capture;

@@ -1086,7 +1086,7 @@ fn save_file_dialog(start: &Path) -> Option<PathBuf> {
 /// Draws one setting. Returns nothing: it changes `ed`.
 fn field_row(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, l: Lang) {
     let is_set = ed.get(&f.key).is_some();
-    let wide = matches!(f.kind, Kind::Multi(_) | Kind::Layout | Kind::Tiles | Kind::TileColumn | Kind::Panels { .. } | Kind::ColorList | Kind::BarColor);
+    let wide = matches!(f.kind, Kind::Multi(_) | Kind::Layout | Kind::Tiles | Kind::TileColumn | Kind::Panels { .. } | Kind::ColorList | Kind::BarColor | Kind::AudioSource);
     let mut text = RichText::new(label(f, l));
     if is_set {
         text = text.strong();
@@ -1195,6 +1195,69 @@ fn field_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, l: Lang) {
         Kind::Text => {
             let out = text_box(ui, ed, &f.key, 320.0, |_| true, &f.default);
             apply(ed, &f.key, out);
+        }
+        Kind::AudioSource => {
+            // A sound device for a Spectrum card: playback (loopback) or input, then the device.
+            // Each field has its own egui IDs and writes its own `kind|endpoint-id|channel` value.
+            let raw = ed.get(&f.key).unwrap_or_else(|| {
+                if f.default.trim().is_empty() { "output||mix".to_string() }
+                else if f.default.split('|').count() == 2 { format!("{}mix", f.default) }
+                else { f.default.clone() }
+            });
+            let mut parts = raw.split('|');
+            let mut kind = parts.next().unwrap_or("output").trim().to_ascii_lowercase();
+            if kind != "input" { kind = "output".to_string(); }
+            let mut id = parts.next().unwrap_or("").trim().to_string();
+            let mut channel = parts.next().unwrap_or("mix").trim().to_ascii_lowercase();
+            if !matches!(channel.as_str(), "mix" | "left" | "right") { channel = "mix".to_string(); }
+            let old = (kind.clone(), id.clone(), channel.clone());
+
+            #[cfg(windows)]
+            {
+                // The device lists are read once: enumerating the WASAPI endpoints on every frame
+                // (and for each card) can stall the editor.
+                static OUTPUTS: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+                static INPUTS: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+                let outputs = OUTPUTS.get_or_init(trofeo_lcd::audio_devices::available_outputs);
+                let inputs = INPUTS.get_or_init(trofeo_lcd::audio_devices::available_inputs);
+
+                egui::ComboBox::from_id_salt(format!("{}_kind", f.key))
+                    .selected_text(if kind == "input" { "Microphone input" } else { "Playback loopback" })
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut kind, "output".to_string(), "Playback loopback");
+                        ui.selectable_value(&mut kind, "input".to_string(), "Microphone input");
+                    });
+                if kind != old.0 { id.clear(); }
+
+                let devices = if kind == "input" { inputs } else { outputs };
+                let default_name = if kind == "input" { "System default input" } else { "System default output" };
+                let selected = devices.iter()
+                    .find(|(_, endpoint)| *endpoint == id)
+                    .map(|(name, _)| name.as_str())
+                    .unwrap_or(default_name);
+                egui::ComboBox::from_id_salt(format!("{}_device", f.key))
+                    .selected_text(selected)
+                    .width(270.0)
+                    .show_ui(ui, |ui| {
+                        ui.selectable_value(&mut id, String::new(), default_name);
+                        for (name, endpoint) in devices {
+                            ui.selectable_value(&mut id, endpoint.clone(), name.as_str());
+                        }
+                    });
+                if devices.is_empty() {
+                    ui.label(RichText::new("No devices enumerated; use the system default.").weak());
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                ui.label(RichText::new("Device selection is available on Windows (WASAPI). Linux currently uses the default playback monitor.").weak());
+            }
+
+            // Written only when one of this field's own controls changes, so the selectors of
+            // the four cards never overwrite one another.
+            if old != (kind.clone(), id.clone(), channel.clone()) {
+                ed.set(&f.key, &format!("{kind}|{id}|{channel}"));
+            }
         }
         Kind::Secret => {
             // shown as dots; a quote would end the value early in the file

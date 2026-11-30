@@ -29,6 +29,9 @@ pub enum Kind {
     Path,
     /// A folder.
     Folder,
+    /// A sound device: playback (listened to as loopback) or input, stored as
+    /// `output|<encoded id>|` / `input|<encoded id>|` (Windows lists the devices).
+    AudioSource,
     /// A single column of tiles (`frame_left` / `frame_right`).
     TileColumn,
     /// The `layout` list (name and optionally `:seconds`).
@@ -284,6 +287,11 @@ pub const PANEL_KINDS: &[(&str, &str, &str)] = &[
     ("weather", "Weather", "Meteo"),
     ("music", "Now playing", "Brano in ascolto"),
     ("fps", "FPS (while gaming)", "FPS (mentre giochi)"),
+    ("spectrum", "Spectrum (left and right, or mixed)", "Spettro (sinistro e destro, o mixato)"),
+    ("spectrum_l", "Spectrum L (left channel)", "Spettro L (canale sinistro)"),
+    ("spectrum_r", "Spectrum R (right channel)", "Spettro R (canale destro)"),
+    ("spectrum_mix", "Spectrum MIX (left + right)", "Spettro MIX (sinistro + destro)"),
+    ("spectrum_mix_2", "Spectrum MIX 2 (left + right)", "Spettro MIX 2 (sinistro + destro)"),
     ("pihole", "Pi-hole (statistics of the network ad blocker)", "Pi-hole (statistiche del blocco pubblicità di rete)"),
 ];
 
@@ -740,6 +748,31 @@ pub fn fields() -> Vec<Field> {
             "I giri della ventola in alto a destra nelle card CPU e GPU (serve LibreHardwareMonitor)",
         ));
     add(Field::new("cards_gap", "dash", "Gap between cards", "Spazio tra le card", int(0, 40)).def("12").group("cards"));
+    // the Spectrum cards (spectrum, spectrum_l, spectrum_r, spectrum_mix, spectrum_mix_2)
+    add(Field::new("cards_spectrum_style", "dash", "Spectrum cards: style", "Card spettro: stile", Choice(&["bars", "led", "mirror"]))
+        .def("bars").group("cards"));
+    add(Field::new("cards_spectrum_channel", "dash", "Spectrum card: channels", "Card spettro: canali", Choice(&["stereo", "combined", "left", "right"]))
+        .def("stereo").group("cards")
+        .help("What the plain `spectrum` card shows (spectrum_l / _r / _mix always show their own).", "Cosa mostra la card `spectrum` semplice (spectrum_l / _r / _mix mostrano sempre il proprio)."));
+    for (key, en, it) in [("left", "Spectrum L", "Spettro L"), ("right", "Spectrum R", "Spettro R"), ("mix", "Spectrum MIX", "Spettro MIX"), ("mix2", "Spectrum MIX 2", "Spettro MIX 2")] {
+        let k = |what: &str| format!("cards_spectrum_{key}_{what}");
+        add(Field::new(&k("source"), "dash", &format!("{en}: sound device"), &format!("{it}: dispositivo audio"), AudioSource)
+            .def("output||").group("cards").restart()
+            .help("What this card listens to: a playback device (what it plays) or an input (a microphone). Default: the main capture (audio_device, or what the computer plays).",
+                  "Cosa ascolta questa card: un'uscita (ciò che riproduce) o un ingresso (un microfono). Predefinito: la cattura principale (audio_device, o ciò che riproduce il computer)."));
+        add(Field::new(&k("gain"), "dash", &format!("{en}: gain"), &format!("{it}: guadagno"), int(0, 100)).def("50").group("cards")
+            .help("50 = unchanged, 0 = none, 100 = double.", "50 = invariato, 0 = nulla, 100 = doppio."));
+        add(Field::new(&k("compressor"), "dash", &format!("{en}: compressor"), &format!("{it}: compressore"), int(0, 100)).def("0").group("cards")
+            .help("Raises the quiet bars towards the loud ones; the full height stays the same. 0 = off.", "Alza le barre deboli verso quelle forti; l'altezza massima resta la stessa. 0 = spento."));
+        add(Field::new(&k("auto_normalize"), "dash", &format!("{en}: follow the volume"), &format!("{it}: segui il volume"), Bool).def("false").group("cards")
+            .help("On = the scale follows the recent peaks. Off = a fixed scale (no pumping).", "Acceso = la scala segue i picchi recenti. Spento = una scala fissa (niente pompaggio)."));
+        add(Field::new(&k("fixed_scale"), "dash", &format!("{en}: fixed scale sensitivity (%)"), &format!("{it}: sensibilità della scala fissa (%)"), int(10, 500)).def("100").group("cards"));
+        add(Field::new(&k("fft"), "dash", &format!("{en}: FFT size"), &format!("{it}: dimensione FFT"), Choice(&["256", "512", "1024", "2048"])).def("1024").group("cards").restart());
+        add(Field::new(&k("bars"), "dash", &format!("{en}: bars"), &format!("{it}: barre"), int(16, 96)).def("48").group("cards").restart());
+        add(Field::new(&k("smoothing"), "dash", &format!("{en}: smoothing"), &format!("{it}: morbidezza"), int(0, 100)).def("50").group("cards"));
+        add(Field::new(&k("min_hz"), "dash", &format!("{en}: lowest frequency (Hz)"), &format!("{it}: frequenza minima (Hz)"), int(20, 20000)).def("32").group("cards").restart());
+        add(Field::new(&k("max_hz"), "dash", &format!("{en}: highest frequency (Hz)"), &format!("{it}: frequenza massima (Hz)"), int(20, 20000)).def("16000").group("cards").restart());
+    }
     add(Field::new("orbit", "dash", "Devices", "Dispositivi", Panels { columns: false })
         .def("cpu, gpu, ram")
         .group("orbit")
