@@ -236,6 +236,10 @@ pub fn names() -> String {
 #[derive(Default, Clone)]
 pub struct WidgetData {
     pub cpu_pct: f32,
+    /// Load of each logical processor (0-100), for `cards_cpu_threads`.
+    pub cpu_threads: Vec<f32>,
+    /// Number of physical cores, when the system reports it.
+    pub cpu_cores: Option<usize>,
     pub cpu_temp: Option<f32>,
     pub cpu_power: Option<f32>,
     pub cpu_mhz: Option<u32>,

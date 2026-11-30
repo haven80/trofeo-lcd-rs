@@ -1680,6 +1680,7 @@ the weather and the playing track). `fans` needs [LibreHardwareMonitor](#fans-an
 | `dash_colors` | your own accent colors (used instead of the preset) | |
 | `dash_hero` | the big number of the CPU and GPU: `temp` (temperature) \| `load` (usage); the other one becomes a small reading and the graph follows | `temp` |
 | `cards_fan` | the fan RPM at the top right of the CPU and GPU cards (needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor)) | `true` |
+| `cards_cpu_threads` | one bar per logical processor next to the CPU value, with "N cores · M threads" below | `false` |
 | `dash_font` | `smooth` \| `pixel` | `smooth` |
 | `dash_theme` | `dark` \| `light` (a white plate, dark text and pastel cards) | `dark` |
 | `dash_text_color` | the text | by theme (white / dark blue) |
