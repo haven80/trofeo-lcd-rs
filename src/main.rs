@@ -200,6 +200,13 @@ struct Config {
     deepcool_enabled: bool,
     /// Interval for sending data to the DeepCool display, ms (clamped to 100-2000).
     deepcool_update_ms: u64,
+    /// `performance_max_fps`: a cap on the frame rate of every screen; 0 = no cap (default).
+    performance_max_fps: u32,
+    /// `performance_sensor_interval_ms`: how often system info is refreshed (default 500 ms).
+    performance_sensor_interval: Duration,
+    /// `performance_spectrum_fps`: how often the spectrum is recomputed; `None` = every frame
+    /// (default).
+    performance_spectrum_interval: Option<Duration>,
     /// Global hotkey to save an LCD screenshot as a PNG to the Desktop
     /// — (virtual-key code, raw label from the argument). `None` = DISABLED
     /// (default); enabled only if `--screenshot-key` is given.
@@ -797,6 +804,20 @@ fn parse_args() -> anyhow::Result<Config> {
         deepcool_enabled = deepcool_enabled && v;
     }
     let fps_monitor = file.get_bool("fps_monitor").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(true);
+    let ranged = |key: &str, lo: u32, hi: u32| -> anyhow::Result<Option<u32>> {
+        match file.get_u32(key).map_err(|e| anyhow::anyhow!(e))? {
+            Some(v) if !(lo..=hi).contains(&v) => anyhow::bail!("{key}: must be between {lo} and {hi} (got {v})"),
+            v => Ok(v),
+        }
+    };
+    let performance_max_fps = ranged("performance_max_fps", 0, 30)?.unwrap_or(0);
+    let performance_sensor_interval = ranged("performance_sensor_interval_ms", 250, 5000)?
+        .map_or(SYSINFO_REFRESH_INTERVAL, |ms| Duration::from_millis(ms as u64));
+    let performance_spectrum_interval = match file.get_u32("performance_spectrum_fps").map_err(|e| anyhow::anyhow!(e))? {
+        None | Some(0) => None,
+        Some(v) if (5..=60).contains(&v) => Some(Duration::from_secs_f32(1.0 / v as f32)),
+        Some(v) => anyhow::bail!("performance_spectrum_fps: must be 0 (every frame) or between 5 and 60 (got {v})"),
+    };
     let ui = parse_ui_options(&file)?;
     let bg_layout = parse_bg_layout(&file)?;
     let orientation = match orientation_cli {
@@ -921,6 +942,9 @@ fn parse_args() -> anyhow::Result<Config> {
         start_in_tray,
         deepcool_enabled,
         deepcool_update_ms,
+        performance_max_fps,
+        performance_sensor_interval,
+        performance_spectrum_interval,
         screenshot_key,
         profile_key,
         profile_rules,
@@ -2420,6 +2444,7 @@ fn main() -> anyhow::Result<()> {
     let mut sys = System::new_all();
     sys.refresh_all();
     let mut last_sysinfo_refresh = Instant::now();
+    let mut last_spectrum_analysis: Option<Instant> = None;
 
     let mut planner = FftPlanner::<f32>::new();
     let fft = planner.plan_fft_forward(FFT_SIZE);
@@ -2722,51 +2747,58 @@ fn main() -> anyhow::Result<()> {
         };
         screen_fade.begin(screen_id, fade_ms, opts().screen_fade_style, Instant::now());
         let target_fps = if screen_fade.active(Instant::now()) { target_fps.max(config.active_fps) } else { target_fps };
+        // `performance_max_fps`: an optional cap on top of everything above.
+        let target_fps = if config.performance_max_fps > 0 { target_fps.min(config.performance_max_fps as f32).max(1.0) } else { target_fps };
         let target_frame_time = Duration::from_secs_f32(1.0 / target_fps);
 
-        let shape = Shape::from_options(&opts());
-        let bars = compute_bars(&samples, &hann, fft.as_ref(), &bar_bins, &mut running_max, shape);
-        for (h, &target) in bar_heights.iter_mut().zip(bars.iter()) {
-            if target > *h {
-                *h = target; // attack cepat
-            } else {
-                *h = *h * 0.75 + target * 0.25; // decay lebih pelan
-            }
-        }
-        let peak_now = Instant::now();
-        let peak_dt = (peak_now - last_peak_update).as_secs_f32().min(0.25);
-        peak_tracker.update(&bar_heights, peak_dt);
-        last_peak_update = peak_now;
-        // The bars of the `spectrum` elements of a free layout: both channels mixed, and (only
-        // when something asks for one channel) the left and the right one.
-        if free_spectrum {
-            if free_stereo {
-                let (ls, rs) = audio::take_latest_stereo(FFT_SIZE);
-                let (l, r) = compute_bars_pair(&ls, &rs, &hann, fft.as_ref(), &bar_bins, &mut running_max_lr, shape);
-                for (h, &t) in bars_left.iter_mut().zip(l.iter()) {
-                    *h = if t > *h { t } else { *h * 0.75 + t * 0.25 };
+        // `performance_spectrum_fps`: recompute the spectrum at most that often (default: every frame).
+        let spectrum_due = config.performance_spectrum_interval.is_none_or(|every| last_spectrum_analysis.is_none_or(|t| t.elapsed() >= every));
+        if spectrum_due {
+            last_spectrum_analysis = Some(Instant::now());
+            let shape = Shape::from_options(&opts());
+            let bars = compute_bars(&samples, &hann, fft.as_ref(), &bar_bins, &mut running_max, shape);
+            for (h, &target) in bar_heights.iter_mut().zip(bars.iter()) {
+                if target > *h {
+                    *h = target; // attack cepat
+                } else {
+                    *h = *h * 0.75 + target * 0.25; // decay lebih pelan
                 }
-                for (h, &t) in bars_right.iter_mut().zip(r.iter()) {
-                    *h = if t > *h { t } else { *h * 0.75 + t * 0.25 };
-                }
-                peaks_left.update(&bars_left, peak_dt);
-                peaks_right.update(&bars_right, peak_dt);
             }
-            spectrum::set_feed(Some(spectrum::Feed {
-                mix: bar_heights.clone(),
-                left: bars_left.clone(),
-                right: bars_right.clone(),
-                mix_peaks: peak_tracker.peaks().to_vec(),
-                left_peaks: peaks_left.peaks().to_vec(),
-                right_peaks: peaks_right.peaks().to_vec(),
-            }));
+            let peak_now = Instant::now();
+            let peak_dt = (peak_now - last_peak_update).as_secs_f32().min(0.25);
+            peak_tracker.update(&bar_heights, peak_dt);
+            last_peak_update = peak_now;
+            // The bars of the `spectrum` elements of a free layout: both channels mixed, and (only
+            // when something asks for one channel) the left and the right one.
+            if free_spectrum {
+                if free_stereo {
+                    let (ls, rs) = audio::take_latest_stereo(FFT_SIZE);
+                    let (l, r) = compute_bars_pair(&ls, &rs, &hann, fft.as_ref(), &bar_bins, &mut running_max_lr, shape);
+                    for (h, &t) in bars_left.iter_mut().zip(l.iter()) {
+                        *h = if t > *h { t } else { *h * 0.75 + t * 0.25 };
+                    }
+                    for (h, &t) in bars_right.iter_mut().zip(r.iter()) {
+                        *h = if t > *h { t } else { *h * 0.75 + t * 0.25 };
+                    }
+                    peaks_left.update(&bars_left, peak_dt);
+                    peaks_right.update(&bars_right, peak_dt);
+                }
+                spectrum::set_feed(Some(spectrum::Feed {
+                    mix: bar_heights.clone(),
+                    left: bars_left.clone(),
+                    right: bars_right.clone(),
+                    mix_peaks: peak_tracker.peaks().to_vec(),
+                    left_peaks: peaks_left.peaks().to_vec(),
+                    right_peaks: peaks_right.peaks().to_vec(),
+                }));
+            }
         }
 
         // 2) Refresh system info only as often as needed (not every frame).
         // Note: `System::uptime()` does NOT follow this rule — it's a
         // static call that only reads an OS counter (not an expensive
         // process/CPU/RAM snapshot), so it's safe to call every frame in `draw_status_line`.
-        if last_sysinfo_refresh.elapsed() >= SYSINFO_REFRESH_INTERVAL {
+        if last_sysinfo_refresh.elapsed() >= config.performance_sensor_interval {
             // Measure the elapsed time before resetting — used to compute power draw in Watts.
             let sysinfo_delta_ms = last_sysinfo_refresh.elapsed().as_millis() as u64;
 
@@ -5760,7 +5792,8 @@ mod layout_tests {
         }
         // every key of the editor is one the program reads from the config file
         let from_cli_or_file = |k: &str| is_override_key(k) || ["orientation", "flip", "panel_size", "background", "background_dim", "ffmpeg", "language",
-            "hid_mount", "hid_header", "hid_resend_ms", "color", "silence_threshold", "audio_device", "pihole_url", "pihole_password", "pihole_interval", "pihole_timeout", "silence_timeout_ms", "weather_city", "ticker_source", "ticker_refresh_min", "gpu_usage_source", "fps_source", "fps_driver_divisor", "update_check", "update_check_hours", "update_notice_secs", "start_in_tray", "margin", "margin_top", "margin_bottom", "margin_left", "margin_right"].contains(&k);
+            "hid_mount", "hid_header", "hid_resend_ms", "color", "silence_threshold", "audio_device", "pihole_url", "pihole_password", "pihole_interval", "pihole_timeout", "silence_timeout_ms", "weather_city", "ticker_source", "ticker_refresh_min", "gpu_usage_source", "fps_source", "fps_driver_divisor", "update_check", "update_check_hours", "update_notice_secs", "start_in_tray", "margin", "margin_top", "margin_bottom", "margin_left", "margin_right",
+            "performance_max_fps", "performance_sensor_interval_ms", "performance_spectrum_fps"].contains(&k);
         for f in fields() {
             assert!(from_cli_or_file(&f.key), "{} is not a key of the program", f.key);
         }

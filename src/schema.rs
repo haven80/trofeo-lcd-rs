@@ -1056,6 +1056,18 @@ pub fn fields() -> Vec<Field> {
             "Vuoto = ciò che riproduce il computer (l'uscita predefinita). Windows: parte del nome di un'uscita o di un ingresso (microfono, line in), come nelle impostazioni audio. Linux: il nome di una sorgente PulseAudio/PipeWire (pactl list short sources)",
         ));
     add(Field::new("silence_timeout_ms", "system", "Quiet time before idle (ms)", "Silenzio prima dello stato di riposo (ms)", int(0, 60000)).def("800"));
+    add(Field::new("performance_max_fps", "system", "Frame rate cap (0 = none)", "Limite di frame al secondo (0 = nessuno)", int(0, 30))
+        .def("0")
+        .restart()
+        .help("Caps the frame rate of every screen and animation. 0 = no cap: the usual adaptive rate.", "Limita i frame al secondo di ogni schermata e animazione. 0 = nessun limite: la frequenza adattiva di sempre."));
+    add(Field::new("performance_sensor_interval_ms", "system", "Sensor refresh interval (ms)", "Intervallo di lettura dei sensori (ms)", int(250, 5000))
+        .def("500")
+        .restart()
+        .help("How often CPU, memory, GPU, network and disk are read. Higher values use less CPU.", "Ogni quanto si leggono CPU, memoria, GPU, rete e disco. Valori più alti usano meno CPU."));
+    add(Field::new("performance_spectrum_fps", "system", "Spectrum analyses per second (0 = every frame)", "Analisi dello spettro al secondo (0 = ogni frame)", int(0, 60))
+        .def("0")
+        .restart()
+        .help("0 = the spectrum is recomputed on every frame (default). 5-60 = at most that many times a second; the audio capture stays continuous.", "0 = lo spettro si ricalcola a ogni frame (predefinito). 5-60 = al massimo tante volte al secondo; la cattura audio resta continua."));
     add(Field::new("gpu_usage_source", "system", "GPU usage from", "Carico GPU da", Choice(&["auto", "windows"]))
         .def("auto")
         .help("auto = the Radeon driver's own figure (what the Radeon software shows), else the Windows counter; windows = always the Windows counter (3D engines only)", "auto = il valore del driver Radeon (quello del software Radeon), altrimenti il contatore di Windows; windows = sempre il contatore di Windows (solo motori 3D)"));
