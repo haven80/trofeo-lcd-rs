@@ -23,6 +23,9 @@
 use super::*;
 use std::collections::{HashMap, VecDeque};
 
+/// The DRIVES card of the dash layouts.
+mod drives;
+
 // ------------------------------------------------------------------ settings
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -83,10 +86,11 @@ pub enum PKind {
     Music,
     Fps,
     Pihole,
+    Drives,
 }
 
 impl PKind {
-    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole";
+    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole, drives";
 
     pub fn parse(s: &str) -> Option<PKind> {
         Some(match s.trim().to_ascii_lowercase().replace(['-', ' '], "_").as_str() {
@@ -96,6 +100,7 @@ impl PKind {
             "fans" | "fan" | "ventole" => PKind::Fans,
             "net" | "network" | "rete" => PKind::Net,
             "disk" | "storage" | "disco" => PKind::Disk,
+            "drives" | "volumes" | "partitions" => PKind::Drives,
             "clock" | "time" | "orologio" => PKind::Clock,
             "weather" | "meteo" => PKind::Weather,
             "music" | "nowplaying" | "now_playing" | "musica" => PKind::Music,
@@ -476,6 +481,8 @@ pub(super) struct Panel {
     pub(super) text: bool,
     /// Fan speed shown in the header of a card (CPU and GPU).
     pub(super) fan: Option<u32>,
+    /// The volumes of the DRIVES card.
+    pub(super) drives: Vec<drives::DriveUsage>,
 }
 
 pub(super) fn stat(label: &str, value: impl Into<String>, unit: &str) -> Stat {
@@ -522,6 +529,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
         lines: Vec::new(),
         text: false,
         fan: None,
+        drives: Vec::new(),
     };
     match kind {
         PKind::Cpu => {
@@ -689,6 +697,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
             p.rings.push(Ring { label: "DOWN".into(), frac: p.frac.unwrap_or(0.0) });
             p.rings.push(Ring { label: "UP".into(), frac: (d.net_kb.1 / (s.net_max as f64 * 1024.0)) as f32 });
         }
+        PKind::Drives => drives::fill_panel(&mut p),
         PKind::Disk => {
             p.title = i18n::t().disk.to_string();
             let (v, u) = rate_parts(d.disk_mb.0 * 1024.0);
@@ -1191,6 +1200,10 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
     // the fan is in the header: do not repeat it among the small readings
     let hide_fan = fan_txt.is_some() && show_sub;
     let stats: Vec<&Stat> = panel.stats.iter().filter(|s| !(hide_fan && s.label == "FAN")).collect();
+    if panel.kind == PKind::Drives {
+        drives::draw(p, c, panel, idx, (x, y, h), pad, inner, lbase, lcap, ink, light);
+        return;
+    }
     if panel.kind == PKind::Clock {
         let tw = if p.font == FontStyle::Smooth { W::Medium } else { W::Regular };
         let cap = p.fit(&panel.hero, h * 0.3, inner, tw);
