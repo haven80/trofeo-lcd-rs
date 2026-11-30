@@ -354,6 +354,7 @@ language = en
 # deck_gauge = true                     # the gauge line on top of each column
 # layout = cards
 # cards = clock | cpu | gpu | ram, disk | music, net   # "|" = next column, "," = stacked in the column
+#   cards can also show: drives (one bar per drive letter, how full it is; free space in the header)
 # cards_radius = 26                     # corner radius (0-60), default by size
 # cards_gap = 12                        # pixels between the cards (0-40)
 # layout = orbit

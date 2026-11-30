@@ -1656,8 +1656,8 @@ with `update_check = false`).
 ## Deck, Cards, Orbit and Console
 
 Four more full screens (`layout = deck`, `cards`, `orbit`, `console`). On a portrait panel (`orientation = portrait`) they stack their parts in a column: one row per device in `deck` and `orbit`, one card under the other in `cards` (the `|` groups are read in order), one tile under the other in `console`. Every key can also be a command-line
-flag and all of them apply live. Panels: `cpu gpu ram fans net disk clock weather music fps pihole` (`clock` also shows
-the weather and the playing track). `fans` needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor).
+flag and all of them apply live. Panels: `cpu gpu ram fans net disk clock weather music fps pihole drives` (`clock` also shows
+the weather and the playing track; `drives` has one bar per drive letter, filled to how much of it is used). `fans` needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor).
 
 ![The fps panel in deck, cards, orbit and console](img/dash-fps.png)
 
