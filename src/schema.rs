@@ -285,6 +285,7 @@ pub const PANEL_KINDS: &[(&str, &str, &str)] = &[
     ("music", "Now playing", "Brano in ascolto"),
     ("fps", "FPS (while gaming)", "FPS (mentre giochi)"),
     ("pihole", "Pi-hole (statistics of the network ad blocker)", "Pi-hole (statistiche del blocco pubblicità di rete)"),
+    ("drives", "Drives (used space of each drive letter)", "Unità (spazio usato di ogni lettera)"),
 ];
 
 /// Named colors offered as swatches (all of them are understood by the program).
