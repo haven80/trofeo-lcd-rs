@@ -379,6 +379,7 @@ language = en
 # dash_plate = 50                       # its opacity, 0-100 (50 dark / 92 light); lower it to see an animated
 #                                       # background through it, 0 = no plate
 # cards_fan = true                      # fan RPM at the top right of the CPU and GPU cards (LibreHardwareMonitor)
+# cards_cpu_threads = false             # true = one bar per thread next to the CPU value (with cores and threads below)
 # cards_opacity = 100                   # opacity of the cards, 0-100; lower it to see the background
 # dash_graph = true                     # the graph of the last minutes
 # dash_history = 90                     # seconds of history in the graphs (20-600)

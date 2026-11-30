@@ -2894,6 +2894,8 @@ fn main() -> anyhow::Result<()> {
         // Data of the panel layouts (also used by the tiles screen, which paints on `fb`).
         let widget_data = (game_style.is_some() || (is_idle && active_def.is_some() && !(gaming_mode && ui_show.dashboard))).then(|| layouts::WidgetData {
             cpu_pct: sys.global_cpu_info().cpu_usage(),
+            cpu_threads: sys.cpus().iter().map(|c| c.cpu_usage()).collect(),
+            cpu_cores: sys.physical_core_count(),
             cpu_temp: latest_cpu_temp,
             cpu_power: latest_cpu_power,
             cpu_mhz: latest_cpu_mhz,
@@ -3196,6 +3198,8 @@ fn preview_data() -> (layouts::WidgetData, gpu_amd::GpuAmdData, weather::Weather
     };
     let wd = layouts::WidgetData {
         cpu_pct: 37.0,
+        cpu_threads: vec![18.0, 34.0, 12.0, 8.0, 62.0, 41.0, 15.0, 73.0, 28.0, 55.0, 19.0, 46.0, 32.0, 24.0, 58.0, 39.0],
+        cpu_cores: Some(8),
         cpu_temp: Some(61.0),
         cpu_power: Some(48.0),
         cpu_mhz: Some(4350),
@@ -5030,6 +5034,8 @@ mod layout_tests {
         let panel = trofeo_lcd::TROFEO_VISION_11_3;
         let data = layouts::WidgetData {
             cpu_pct: 37.0, cpu_temp: Some(64.0), cpu_power: Some(88.0), cpu_mhz: Some(4900),
+            cpu_threads: Vec::new(),
+            cpu_cores: None,
             gpu_pct: Some(83.0), gpu_temp: Some(71), gpu_hotspot: None, gpu_power: Some(245), fps: Some(144),
             used_mb: 18200, total_mb: 32768, net_kb: (2300.0, 120.0), disk_mb: (35.2, 1.4),
             now_playing: Some("Artist - A very long song title".into()),
@@ -5100,6 +5106,8 @@ mod layout_tests {
     fn preset_layouts_render() {
         let data = layouts::WidgetData {
             cpu_pct: 37.0, cpu_temp: Some(64.0), cpu_power: Some(88.0), cpu_mhz: Some(4900),
+            cpu_threads: Vec::new(),
+            cpu_cores: None,
             gpu_pct: Some(83.0), gpu_temp: Some(71), gpu_hotspot: None, gpu_power: Some(245), fps: Some(144),
             used_mb: 18200, total_mb: 32768, net_kb: (2300.0, 120.0), disk_mb: (35.2, 1.4),
             now_playing: Some("Artist - A very long song title that has to scroll across the panel".into()),
@@ -5142,6 +5150,8 @@ mod layout_tests {
         }
         let data = layouts::WidgetData {
             cpu_pct: 42.0, cpu_temp: Some(61.0), cpu_power: Some(82.0), cpu_mhz: Some(4700),
+            cpu_threads: Vec::new(),
+            cpu_cores: None,
             gpu_pct: Some(76.0), gpu_temp: Some(68), gpu_hotspot: None, gpu_power: Some(210), fps: Some(120),
             used_mb: 16500, total_mb: 32768, net_kb: (1800.0, 95.0), disk_mb: (22.4, 3.1),
             now_playing: Some("Daft Punk - Harder, Better, Faster, Stronger".into()),
@@ -5188,6 +5198,8 @@ mod layout_tests {
     fn panel_opacity_shows_background() {
         let data = layouts::WidgetData {
             cpu_pct: 37.0, cpu_temp: Some(64.0), cpu_power: Some(88.0), cpu_mhz: Some(4900),
+            cpu_threads: Vec::new(),
+            cpu_cores: None,
             gpu_pct: Some(83.0), gpu_temp: Some(71), gpu_hotspot: None, gpu_power: Some(245), fps: Some(144),
             used_mb: 18200, total_mb: 32768, net_kb: (2300.0, 120.0), disk_mb: (35.2, 1.4),
             now_playing: None,
