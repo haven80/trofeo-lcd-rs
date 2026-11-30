@@ -247,6 +247,7 @@ fn placeholder(name: &str, wd: &layouts::WidgetData) -> String {
             .map(|w| if opts().weather_fahrenheit { format!("{:.0}F", w.temp_c * 9.0 / 5.0 + 32.0) } else { format!("{:.0}C", w.temp_c) })
             .unwrap_or_else(dash),
         "weather_city" => wd.weather.as_ref().and_then(|w| w.city.clone()).unwrap_or_default(),
+        "cpu_name" | "gpu_name" => trofeo_lcd::device_names::placeholder(name).unwrap_or_default(),
         n if n.starts_with("pihole_") => trofeo_lcd::pihole::placeholder(n, &trofeo_lcd::pihole::snapshot()).unwrap_or_else(dash),
         _ => dash(),
     }

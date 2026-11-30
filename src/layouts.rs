@@ -330,7 +330,7 @@ fn build_view(w: Widget, d: &WidgetData, color_mode: ColorMode) -> View {
             if let Some(t) = d.cpu_temp { parts.push(format!("{t:.0}C")); }
             if let Some(p) = d.cpu_power { parts.push(format!("{p:.0}W")); }
             View {
-                label: "CPU".into(),
+                label: trofeo_lcd::device_names::cpu_label("CPU"),
                 value: fmt_pct(d.cpu_pct),
                 detail: if parts.is_empty() { na() } else { parts.join(" ") },
                 gauge: Some((d.cpu_pct / 100.0).clamp(0.0, 1.0)),
@@ -351,7 +351,7 @@ fn build_view(w: Widget, d: &WidgetData, color_mode: ColorMode) -> View {
             if let Some(t) = d.gpu_temp { parts.push(format!("{t}C")); }
             if let Some(p) = d.gpu_power { parts.push(format!("{p}W")); }
             View {
-                label: "GPU".into(),
+                label: trofeo_lcd::device_names::gpu_label("GPU"),
                 value: d.gpu_pct.map_or_else(|| "--".into(), fmt_pct),
                 detail: if parts.is_empty() { na() } else { parts.join(" ") },
                 gauge: d.gpu_pct.map(|p| (p / 100.0).clamp(0.0, 1.0)),

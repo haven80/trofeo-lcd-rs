@@ -794,6 +794,7 @@ fn parse_args() -> anyhow::Result<Config> {
         anyhow::bail!("silence_threshold: must be between 0.0 and 1.0");
     }
     let pihole = pihole::Settings::parse(&file).map_err(|e| anyhow::anyhow!(e))?;
+    trofeo_lcd::device_names::configure(&file).map_err(|e| anyhow::anyhow!(e))?;
     let audio_device = file.get("audio_device").map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
     let silence_timeout_ms = match silence_timeout_ms_cli {
         Some(v) => v,
@@ -5805,7 +5806,8 @@ mod layout_tests {
         // every key of the editor is one the program reads from the config file
         let from_cli_or_file = |k: &str| is_override_key(k) || ["orientation", "flip", "panel_size", "background", "background_dim", "ffmpeg", "language",
             "hid_mount", "hid_header", "hid_resend_ms", "color", "silence_threshold", "audio_device", "pihole_url", "pihole_password", "pihole_interval", "pihole_timeout", "silence_timeout_ms", "weather_city", "ticker_source", "ticker_refresh_min", "gpu_usage_source", "fps_source", "fps_driver_divisor", "update_check", "update_check_hours", "update_notice_secs", "start_in_tray", "margin", "margin_top", "margin_bottom", "margin_left", "margin_right",
-            "performance_max_fps", "performance_sensor_interval_ms", "performance_spectrum_fps"].contains(&k);
+            "performance_max_fps", "performance_sensor_interval_ms", "performance_spectrum_fps",
+            "show_cpu_name", "show_gpu_name", "cpu_name", "gpu_name", "device_name_style"].contains(&k);
         for f in fields() {
             assert!(from_cli_or_file(&f.key), "{} is not a key of the program", f.key);
         }

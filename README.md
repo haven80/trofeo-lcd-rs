@@ -385,6 +385,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.4.0 — the name of your CPU and GPU.** `show_cpu_name` / `show_gpu_name` add the model (`Ryzen 7 9800X3D`, `RTX 5070 Ti`), found by the program, to the CPU and GPU labels of tiles, deck, cards, orbit and console; `{cpu_name}` / `{gpu_name}` for your own layouts. The drop-down lists of the settings editor now scroll inside the window.<br>
 **3.3.0 — contributions from smirnus.** Performance settings (`performance_max_fps`, `performance_sensor_interval_ms`, `performance_spectrum_fps`), one bar per thread in the CPU card (`cards_cpu_threads`), the contrast of the history graph (`cards_history_contrast`) and a `drives` panel with the used space of every drive.<br>
 **3.2.0 — backgrounds in shared themes, editor for small displays.** A theme you save or share can carry its background picture (`name.background.jpg` next to the theme file, made smaller; stills only), and the settings editor scrolls its list of sections, can hide the preview and fits the display.<br>
 **3.1.0 — Pi-hole.** The statistics of a Pi-hole 6 on your screen: seven designs (`pihole`, `pihole-cards`, `pihole-ring`, `pihole-console`, `pihole-minimal`, `pihole-light`, `pihole-flow`), a `pihole` panel in deck, cards, orbit and console and a tile in tiles, and `{pihole_...}` texts and bars in your own layouts. One login, the session is kept and used again; address, password and refresh time are in the configuration (`pihole_url`, `pihole_password`, `pihole_interval`).<br>

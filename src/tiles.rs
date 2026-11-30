@@ -1045,7 +1045,7 @@ fn view(spec: TileSpec, d: &WidgetData, s: &Settings, now: &chrono::DateTime<Loc
             v.look = Look::Bar;
         }
         Kind::Cpu => {
-            v.label = "CPU".into();
+            v.label = trofeo_lcd::device_names::cpu_label("CPU");
             v.value = pct(d.cpu_pct);
             v.unit = "%".into();
             v.frac = Some(d.cpu_pct / 100.0);
@@ -1082,7 +1082,7 @@ fn view(spec: TileSpec, d: &WidgetData, s: &Settings, now: &chrono::DateTime<Loc
             }
         }
         Kind::Gpu => {
-            v.label = "GPU".into();
+            v.label = trofeo_lcd::device_names::gpu_label("GPU");
             match d.gpu_pct {
                 Some(p) => {
                     v.value = pct(p);

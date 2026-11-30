@@ -299,6 +299,12 @@ fn initial_lang(saved: Option<Lang>, conf_text: &str, system: Option<&str>) -> L
     Lang::En
 }
 
+/// How tall a drop-down list may be: about half the window, so a long list (the screens) always
+/// scrolls inside the window instead of running off it.
+fn menu_height(ui: &egui::Ui) -> f32 {
+    (ui.ctx().screen_rect().height() * 0.5).clamp(160.0, 420.0)
+}
+
 fn tr<'a>(l: Lang, en: &'a str, it: &'a str) -> &'a str {
     match l {
         Lang::It => it,
@@ -759,7 +765,7 @@ fn layout_widget(ui: &mut egui::Ui, ed: &mut Ed, key: &str, l: Lang) {
         ui.horizontal(|ui| {
             ui.label(format!("{}.", i + 1));
             let shown = schema::LAYOUT_NAMES.iter().find(|(n, _, _)| *n == e.name).map(|(n, _, _)| *n).unwrap_or(e.name.as_str()).to_string();
-            egui::ComboBox::from_id_salt(format!("layout_{i}")).selected_text(shown).width(150.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(format!("layout_{i}")).selected_text(shown).width(150.0).height(menu_height(ui)).show_ui(ui, |ui| {
                 for (name, en, it) in schema::LAYOUT_NAMES {
                     if ui.selectable_label(e.name == *name, format!("{name}  -  {}", tr(l, en, it))).clicked() {
                         e.name = name.to_string();
@@ -851,7 +857,7 @@ fn tiles_inner(ui: &mut egui::Ui, ed: &mut Ed, key: &str, l: Lang) {
                     ui.label(RichText::new("|").weak());
                 }
                 let name = schema::TILE_KINDS.iter().find(|(k, _, _)| *k == t.kind).map(|(_, en, it)| tr(l, en, it)).unwrap_or(&t.kind).to_string();
-                egui::ComboBox::from_id_salt(format!("tile_{ri}_{ti}")).selected_text(name).width(120.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(format!("tile_{ri}_{ti}")).selected_text(name).width(120.0).height(menu_height(ui)).show_ui(ui, |ui| {
                     for (k, en, it) in schema::TILE_KINDS {
                         if ui.selectable_label(t.kind == *k, tr(l, en, it)).clicked() {
                             t.kind = k.to_string();
@@ -922,7 +928,7 @@ fn tile_column_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, l: Lang) {
             let mut remove = None;
             for (ti, t) in tiles.iter_mut().enumerate() {
                 let name = schema::TILE_KINDS.iter().find(|(k, _, _)| *k == t.kind).map(|(_, en, it)| tr(l, en, it)).unwrap_or(&t.kind).to_string();
-                egui::ComboBox::from_id_salt(format!("{}_{ti}", f.key)).selected_text(name).width(120.0).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt(format!("{}_{ti}", f.key)).selected_text(name).width(120.0).height(menu_height(ui)).show_ui(ui, |ui| {
                     for (k, en, it) in schema::TILE_KINDS {
                         if ui.selectable_label(t.kind == *k, tr(l, en, it)).clicked() {
                             t.kind = k.to_string();
@@ -984,7 +990,7 @@ fn panels_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, columns: bool, l: La
                 let mut remove = None;
                 for (ki, kind) in col.iter_mut().enumerate() {
                     let name = schema::PANEL_KINDS.iter().find(|(k, _, _)| *k == kind.as_str()).map(|(_, en, it)| tr(l, en, it)).unwrap_or(kind.as_str()).to_string();
-                    egui::ComboBox::from_id_salt(format!("{}_{ci}_{ki}", f.key)).selected_text(name).width(130.0).show_ui(ui, |ui| {
+                    egui::ComboBox::from_id_salt(format!("{}_{ci}_{ki}", f.key)).selected_text(name).width(130.0).height(menu_height(ui)).show_ui(ui, |ui| {
                         for (k, en, it) in schema::PANEL_KINDS {
                             if ui.selectable_label(kind == k, tr(l, en, it)).clicked() {
                                 *kind = k.to_string();
@@ -1137,7 +1143,7 @@ fn field_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, l: Lang) {
         }
         Kind::Choice(opts) => {
             let shown = if eff.is_empty() { tr(l, "(not set)", "(non impostato)").to_string() } else { eff.clone() };
-            egui::ComboBox::from_id_salt(&f.key).selected_text(shown).width(170.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt(&f.key).selected_text(shown).width(170.0).height(menu_height(ui)).show_ui(ui, |ui| {
                 for o in opts.iter() {
                     if ui.selectable_label(eff == *o, *o).clicked() {
                         ed.set(&f.key, o);
@@ -1609,7 +1615,7 @@ impl App {
             if names.len() > 1 {
                 self.layout_idx = self.layout_idx.min(names.len() - 1);
                 let cur = names[self.layout_idx].clone();
-                egui::ComboBox::from_id_salt("pv_layout").selected_text(format!("{}: {cur}", tr(l, "screen", "schermata"))).show_ui(ui, |ui| {
+                egui::ComboBox::from_id_salt("pv_layout").selected_text(format!("{}: {cur}", tr(l, "screen", "schermata"))).height(menu_height(ui)).show_ui(ui, |ui| {
                     for (i, n) in names.iter().enumerate() {
                         ui.selectable_value(&mut self.layout_idx, i, format!("{}. {n}", i + 1));
                     }

@@ -778,6 +778,28 @@ status_style = list
 status_position = bottom-left
 ```
 
+## Name of the processor and of the graphics card
+
+| Key | CLI | Values | Default |
+|---|---|---|---|
+| `show_cpu_name` | — | `true` / `false` | `false` |
+| `show_gpu_name` | — | `true` / `false` | `false` |
+| `device_name_style` | — | `short`, `full`, `model` | `short` |
+| `cpu_name` | — | any text | empty (found by the program) |
+| `gpu_name` | — | any text | empty (found by the program) |
+
+The program reads the model of the processor and of the graphics card by itself (the card with the
+most memory of its own, so not the one inside the processor) and, with `show_cpu_name` /
+`show_gpu_name`, adds it to the label: `CPU Ryzen 7 9800X3D`, `GPU RTX 5070 Ti`. This works on the
+`tiles` (the CPU and GPU tiles), `deck`, `cards`, `orbit` and `console` screens and on the widgets
+of the classic layouts; the three styles are `short` (`Ryzen 7 9800X3D`, `RTX 5070 Ti`), `full`
+(`AMD Ryzen 7 9800X3D`, `NVIDIA GeForce RTX 5070 Ti`) and `model` (`9800X3D`, `RTX 5070 Ti`, for the
+narrow places: a long name is cut where there is little room). In your own [free layouts](#free-layouts--design-your-own-screen)
+the texts `{cpu_name}` and `{gpu_name}` give the name whatever the two switches say. If the name found
+is wrong, or you want another text, write it in `cpu_name` / `gpu_name`. The name is read once, in
+the background, so it can appear a moment after the program starts. In the settings editor: *What to
+show*; the two texts are under *System* (and are not shared with a design).
+
 ## Brightness
 
 | Key | CLI | Values | Default |
@@ -1331,7 +1353,7 @@ ring  x=80 y=62 w=30 h=70 anchor=c value=gpu text="{gpu}"
 
 - **Positions and sizes are percentages of the screen** (`x`, `y`, `w`, `h`), so the same file fits a landscape and a portrait panel. `x`, `y` is where the `anchor` point of the element goes: `tl` (top left, the default), `t`, `tr`, `l`, `c` (centre), `r`, `bl`, `b`, `br`.
 - **Elements are drawn in the order of the file** (the last one is on top), over the background of the configuration.
-- `text`: `text="..."`, `size` (the scale of the font, 1-80), `color`, `font` (`pixel` or `smooth`) and `weight` (`light`, `regular`, `medium`; for the smooth font); `w` is an optional limit of the width (a longer text is made smaller). Inside the text `{name}` is replaced with a live value: `{cpu}` `{gpu}` `{ram}` `{cpu_temp}` `{gpu_temp}` `{gpu_hotspot}` `{cpu_power}` `{gpu_power}` `{cpu_mhz}` `{cpu_freq}` `{fps}` `{ram_used}` `{ram_free}` `{ram_total}` `{net_down}` `{net_up}` `{disk_read}` `{disk_write}` `{song}` `{time}` `{time_short}` `{date}` `{weather_temp}` `{weather_city}`, and, with a [Pi-hole](#pi-hole), `{pihole_queries}` `{pihole_blocked}` `{pihole_percent}` `{pihole_domains}` and more. A value that is not available on your PC shows `--`.
+- `text`: `text="..."`, `size` (the scale of the font, 1-80), `color`, `font` (`pixel` or `smooth`) and `weight` (`light`, `regular`, `medium`; for the smooth font); `w` is an optional limit of the width (a longer text is made smaller). Inside the text `{name}` is replaced with a live value: `{cpu}` `{gpu}` `{ram}` `{cpu_temp}` `{gpu_temp}` `{gpu_hotspot}` `{cpu_power}` `{gpu_power}` `{cpu_mhz}` `{cpu_freq}` `{fps}` `{ram_used}` `{ram_free}` `{ram_total}` `{net_down}` `{net_up}` `{disk_read}` `{disk_write}` `{song}` `{time}` `{time_short}` `{date}` `{weather_temp}` `{weather_city}` `{cpu_name}` `{gpu_name}`, and, with a [Pi-hole](#pi-hole), `{pihole_queries}` `{pihole_blocked}` `{pihole_percent}` `{pihole_domains}` and more. A value that is not available on your PC shows `--`.
 - `bar`: `w`, `h`, `value=` one of `cpu gpu ram cpu_temp gpu_temp gpu_hotspot cpu_power gpu_power cpu_mhz fps pihole_percent pihole_cached_percent pihole_forwarded_percent`, `min` (0) and `max` (the usual maximum of the value), `color` (default: by level), `back` (the track), `color2` (a second color: the filled part runs from `color` to it) and `flow` (seconds per loop of a gradient that flows along; 0 = still), `hot=` and `hot_color=` (from that value up the bar takes that color).
 - `ring`: like `bar` (`w`, `h` give the size, the ring is a circle in it), plus `thick` (% of the radius) and `text` (shown in the middle, sized to fit).
 - `rect`: `w`, `h`, `color`, `opacity` (0-100).

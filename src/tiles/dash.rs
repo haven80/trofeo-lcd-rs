@@ -552,7 +552,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
     };
     match kind {
         PKind::Cpu => {
-            p.title = "CPU".into();
+            p.title = trofeo_lcd::device_names::cpu_label("CPU");
             if s.cards_cpu_threads && !d.cpu_threads.is_empty() {
                 p.cpu_threads = d.cpu_threads.clone();
                 p.cpu_threads_label = cpu_threads::label(d.cpu_threads.len(), d.cpu_cores);
@@ -596,7 +596,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
             }
         }
         PKind::Gpu => {
-            p.title = "GPU".into();
+            p.title = trofeo_lcd::device_names::gpu_label("GPU");
             match (d.gpu_temp, d.gpu_pct) {
                 (Some(t), _) if !s.hero_load || d.gpu_pct.is_none() => {
                     p.hero = t.to_string();

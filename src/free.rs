@@ -160,7 +160,7 @@ pub const METRICS: &[(&str, &str, f32)] = &[
 pub const PLACEHOLDERS: &[&str] = &[
     "cpu", "gpu", "ram", "cpu_temp", "gpu_temp", "gpu_hotspot", "cpu_power", "gpu_power", "cpu_mhz", "fps", "cpu_freq",
     "ram_used", "ram_free", "ram_total", "net_down", "net_up", "disk_read", "disk_write", "song", "time", "time_short", "date",
-    "weather_temp", "weather_city",
+    "weather_temp", "weather_city", "cpu_name", "gpu_name",
     "pihole_queries", "pihole_blocked", "pihole_allowed", "pihole_percent", "pihole_cached_percent", "pihole_forwarded_percent", "pihole_domains",
     "pihole_cached", "pihole_forwarded", "pihole_clients", "pihole_status",
 ];

@@ -880,6 +880,15 @@ pub fn fields() -> Vec<Field> {
     add(Field::new("show", "show", "Show only these", "Mostra solo queste", Multi(SHOW_ITEMS))
         .help("Empty = everything is shown", "Vuoto = si mostra tutto"));
     add(Field::new("hide", "show", "Hide these", "Nascondi queste", Multi(HIDE_ITEMS)));
+    add(Field::new("show_cpu_name", "show", "Show the name of the processor", "Mostra il nome del processore", Bool)
+        .def("false")
+        .help("Adds the model (for example Ryzen 7 9800X3D) to the CPU label of tiles, deck, cards, orbit, console and the classic screens; `{cpu_name}` gives it to your own layouts", "Aggiunge il modello (per esempio Ryzen 7 9800X3D) all'etichetta CPU di tiles, deck, cards, orbit, console e delle schermate classiche; `{cpu_name}` lo dà ai tuoi layout"));
+    add(Field::new("show_gpu_name", "show", "Show the name of the graphics card", "Mostra il nome della scheda video", Bool)
+        .def("false")
+        .help("Adds the model (for example RTX 5070 Ti) to the GPU label; `{gpu_name}` gives it to your own layouts", "Aggiunge il modello (per esempio RTX 5070 Ti) all'etichetta GPU; `{gpu_name}` lo dà ai tuoi layout"));
+    add(Field::new("device_name_style", "show", "Style of the names", "Stile dei nomi", Choice(&["short", "full", "model"]))
+        .def("short")
+        .help("short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (for narrow places)", "short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (per i punti stretti)"));
     add(Field::new("status_style", "show", "Style of the info block", "Stile del blocco info", Choice(&["auto", "lines", "list", "items"]))
         .def("auto")
         .help("lines = three long lines; list = a vertical list", "lines = tre righe lunghe; list = elenco verticale"));
@@ -1077,6 +1086,10 @@ pub fn fields() -> Vec<Field> {
         .def("0")
         .restart()
         .help("0 = the spectrum is recomputed on every frame (default). 5-60 = at most that many times a second; the audio capture stays continuous.", "0 = lo spettro si ricalcola a ogni frame (predefinito). 5-60 = al massimo tante volte al secondo; la cattura audio resta continua."));
+    add(Field::new("cpu_name", "system", "Name of the processor (empty = found by itself)", "Nome del processore (vuoto = trovato da solo)", Text)
+        .help("Only when the one found is wrong or you want another text; it is used where the name is shown", "Solo se quello trovato è sbagliato o vuoi un altro testo; si usa dove il nome viene mostrato"));
+    add(Field::new("gpu_name", "system", "Name of the graphics card (empty = found by itself)", "Nome della scheda video (vuoto = trovato da solo)", Text)
+        .help("Only when the one found is wrong or you want another text; it is used where the name is shown", "Solo se quello trovato è sbagliato o vuoi un altro testo; si usa dove il nome viene mostrato"));
     add(Field::new("gpu_usage_source", "system", "GPU usage from", "Carico GPU da", Choice(&["auto", "windows"]))
         .def("auto")
         .help("auto = the Radeon driver's own figure (what the Radeon software shows), else the Windows counter; windows = always the Windows counter (3D engines only)", "auto = il valore del driver Radeon (quello del software Radeon), altrimenti il contatore di Windows; windows = sempre il contatore di Windows (solo motori 3D)"));

@@ -89,6 +89,15 @@ language = en
 # spectrum_height = 100
 # status_style = auto            # auto | lines (3 long lines) | list (vertical list)
 
+# --- Name of the processor and of the graphics card -------------------------
+# The program finds them by itself and adds them to the CPU / GPU label of tiles, deck, cards,
+# orbit and console. In your own layouts the texts {cpu_name} and {gpu_name} give them.
+# show_cpu_name = false          # true = "CPU Ryzen 7 9800X3D"
+# show_gpu_name = false          # true = "GPU RTX 5070 Ti"
+# device_name_style = short      # short (Ryzen 7 9800X3D, RTX 5070 Ti) | full (AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti) | model (9800X3D, RTX 5070 Ti)
+# cpu_name =                     # a text of your own instead of the one found
+# gpu_name =
+
 # --- Audio detection (EQ bars) ----------------------------------------------
 # "Silence" is decided by comparing the loudest sample in each window against
 # silence_threshold: below it, no music is considered to be playing (EQ bars
