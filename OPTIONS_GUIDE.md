@@ -1668,6 +1668,7 @@ the weather and the playing track; `drives` has one bar per drive letter, filled
 | `cards` | `\|` between columns, `,` stacks cards in a column; up to 6 columns of 3 cards | `clock \| cpu \| gpu \| ram, disk \| music, net` |
 | `cards_radius` | corner radius, `0`-`60` | by size |
 | `cards_gap` | pixels between cards, `0`-`40` | `12` |
+| `cards_history_contrast` | how visible the history graph behind each card is, `0` (hidden)-`400` % | `100` |
 | `orbit` | 1 to 4 devices, one cluster of rings each | `cpu, gpu, ram` |
 | `orbit_clock` | the clock block on the right | `true` |
 | `orbit_legend` | the names of the rings under each cluster | `true` |
@@ -1679,6 +1680,7 @@ the weather and the playing track; `drives` has one bar per drive letter, filled
 | `dash_colors` | your own accent colors (used instead of the preset) | |
 | `dash_hero` | the big number of the CPU and GPU: `temp` (temperature) \| `load` (usage); the other one becomes a small reading and the graph follows | `temp` |
 | `cards_fan` | the fan RPM at the top right of the CPU and GPU cards (needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor)) | `true` |
+| `cards_cpu_threads` | one bar per logical processor next to the CPU value, with "N cores · M threads" below | `false` |
 | `dash_font` | `smooth` \| `pixel` | `smooth` |
 | `dash_theme` | `dark` \| `light` (a white plate, dark text and pastel cards) | `dark` |
 | `dash_text_color` | the text | by theme (white / dark blue) |
@@ -1939,6 +1941,14 @@ apply live, no restart needed:
 | — | `--active-fps <N>` | frames/sec | `15` |
 | `silence_threshold` | `--silence-threshold <N>` | `0.0`-`1.0` peak amplitude | `0.005` |
 | `silence_timeout_ms` | `--silence-timeout-ms <N>` | milliseconds | `800` |
+| `performance_max_fps` | — | `0` (no cap) or `1`-`30` frames/sec | `0` |
+| `performance_sensor_interval_ms` | — | `250`-`5000` milliseconds | `500` |
+| `performance_spectrum_fps` | — | `0` (every frame) or `5`-`60` analyses/sec | `0` |
+
+The `performance_*` keys are read at start-up (restart after changing them), and their defaults
+change nothing: `performance_max_fps` caps every screen, `performance_sensor_interval_ms` sets
+how often CPU / memory / GPU / network / disk are read, `performance_spectrum_fps` how often the
+spectrum is recomputed (the audio capture itself stays continuous).
 
 The panel sends frames at `idle_fps` while there's no sound (to save CPU —
 JPEG encoding + USB transfer are the main cost) and jumps to `active_fps` as

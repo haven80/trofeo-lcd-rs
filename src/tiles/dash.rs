@@ -25,6 +25,8 @@ use std::collections::{HashMap, VecDeque};
 
 /// The DRIVES card of the dash layouts.
 mod drives;
+/// `cards_cpu_threads`: one bar per logical processor in the CPU card of `cards`.
+mod cpu_threads;
 
 // ------------------------------------------------------------------ settings
 
@@ -134,6 +136,8 @@ pub struct Settings {
     pub hero_load: bool,
     /// Cards: the fan speed (RPM) at the top right of the CPU and GPU cards.
     pub cards_fan: bool,
+    /// One bar per logical processor in the CPU card (`cards_cpu_threads`).
+    pub cards_cpu_threads: bool,
     /// Accent colours (rings, cards, graph lines).
     pub colors: Vec<Rgb>,
     /// Seconds of history in the graphs.
@@ -154,6 +158,8 @@ pub struct Settings {
     pub cards: Vec<Vec<PKind>>,
     pub cards_radius: Option<u32>,
     pub cards_gap: u32,
+    /// Contrast of the history graph behind each card, % (`cards_history_contrast`, 100 = standard).
+    pub cards_history_contrast: u32,
     pub orbit: Vec<PKind>,
     pub orbit_clock: bool,
     pub orbit_legend: bool,
@@ -183,6 +189,7 @@ impl Default for Settings {
             cards_opacity: 100,
             hero_load: false,
             cards_fan: true,
+            cards_cpu_threads: false,
             colors: DEFAULT_COLORS.to_vec(),
             history: 90,
             graph: true,
@@ -203,6 +210,7 @@ impl Default for Settings {
             ],
             cards_radius: None,
             cards_gap: 12,
+            cards_history_contrast: 100,
             orbit: vec![PKind::Cpu, PKind::Gpu, PKind::Ram],
             flow: 0.0,
             orbit_clock: true,
@@ -321,6 +329,9 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
     if let Some(v) = boolean("cards_fan")? {
         s.cards_fan = v;
     }
+    if let Some(v) = boolean("cards_cpu_threads")? {
+        s.cards_cpu_threads = v;
+    }
     if let Some(v) = num("cards_opacity", 0, 100)? {
         s.cards_opacity = v;
     }
@@ -365,6 +376,9 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
     s.cards_radius = num("cards_radius", 0, 60)?;
     if let Some(v) = num("cards_gap", 0, 40)? {
         s.cards_gap = v;
+    }
+    if let Some(v) = num("cards_history_contrast", 0, 400)? {
+        s.cards_history_contrast = v;
     }
     if let Some(v) = file.get("orbit") {
         s.orbit = parse_kinds("orbit", v, 4)?;
@@ -483,6 +497,9 @@ pub(super) struct Panel {
     pub(super) fan: Option<u32>,
     /// The volumes of the DRIVES card.
     pub(super) drives: Vec<drives::DriveUsage>,
+    /// Load of each logical processor (CPU card, with `cards_cpu_threads`), and its caption.
+    pub(super) cpu_threads: Vec<f32>,
+    pub(super) cpu_threads_label: String,
 }
 
 pub(super) fn stat(label: &str, value: impl Into<String>, unit: &str) -> Stat {
@@ -530,10 +547,16 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
         text: false,
         fan: None,
         drives: Vec::new(),
+        cpu_threads: Vec::new(),
+        cpu_threads_label: String::new(),
     };
     match kind {
         PKind::Cpu => {
             p.title = "CPU".into();
+            if s.cards_cpu_threads && !d.cpu_threads.is_empty() {
+                p.cpu_threads = d.cpu_threads.clone();
+                p.cpu_threads_label = cpu_threads::label(d.cpu_threads.len(), d.cpu_cores);
+            }
             match d.cpu_temp {
                 Some(t) if !s.hero_load => {
                     p.hero = format!("{t:.0}");
@@ -1180,7 +1203,8 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
         // clip by drawing inside the rounded corner: the area is faded at the bottom, the corners
         // are trimmed afterwards by the card outline, so keep a margin
         let rect = (rect.0 + radius * 0.25, rect.1, rect.2 - radius * 0.5, rect.3 - radius * 0.3);
-        p.layer.spark(rect, &data, span, ink, 1.0, 54, 0, false);
+        let alpha = (54 * c.s.cards_history_contrast / 100).min(255) as u8;
+        p.layer.spark(rect, &data, span, ink, 1.0, alpha, 0, false);
     }
     let lcap = (h * 0.085).clamp(8.0, 17.0);
     let lbase = y + pad + lcap;
@@ -1234,9 +1258,11 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
     }
     // in a compact card the readings sit to the right of the value
     let right_w = if compact && !stats.is_empty() { inner * 0.36 } else { 0.0 };
-    let cap = fit_vu(p, &panel.hero, &panel.unit, (avail * 0.9).min(h * 0.5), inner - right_w - if right_w > 0.0 { pad } else { 0.0 }, tw);
-    let base = hero_top + (avail + cap) / 2.0;
-    value_unit(p, x + pad, base, &panel.hero, &panel.unit, cap, tw, ink, 255, 150);
+    if !cpu_threads::draw(p, c, panel, idx, (x, h), pad, inner, lcap, ink, light, compact, hero_top, avail, tw) {
+        let cap = fit_vu(p, &panel.hero, &panel.unit, (avail * 0.9).min(h * 0.5), inner - right_w - if right_w > 0.0 { pad } else { 0.0 }, tw);
+        let base = hero_top + (avail + cap) / 2.0;
+        value_unit(p, x + pad, base, &panel.hero, &panel.unit, cap, tw, ink, 255, 150);
+    }
     if compact {
         if let Some(st) = stats.first().copied() {
             let vcap = (h * 0.15).clamp(9.0, 22.0);
@@ -1843,6 +1869,8 @@ mod tests {
     fn data() -> WidgetData {
         WidgetData {
             cpu_pct: 37.0, cpu_temp: Some(64.0), cpu_power: Some(88.0), cpu_mhz: Some(4900),
+            cpu_threads: Vec::new(),
+            cpu_cores: None,
             gpu_pct: Some(83.0), gpu_temp: Some(71), gpu_hotspot: None, gpu_power: Some(245), fps: Some(144),
             used_mb: 18200, total_mb: 32768, net_kb: (2300.0, 120.0), disk_mb: (35.2, 1.4),
             now_playing: Some("Artist - A very long song title that has to be cut with dots".into()),
@@ -2089,6 +2117,26 @@ mod tests {
         for kind in [PKind::Cpu, PKind::Gpu] {
             assert_eq!(panel(kind, &d, &hw, &temp, &ts, &now).unit, "%");
         }
+    }
+
+    #[test]
+    fn the_history_contrast_changes_the_graph_behind_the_cards() {
+        let eff = effect::Settings::default();
+        let env = Env { fps: 30.0, ffmpeg: None, effect: &eff, secs: Some(0.0) };
+        let ts = tiles::Settings::default();
+        let at = |contrast: u32| {
+            let s = Settings { cards: vec![vec![PKind::Cpu]], cards_history_contrast: contrast, ..Settings::default() };
+            let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(480, 480));
+            fb.clear(8, 8, 16);
+            DashScreen::new().draw(&mut fb, (0, 0, 480, 480), Style::Cards, &data(), ColorMode::Default, &s, &ts, &env);
+            fb.as_bytes().to_vec()
+        };
+        assert_eq!(Settings::default().cards_history_contrast, 100);
+        assert_ne!(at(0), at(300));
+        assert!(parse_cfg("cards_history_contrast = 401
+").is_err());
+        assert!(parse_cfg("cards_history_contrast = 250
+").is_ok_and(|s| s.cards_history_contrast == 250));
     }
 
     #[test]
