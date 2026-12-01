@@ -27,6 +27,9 @@ use std::collections::{HashMap, VecDeque};
 mod drives;
 /// `cards_cpu_threads`: one bar per logical processor in the CPU card of `cards`.
 mod cpu_threads;
+/// `blueprint`, `dots`, `lanes` and `pillars`: four quiet layouts.
+mod minimal;
+pub use minimal::{BlueprintFrame, DotShape, LaneGraph};
 
 // ------------------------------------------------------------------ settings
 
@@ -36,6 +39,10 @@ pub enum Style {
     Cards,
     Orbit,
     Console,
+    Blueprint,
+    Dots,
+    Lanes,
+    Pillars,
 }
 
 /// Which tile of the `console` layout is in focus.
@@ -47,17 +54,21 @@ pub enum Focus {
     Load,
     /// None: every tile shows its details and they are all the same size.
     None,
+    /// Always the same one (`console_focus = gpu`): the first tile of that kind in the row; when
+    /// there is none, no tile is in focus.
+    Fixed(PKind),
 }
 
 impl Focus {
-    pub const NAMES: &'static str = "rotate | load | none";
+    pub const NAMES: &'static str = "rotate | load | none | cpu | gpu | ram | fans | net | disk | clock | weather | music | fps | pihole | drives";
 
     pub fn parse(s: &str) -> Option<Focus> {
         Some(match s.trim().to_ascii_lowercase().as_str() {
             "rotate" | "cycle" | "auto" | "ruota" => Focus::Rotate,
             "load" | "busiest" | "follow" | "activity" | "carico" => Focus::Load,
             "none" | "off" | "static" | "nessuno" => Focus::None,
-            _ => return None,
+            // a tile by its name: always the same one
+            other => Focus::Fixed(PKind::parse(other)?),
         })
     }
 }
@@ -69,6 +80,10 @@ impl Style {
             "cards" => Some(Style::Cards),
             "orbit" => Some(Style::Orbit),
             "console" => Some(Style::Console),
+            "blueprint" => Some(Style::Blueprint),
+            "dots" => Some(Style::Dots),
+            "lanes" => Some(Style::Lanes),
+            "pillars" => Some(Style::Pillars),
             _ => None,
         }
     }
@@ -169,6 +184,25 @@ pub struct Settings {
     pub console_interval: u32,
     /// The bar on top with the names of the tiles and the clock.
     pub console_bar: bool,
+    pub blueprint: Vec<PKind>,
+    pub blueprint_frame: BlueprintFrame,
+    pub blueprint_grid: bool,
+    pub blueprint_ticks: bool,
+    pub dots: Vec<PKind>,
+    /// Rows of dots of the histogram.
+    pub dots_rows: u32,
+    pub dots_shape: DotShape,
+    /// Size of a dot, % of the space it has.
+    pub dots_size: u32,
+    pub lanes: Vec<PKind>,
+    pub lanes_graph: LaneGraph,
+    pub lanes_stats: bool,
+    pub lanes_divider: bool,
+    pub pillars: Vec<PKind>,
+    /// Thickness of a capsule, % of the width of its panel.
+    pub pillars_width: u32,
+    pub pillars_ticks: bool,
+    pub pillars_graph: bool,
 }
 
 pub const DEFAULT_COLORS: [Rgb; 5] = [
@@ -219,6 +253,22 @@ impl Default for Settings {
             console_focus: Focus::Rotate,
             console_interval: 6,
             console_bar: true,
+            blueprint: vec![PKind::Cpu, PKind::Gpu, PKind::Ram, PKind::Net],
+            blueprint_frame: BlueprintFrame::Corners,
+            blueprint_grid: true,
+            blueprint_ticks: true,
+            dots: vec![PKind::Cpu, PKind::Gpu, PKind::Ram, PKind::Clock],
+            dots_rows: 8,
+            dots_shape: DotShape::Round,
+            dots_size: 70,
+            lanes: vec![PKind::Cpu, PKind::Gpu, PKind::Ram, PKind::Net],
+            lanes_graph: LaneGraph::Area,
+            lanes_stats: true,
+            lanes_divider: true,
+            pillars: vec![PKind::Cpu, PKind::Gpu, PKind::Ram, PKind::Net],
+            pillars_width: 24,
+            pillars_ticks: true,
+            pillars_graph: true,
         }
     }
 }
@@ -400,6 +450,55 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
     }
     if let Some(v) = boolean("console_bar")? {
         s.console_bar = v;
+    }
+    let choice = |key: &str| file.get(key).map(|v| v.trim().to_string());
+    if let Some(v) = file.get("blueprint") {
+        s.blueprint = parse_kinds("blueprint", v, 5)?;
+    }
+    if let Some(v) = choice("blueprint_frame") {
+        s.blueprint_frame = BlueprintFrame::parse(&v).ok_or_else(|| anyhow::anyhow!("blueprint_frame: '{v}' not valid ({})", BlueprintFrame::NAMES))?;
+    }
+    if let Some(v) = boolean("blueprint_grid")? {
+        s.blueprint_grid = v;
+    }
+    if let Some(v) = boolean("blueprint_ticks")? {
+        s.blueprint_ticks = v;
+    }
+    if let Some(v) = file.get("dots") {
+        s.dots = parse_kinds("dots", v, 5)?;
+    }
+    if let Some(v) = num("dots_rows", 3, 16)? {
+        s.dots_rows = v;
+    }
+    if let Some(v) = choice("dots_shape") {
+        s.dots_shape = DotShape::parse(&v).ok_or_else(|| anyhow::anyhow!("dots_shape: '{v}' not valid ({})", DotShape::NAMES))?;
+    }
+    if let Some(v) = num("dots_size", 30, 100)? {
+        s.dots_size = v;
+    }
+    if let Some(v) = file.get("lanes") {
+        s.lanes = parse_kinds("lanes", v, 5)?;
+    }
+    if let Some(v) = choice("lanes_graph") {
+        s.lanes_graph = LaneGraph::parse(&v).ok_or_else(|| anyhow::anyhow!("lanes_graph: '{v}' not valid ({})", LaneGraph::NAMES))?;
+    }
+    if let Some(v) = boolean("lanes_stats")? {
+        s.lanes_stats = v;
+    }
+    if let Some(v) = boolean("lanes_divider")? {
+        s.lanes_divider = v;
+    }
+    if let Some(v) = file.get("pillars") {
+        s.pillars = parse_kinds("pillars", v, 5)?;
+    }
+    if let Some(v) = num("pillars_width", 8, 60)? {
+        s.pillars_width = v;
+    }
+    if let Some(v) = boolean("pillars_ticks")? {
+        s.pillars_ticks = v;
+    }
+    if let Some(v) = boolean("pillars_graph")? {
+        s.pillars_graph = v;
     }
     Ok(s)
 }
@@ -1677,6 +1776,7 @@ impl DashScreen {
         }
         match s.console_focus {
             Focus::None => None,
+            Focus::Fixed(kind) => kinds.iter().position(|k| *k == kind),
             Focus::Rotate => Some(((secs.max(0.0) / s.console_interval.max(1) as f64) as usize) % n),
             Focus::Load => {
                 let net = (data.net_kb.0 + data.net_kb.1) / (s.net_max as f64 * 1024.0) * 100.0;
@@ -1756,6 +1856,10 @@ impl DashScreen {
             Style::Cards => (s.cards.iter().flatten().copied().collect(), None),
             Style::Orbit => (s.orbit.clone(), s.orbit_clock.then(|| mk(PKind::Clock))),
             Style::Console => (s.console.clone(), s.console_bar.then(|| mk(PKind::Clock))),
+            Style::Blueprint => (s.blueprint.clone(), None),
+            Style::Dots => (s.dots.clone(), None),
+            Style::Lanes => (s.lanes.clone(), None),
+            Style::Pillars => (s.pillars.clone(), None),
         };
         let focus = if style == Style::Console { self.pick_focus(&kinds_flat, data, ram_pct, s, secs) } else { None };
         let panels: Vec<Panel> = kinds_flat.iter().map(|k| mk(*k)).collect();
@@ -1778,6 +1882,10 @@ impl DashScreen {
                 }
                 Style::Orbit => draw_orbit(&mut painter, &ctx, &panels, clock_panel.as_ref(), rect),
                 Style::Console => draw_console(&mut painter, &ctx, &panels, clock_panel.as_ref(), focus, rect),
+                Style::Blueprint => minimal::draw_blueprint(&mut painter, &ctx, &panels, rect),
+                Style::Dots => minimal::draw_dots(&mut painter, &ctx, &panels, rect),
+                Style::Lanes => minimal::draw_lanes(&mut painter, &ctx, &panels, rect),
+                Style::Pillars => minimal::draw_pillars(&mut painter, &ctx, &panels, rect),
             }
             self.sig = sig;
             self.redraws += 1;
@@ -1821,6 +1929,8 @@ mod tests {
         assert_eq!(c.console, vec![PKind::Gpu, PKind::Cpu, PKind::Clock]);
         assert_eq!((c.console_focus, c.console_interval, c.console_bar), (Focus::Load, 10, false));
         assert_eq!(parse_cfg("console_focus = none\n").unwrap().console_focus, Focus::None);
+        assert_eq!(parse_cfg("console_focus = gpu\n").unwrap().console_focus, Focus::Fixed(PKind::Gpu));
+        assert_eq!(parse_cfg("console_focus = Memory\n").unwrap().console_focus, Focus::Fixed(PKind::Ram));
         assert!(parse_cfg("console_focus = sometimes\n").is_err());
         assert!(parse_cfg("console_interval = 1\n").is_err());
         assert!(parse_cfg("console = cpu, gpu, ram, fans, net, disk, music, weather\n").is_err());
@@ -1841,6 +1951,12 @@ mod tests {
         // none: no focus at all
         s.console_focus = Focus::None;
         assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 7.0), None);
+        // a tile by its name: always that one (the first of its kind), none when it is not in the row
+        s.console_focus = Focus::Fixed(PKind::Ram);
+        assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 0.0), Some(2));
+        assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 99.0), Some(2));
+        s.console_focus = Focus::Fixed(PKind::Disk);
+        assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 5.0), None);
         // load: the busiest, but it does not flicker between two close ones
         s.console_focus = Focus::Load;
         let mut screen = DashScreen::new();
@@ -1852,6 +1968,49 @@ mod tests {
         d.cpu_pct = 100.0;
         assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 12.0), Some(1)); // but not again within 3 seconds
         assert_eq!(screen.pick_focus(&kinds, &d, 30.0, &s, 15.0), Some(0));
+    }
+
+    #[test]
+    fn the_quiet_layouts_have_options_that_are_checked() {
+        for name in ["blueprint", "dots", "lanes", "pillars"] {
+            assert!(Style::from_layout(name).is_some(), "{name}");
+        }
+        let d = Settings::default();
+        assert_eq!((d.blueprint_frame, d.blueprint_grid, d.blueprint_ticks), (BlueprintFrame::Corners, true, true));
+        assert_eq!((d.dots_rows, d.dots_shape, d.dots_size), (8, DotShape::Round, 70));
+        assert_eq!((d.lanes_graph, d.lanes_stats, d.lanes_divider), (LaneGraph::Area, true, true));
+        assert_eq!((d.pillars_width, d.pillars_ticks, d.pillars_graph), (24, true, true));
+        let s = parse_cfg("blueprint = gpu, cpu\nblueprint_frame = box\nblueprint_grid = false\ndots = ram, net\ndots_rows = 12\ndots_shape = Square\ndots_size = 90\nlanes = cpu, disk, net\nlanes_graph = bars\nlanes_stats = false\npillars = cpu\npillars_width = 40\npillars_ticks = false\n").unwrap();
+        assert_eq!(s.blueprint, vec![PKind::Gpu, PKind::Cpu]);
+        assert_eq!((s.blueprint_frame, s.blueprint_grid), (BlueprintFrame::Box, false));
+        assert_eq!((s.dots, s.dots_rows, s.dots_shape, s.dots_size), (vec![PKind::Ram, PKind::Net], 12, DotShape::Square, 90));
+        assert_eq!((s.lanes.len(), s.lanes_graph, s.lanes_stats), (3, LaneGraph::Bars, false));
+        assert_eq!((s.pillars, s.pillars_width, s.pillars_ticks), (vec![PKind::Cpu], 40, false));
+        for bad in ["blueprint_frame = round", "dots_shape = hexagon", "lanes_graph = pie", "dots_rows = 2", "dots_size = 20", "pillars_width = 70", "lanes = cpu, gpu, ram, net, disk, fps", "blueprint = cpu, tv", "pillars = \n"] {
+            assert!(parse_cfg(&format!("{bad}\n")).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn every_choice_of_the_quiet_layouts_draws() {
+        let eff = effect::Settings::default();
+        let env = Env { fps: 30.0, ffmpeg: None, effect: &eff, secs: Some(0.0) };
+        let ts = tiles::Settings::default();
+        let combos = [
+            "blueprint_frame = box\nblueprint_grid = false\nblueprint_ticks = false\ndots_shape = square\ndots_rows = 3\ndots_size = 100\nlanes_graph = line\nlanes_stats = false\nlanes_divider = false\npillars_width = 8\npillars_ticks = false\npillars_graph = false\n",
+            "blueprint_frame = none\ndots_rows = 16\ndots_size = 30\nlanes_graph = bars\npillars_width = 60\ndash_graph = false\ndash_flow = 4\n",
+        ];
+        for extra in combos {
+            let s = parse_cfg(&format!("blueprint = cpu, gpu, ram, fans, net\ndots = cpu, gpu, ram, clock, music\nlanes = cpu, gpu, ram, net, disk\npillars = cpu, gpu, ram, net, pihole\n{extra}")).unwrap();
+            for (w, h) in [(1920u32, 462u32), (462, 1920), (480, 480), (800, 300)] {
+                for style in [Style::Blueprint, Style::Dots, Style::Lanes, Style::Pillars] {
+                    let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(w, h));
+                    fb.clear(8, 8, 16);
+                    DashScreen::new().draw(&mut fb, (0, 0, w, h), style, &data(), ColorMode::Default, &s, &ts, &env);
+                    assert!(painted(&fb) > (w * h / 40) as usize, "{style:?} {w}x{h} nothing drawn");
+                }
+            }
+        }
     }
 
     #[test]
@@ -1892,12 +2051,12 @@ mod tests {
         let env = Env { fps: 30.0, ffmpeg: None, effect: &eff, secs: Some(0.0) };
         let ts = tiles::Settings::default();
         let all = "cpu, gpu, ram, fans, net";
-        let mut s = parse_cfg(&format!("deck = {all}\norbit = cpu, gpu, ram, fans\ncards = clock | cpu, gpu, ram | fans, net, disk | weather, music\nconsole = cpu, gpu, ram, fans, net, disk, music\n")).unwrap();
+        let mut s = parse_cfg(&format!("deck = {all}\norbit = cpu, gpu, ram, fans\ncards = clock | cpu, gpu, ram | fans, net, disk | weather, music\nconsole = cpu, gpu, ram, fans, net, disk, music\nblueprint = cpu, gpu, ram, fans, net\ndots = cpu, gpu, ram, fans, net\nlanes = cpu, gpu, ram, fans, net\npillars = cpu, gpu, ram, fans, net\n")).unwrap();
         for (font, theme) in [(FontStyle::Smooth, Theme::Dark), (FontStyle::Pixel, Theme::Light), (FontStyle::Smooth, Theme::Light)] {
             s.font = font;
             s.theme = theme;
             for (w, h) in [(1920u32, 462u32), (462, 1920), (1280, 480), (480, 480), (800, 600)] {
-                for style in [Style::Deck, Style::Cards, Style::Orbit, Style::Console] {
+                for style in [Style::Deck, Style::Cards, Style::Orbit, Style::Console, Style::Blueprint, Style::Dots, Style::Lanes, Style::Pillars] {
                     for lhm_on in [false, true] {
                         lhm::set_current(if lhm_on { lhm::Readings::sample() } else { lhm::Readings::default() });
                         for full in [true, false] {
