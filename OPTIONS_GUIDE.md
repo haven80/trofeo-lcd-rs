@@ -1677,7 +1677,7 @@ with `update_check = false`).
 
 ## Deck, Cards, Orbit and Console
 
-Four more full screens (`layout = deck`, `cards`, `orbit`, `console`). On a portrait panel (`orientation = portrait`) they stack their parts in a column: one row per device in `deck` and `orbit`, one card under the other in `cards` (the `|` groups are read in order), one tile under the other in `console`. Every key can also be a command-line
+Four more full screens (`layout = deck`, `cards`, `orbit`, `console`), and four quiet ones below ([Blueprint, Dots, Lanes and Pillars](#blueprint-dots-lanes-and-pillars)) that share the same panels and the same `dash_*` look. On a portrait panel (`orientation = portrait`) they stack their parts in a column: one row per device in `deck` and `orbit`, one card under the other in `cards` (the `|` groups are read in order), one tile under the other in `console`. Every key can also be a command-line
 flag and all of them apply live. Panels: `cpu gpu ram fans net disk clock weather music fps pihole drives` (`clock` also shows
 the weather and the playing track; `drives` has one bar per drive letter, filled to how much of it is used). `fans` needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor).
 
@@ -1695,7 +1695,7 @@ the weather and the playing track; `drives` has one bar per drive letter, filled
 | `orbit_clock` | the clock block on the right | `true` |
 | `orbit_legend` | the names of the rings under each cluster | `true` |
 | `console` | 1 to 7 tiles in a row | `cpu, gpu, ram, net, disk` |
-| `console_focus` | which tile is in focus (bigger, lit, with graph and readings): `rotate` (they take turns) \| `load` (the busiest of CPU, GPU, RAM, network and disk; it moves only when another one is ahead by 10 points for 3 seconds) \| `none` (no focus, all tiles detailed and equal) | `rotate` |
+| `console_focus` | which tile is in focus (bigger, lit, with graph and readings): `rotate` (they take turns) \| `load` (the busiest of CPU, GPU, RAM, network and disk; it moves only when another one is ahead by 10 points for 3 seconds) \| `none` (no focus, all tiles detailed and equal) \| the name of a tile (`cpu`, `gpu`, `ram`, `net`, `disk`, `clock`, `pihole`, `drives`, ...): that one is always in focus (the first of its kind; no focus if it is not in the row) | `rotate` |
 | `console_interval` | seconds each tile stays in focus with `rotate`, `2`-`120` | `6` |
 | `console_bar` | the bar on top with the names of the tiles (the one in focus underlined) and the clock | `true` |
 | `dash_palette` | `default` or a preset of the animated backgrounds (`pastel`, `ocean`, `sunset`, `midnight`, `dusk`, `mint`, ...) | `default` |
@@ -1706,7 +1706,7 @@ the weather and the playing track; `drives` has one bar per drive letter, filled
 | `dash_font` | `smooth` \| `pixel` | `smooth` |
 | `dash_theme` | `dark` \| `light` (a white plate, dark text and pastel cards) | `dark` |
 | `dash_text_color` | the text | by theme (white / dark blue) |
-| `dash_plate_color` | the colour of the panel behind `deck` and `orbit` | by theme (near black / white) |
+| `dash_plate_color` | the colour of the panel behind the screen (all layouts but `cards`) | by theme (near black / white) |
 | `dash_plate` | opacity of that panel, `0`-`100` (`0` = no panel) | `50` dark, `92` light |
 | `cards_opacity` | opacity of the cards, `0`-`100` | `100` |
 | `dash_flow` | colours that flow on the rings, the gauge, the bar and the cards, seconds per loop, `0`-`60` ([details](#flowing-colours-on-the-classic-screens)) | `0` |
@@ -1733,7 +1733,7 @@ cards_gap = 16
 ```
 
 Background control. `dash_theme = light` gives a white panel with dark text (and pastel cards); `dash_plate_color`
-and `dash_plate` set the colour and the opacity of the panel behind `deck` and `orbit`, and `cards_opacity` the one of
+and `dash_plate` set the colour and the opacity of the panel behind the screen (every layout of the family except `cards`), and `cards_opacity` the one of
 the cards, so that an animated background (`background_effect`, or `dash_bg = effect`) shows through:
 
 ```ini
@@ -1746,6 +1746,46 @@ dash_plate = 35            # see the aurora through a white veil
 # cards_opacity = 45
 ```
 When the cards are see-through (below 65 on the dark theme) their text turns white, since what is behind them is the dark background.
+
+
+## Blueprint, Dots, Lanes and Pillars
+
+Four quiet screens of the same family as [Deck, Cards, Orbit and Console](#deck-cards-orbit-and-console): `layout = blueprint`, `dots`, `lanes`, `pillars`. They show the same panels (`cpu gpu ram fans net disk clock weather music fps pihole drives`), take their colours, theme, font, history and background from the same `dash_*` keys (`dash_theme`, `dash_palette`, `dash_colors`, `dash_history`, `dash_plate`, `dash_flow`, ...) and stack their parts in a column on a portrait panel. Every key can also be a command-line flag and all of them apply live. In the settings editor they are in the *Deck, Cards, Orbit and Console* section.
+
+So each of them comes in a black and in a white version: `dash_theme = dark` (black plate, white text) or `light` (white plate, dark text), with any of the colour presets (`dash_palette = ocean`, `sunset`, `mint`, ...) or your own colours (`dash_colors`), and a background of its own (`dash_bg = color | gradient | effect | image`). For a pure black or pure white screen use `dash_bg = color` with `dash_bg_color = #000000` or `#FFFFFF`.
+
+| Layout | What it looks like |
+|---|---|
+| `blueprint` | A technical drawing: every panel has four corner marks, a faint dot grid, a ruled header with its number, a big light value, a thin line graph with a scale (`-90S` ... `NOW`) and the readings joined to their values by dotted leaders. |
+| `dots` | A dot matrix: a big light value and, under it, the history as a histogram made of dots (the newest column is lit brighter). Panels without a history get a row of dots filled to the value. |
+| `lanes` | One lane per device, one under the other: the name and the value on the left, a graph across the middle, up to three readings on the right. |
+| `pillars` | A tall capsule per device that fills to its load, with scale marks beside it, and the value, a small graph and the readings next to it. |
+
+| Key | Values | Default |
+|---|---|---|
+| `blueprint` | 1 to 5 panels, side by side | `cpu, gpu, ram, net` |
+| `blueprint_frame` | `corners` (four marks) \| `box` (a thin box) \| `none` | `corners` |
+| `blueprint_grid` | the faint dot grid | `true` |
+| `blueprint_ticks` | the scale under the graph | `true` |
+| `dots` | 1 to 5 panels, side by side | `cpu, gpu, ram, clock` |
+| `dots_rows` | rows of dots of the histogram, `3`-`16` | `8` |
+| `dots_shape` | `round` \| `square` | `round` |
+| `dots_size` | how much of its space a dot fills, `30`-`100` % | `70` |
+| `lanes` | 1 to 5 lanes, one under the other | `cpu, gpu, ram, net` |
+| `lanes_graph` | `area` \| `line` \| `bars` | `area` |
+| `lanes_stats` | the readings on the right | `true` |
+| `lanes_divider` | a line between the lanes | `true` |
+| `pillars` | 1 to 5 panels, side by side | `cpu, gpu, ram, net` |
+| `pillars_width` | thickness of the capsule, `8`-`60` % of the width of its panel | `24` |
+| `pillars_ticks` | the marks of the scale beside the capsule | `true` |
+| `pillars_graph` | the graph beside the value | `true` |
+
+```ini
+layout = lanes
+lanes = cpu, gpu, ram, net, disk
+lanes_graph = bars
+dash_palette = ocean
+```
 
 ## Flowing colours on the classic screens
 

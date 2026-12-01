@@ -378,12 +378,32 @@ language = en
 # orbit_legend = true                   # the names of the rings under each cluster
 # layout = console
 # console = cpu, gpu, ram, net, disk    # the tiles of the row (1-7)
-# console_focus = rotate                # rotate = the tiles take turns | load = the busiest one | none = no focus
+# console_focus = rotate                # rotate = the tiles take turns | load = the busiest one | none = no focus | a tile name (cpu, gpu, ram, net, disk, ...) = always that one
 # console_interval = 6                  # seconds per tile with rotate (2-120)
 # console_bar = true                    # the strip on top with the names of the tiles and the clock
 #                                       # (the tile in focus is bigger, lit in its colour and shows graph and readings;
 #                                       # the others are small and dim; with none all tiles show their details;
 #                                       # in portrait the tiles are stacked in a column)
+# layout = blueprint                    # a technical drawing: corner marks, a dot grid, thin graphs, dotted leaders
+# blueprint = cpu, gpu, ram, net        # the panels (1-5), side by side
+# blueprint_frame = corners             # corners | box | none
+# blueprint_grid = true                 # the faint dot grid
+# blueprint_ticks = true                # the scale under the graph
+# layout = dots                         # a big value and the history as a histogram of dots
+# dots = cpu, gpu, ram, clock           # the panels (1-5)
+# dots_rows = 8                         # rows of dots (3-16)
+# dots_shape = round                    # round | square
+# dots_size = 70                        # how much of its space a dot fills, % (30-100)
+# layout = lanes                        # one lane per device: value, graph, readings
+# lanes = cpu, gpu, ram, net            # the lanes (1-5), one under the other
+# lanes_graph = area                    # area | line | bars
+# lanes_stats = true                    # the readings on the right
+# lanes_divider = true                  # a line between the lanes
+# layout = pillars                      # a tall capsule per device that fills to its load
+# pillars = cpu, gpu, ram, net          # the panels (1-5)
+# pillars_width = 24                    # thickness of the capsule, % of the width of its panel (8-60)
+# pillars_ticks = true                  # the marks of the scale beside the capsule
+# pillars_graph = true                  # the graph beside the value
 # For all of them:
 # dash_palette = default                # accent colours (try midnight, dusk, mint with the console layout): default or a preset of the animated backgrounds
 # dash_colors = #A76BFF, #38C6F4, #FF6FB1   # or your own colours (used instead of the preset)
@@ -391,7 +411,7 @@ language = en
 # dash_font = smooth                    # smooth | pixel
 # dash_theme = light                    # dark (default) | light = white plate, dark text, pastel cards
 # dash_text_color = #FFFFFF             # empty = by theme
-# dash_plate_color = #FFFFFF            # the panel behind deck and orbit (empty = by theme)
+# dash_plate_color = #FFFFFF            # the panel behind the screen, not behind cards (empty = by theme)
 # dash_plate = 50                       # its opacity, 0-100 (50 dark / 92 light); lower it to see an animated
 #                                       # background through it, 0 = no plate
 # cards_fan = true                      # fan RPM at the top right of the CPU and GPU cards (LibreHardwareMonitor)
