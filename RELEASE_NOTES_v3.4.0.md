@@ -1,4 +1,4 @@
-# trofeo-lcd-rs v3.4.0
+# trofeo-lcd-rs v3.5.0
 
 Four new quiet layouts, the name of your processor and of your graphics card on the screens, and a console that can keep one tile always in focus.
 
