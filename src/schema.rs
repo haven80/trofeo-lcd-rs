@@ -207,6 +207,10 @@ pub const LAYOUT_NAMES: &[(&str, &str, &str)] = &[
     ("cards", "Colourful cards in a mosaic (see the Deck, Cards, Orbit and Console section)", "Card colorate a mosaico (vedi la sezione Deck, Cards, Orbit e Console)"),
     ("orbit", "Concentric rings per device (see the Deck, Cards, Orbit and Console section)", "Anelli concentrici per dispositivo (vedi la sezione Deck, Cards, Orbit e Console)"),
     ("console", "Console: a bar and a row of tiles, one in focus (see the Deck, Cards, Orbit and Console section)", "Console: una barra e una fila di tile, uno in primo piano (vedi la sezione Deck, Cards, Orbit e Console)"),
+    ("blueprint", "Blueprint: a technical drawing with corner marks, a dot grid and thin graphs (see the Deck, Cards, Orbit and Console section)", "Blueprint: un disegno tecnico con crocini, griglia di punti e grafici sottili (vedi la sezione Deck, Cards, Orbit e Console)"),
+    ("dots", "Dots: the history as a histogram of dots (see the Deck, Cards, Orbit and Console section)", "Dots: la storia come istogramma di puntini (vedi la sezione Deck, Cards, Orbit e Console)"),
+    ("lanes", "Lanes: one lane per device with value, graph and readings (see the Deck, Cards, Orbit and Console section)", "Lanes: una corsia per dispositivo con valore, grafico e letture (vedi la sezione Deck, Cards, Orbit e Console)"),
+    ("pillars", "Pillars: a tall capsule per device that fills to its load (see the Deck, Cards, Orbit and Console section)", "Pillars: una capsula alta per dispositivo che si riempie col carico (vedi la sezione Deck, Cards, Orbit e Console)"),
     ("steam", "Steam library as a cover flow (see the Steam cover flow section)", "Libreria Steam a coverflow (vedi la sezione Coverflow Steam)"),
     ("frame", "Digital picture frame (the folder is set in the Digital frame section)", "Cornice digitale (la cartella si sceglie nella sezione Cornice digitale)"),
     ("weather", "Weather, big", "Meteo, grande"),
@@ -762,12 +766,12 @@ pub fn fields() -> Vec<Field> {
             "Layout \"console\": a row of tiles (up to 7); the one in focus grows and shows the details",
             "Layout \"console\": una fila di tile (fino a 7); quello in primo piano si ingrandisce e mostra i dettagli",
         ));
-    add(Field::new("console_focus", "dash", "Focus", "Primo piano", Choice(&["rotate", "load", "none"]))
+    add(Field::new("console_focus", "dash", "Focus", "Primo piano", Choice(&["rotate", "load", "none", "cpu", "gpu", "ram", "fans", "net", "disk", "clock", "weather", "music", "fps", "pihole", "drives"]))
         .def("rotate")
         .group("console")
         .help(
-            "rotate = the tiles take turns; load = the busiest one (CPU, GPU, RAM, network, disk); none = no focus, all tiles show their details",
-            "rotate = i tile si alternano; load = quello più impegnato (CPU, GPU, RAM, rete, disco); none = nessun primo piano, tutti i tile mostrano i dettagli",
+            "rotate = the tiles take turns; load = the busiest one (CPU, GPU, RAM, network, disk); none = no focus, all tiles show their details; or the name of a tile (cpu, gpu, ...) = that one is always in focus",
+            "rotate = i tile si alternano; load = quello più impegnato (CPU, GPU, RAM, rete, disco); none = nessun primo piano, tutti i tile mostrano i dettagli; oppure il nome di un tile (cpu, gpu, ...) = quello è sempre in primo piano",
         ));
     add(Field::new("console_interval", "dash", "Seconds per tile", "Secondi per tile", int(2, 120))
         .def("6")
@@ -778,6 +782,43 @@ pub fn fields() -> Vec<Field> {
         .def("true")
         .group("console")
         .help("The strip on top: the names of the tiles (the one in focus underlined) and the clock", "La striscia in alto: i nomi dei tile (quello in primo piano sottolineato) e l'orologio"));
+    add(Field::new("blueprint", "dash", "Panels", "Pannelli", Panels { columns: false })
+        .def("cpu, gpu, ram, net")
+        .group("blueprint")
+        .help("Layout \"blueprint\": a technical drawing, one framed panel for each (up to 5)", "Layout \"blueprint\": un disegno tecnico, un pannello con cornice per ognuno (fino a 5)"));
+    add(Field::new("blueprint_frame", "dash", "Frame", "Cornice", Choice(&["corners", "box", "none"]))
+        .def("corners")
+        .group("blueprint")
+        .help("corners = four marks in the corners; box = a thin box; none = no frame", "corners = quattro segni agli angoli; box = un riquadro sottile; none = nessuna cornice"));
+    add(Field::new("blueprint_grid", "dash", "Dot grid", "Griglia di punti", Bool).def("true").group("blueprint"));
+    add(Field::new("blueprint_ticks", "dash", "Scale under the graph", "Scala sotto il grafico", Bool).def("true").group("blueprint"));
+    add(Field::new("dots", "dash", "Panels", "Pannelli", Panels { columns: false })
+        .def("cpu, gpu, ram, clock")
+        .group("dots")
+        .help("Layout \"dots\": a big value and the history as a histogram of dots (up to 5)", "Layout \"dots\": un valore grande e la storia come istogramma di puntini (fino a 5)"));
+    add(Field::new("dots_rows", "dash", "Rows of dots", "Righe di puntini", int(3, 16)).def("8").group("dots"));
+    add(Field::new("dots_shape", "dash", "Shape of the dots", "Forma dei puntini", Choice(&["round", "square"])).def("round").group("dots"));
+    add(Field::new("dots_size", "dash", "Size of a dot (%)", "Dimensione di un puntino (%)", int(30, 100))
+        .def("70")
+        .group("dots")
+        .help("How much of its space a dot fills: small = airy, 100 = the dots touch", "Quanto del suo spazio riempie un puntino: piccolo = arioso, 100 = si toccano"));
+    add(Field::new("lanes", "dash", "Lanes", "Corsie", Panels { columns: false })
+        .def("cpu, gpu, ram, net")
+        .group("lanes")
+        .help("Layout \"lanes\": one lane for each, one under the other (up to 5)", "Layout \"lanes\": una corsia per ognuno, una sotto l'altra (fino a 5)"));
+    add(Field::new("lanes_graph", "dash", "Graph", "Grafico", Choice(&["area", "line", "bars"])).def("area").group("lanes"));
+    add(Field::new("lanes_stats", "dash", "Readings on the right", "Letture a destra", Bool).def("true").group("lanes"));
+    add(Field::new("lanes_divider", "dash", "Line between the lanes", "Linea tra le corsie", Bool).def("true").group("lanes"));
+    add(Field::new("pillars", "dash", "Panels", "Pannelli", Panels { columns: false })
+        .def("cpu, gpu, ram, net")
+        .group("pillars")
+        .help("Layout \"pillars\": a tall capsule for each, filled to its load (up to 5)", "Layout \"pillars\": una capsula alta per ognuno, riempita col suo carico (fino a 5)"));
+    add(Field::new("pillars_width", "dash", "Thickness of the capsule (%)", "Spessore della capsula (%)", int(8, 60))
+        .def("24")
+        .group("pillars")
+        .help("Of the width of its panel", "Della larghezza del suo pannello"));
+    add(Field::new("pillars_ticks", "dash", "Scale marks", "Tacche della scala", Bool).def("true").group("pillars"));
+    add(Field::new("pillars_graph", "dash", "Graph beside the value", "Grafico accanto al valore", Bool).def("true").group("pillars"));
     add(Field::new("dash_palette", "dash", "Colors from a preset", "Colori da un preset", Choice(DASH_PALETTES))
         .def("default")
         .group("look")
@@ -789,8 +830,8 @@ pub fn fields() -> Vec<Field> {
         .def("temp")
         .group("look")
         .help(
-            "temp = the temperature in big, the load becomes a small reading; load = the opposite (deck, cards and orbit)",
-            "temp = in grande la temperatura, il carico diventa una lettura piccola; load = il contrario (deck, cards e orbit)",
+            "temp = the temperature in big, the load becomes a small reading; load = the opposite (all these layouts)",
+            "temp = in grande la temperatura, il carico diventa una lettura piccola; load = il contrario (tutti questi layout)",
         ));
     add(Field::new("dash_font", "dash", "Font", "Font", Choice(&["smooth", "pixel"])).def("smooth").group("look"));
     add(Field::new("dash_theme", "dash", "Theme", "Tema", Choice(&["dark", "light"]))
@@ -801,10 +842,10 @@ pub fn fields() -> Vec<Field> {
             "light = fondo bianco, testo scuro e card pastello",
         ));
     add(Field::new("dash_text_color", "dash", "Text color", "Colore del testo", Color).group("look").help("Empty = by theme", "Vuoto = in base al tema"));
-    add(Field::new("dash_plate_color", "dash", "Plate color (deck, orbit)", "Colore del fondo (deck, orbit)", Color)
+    add(Field::new("dash_plate_color", "dash", "Plate color (all but cards)", "Colore del fondo (tutti tranne cards)", Color)
         .group("look")
-        .help("The panel behind deck and orbit. Empty = by theme (dark, or white)", "Il pannello dietro deck e orbit. Vuoto = in base al tema (scuro, o bianco)"));
-    add(Field::new("dash_plate", "dash", "Plate opacity, deck and orbit (%)", "Opacità del fondo, deck e orbit (%)", int(0, 100))
+        .help("The panel behind the screen (not behind the cards). Empty = by theme (black, or white)", "Il pannello dietro lo schermo (non dietro le card). Vuoto = in base al tema (nero, o bianco)"));
+    add(Field::new("dash_plate", "dash", "Plate opacity (%)", "Opacità del fondo (%)", int(0, 100))
         .def("50")
         .group("look")
         .help("50 on the dark theme, 85 on the light one. Lower it to see the animated background through the plate; 0 = no plate", "50 col tema scuro, 85 con quello chiaro. Abbassala per vedere lo sfondo animato attraverso il pannello; 0 = nessun pannello"));
@@ -1238,6 +1279,10 @@ pub fn group_title(group: &str) -> (&str, &str) {
         "motion" => ("Motion and shape", "Movimento e forma"),
         "text" => ("Texts", "Testi"),
         "sides" => ("Side columns", "Colonne laterali"),
+        "blueprint" => ("Blueprint", "Blueprint"),
+        "dots" => ("Dots", "Dots"),
+        "lanes" => ("Lanes", "Lanes"),
+        "pillars" => ("Pillars", "Pillars"),
         other => (other, other),
     }
 }
