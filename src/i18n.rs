@@ -1,11 +1,12 @@
-//! Interface strings in multiple languages (en / it / de / es / fr / pt). The
-//! bitmap font is uppercase ASCII only and has no accents: accented letters
+//! Interface strings in multiple languages (en / it / de / es / fr / pt / ua). The
+//! bitmap font has upper case Latin and Cyrillic letters but no accents: accented letters
 //! are either dropped (Italian, Spanish, French, Portuguese — e.g. "Lunedi'"
 //! keeps the Italian apostrophe-for-accent convention; the others simply
 //! drop the accent, which is a normal, widely-accepted way to write those
 //! languages in all-caps/no-diacritics contexts) or spelled out (German
 //! "AE"/"OE"/"UE" for ä/ö/ü, "SS" for ß — the standard substitution used
 //! whenever umlauts aren't available, e.g. on older systems/keyboards).
+//! Ukrainian is written in Cyrillic, which both fonts draw.
 
 use chrono::{DateTime, Datelike, Local, Weekday};
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -19,6 +20,8 @@ pub enum Lang {
     Es,
     Fr,
     Pt,
+    /// Ukrainian (`ua`; the ISO code `uk` works too).
+    Ua,
 }
 
 impl Lang {
@@ -30,12 +33,13 @@ impl Lang {
             "es" | "spa" | "spanish" | "espanol" | "español" | "spagnolo" => Some(Lang::Es),
             "fr" | "fra" | "french" | "francais" | "français" | "francese" => Some(Lang::Fr),
             "pt" | "por" | "portuguese" | "portugues" | "português" | "portoghese" => Some(Lang::Pt),
+            "ua" | "uk" | "ukr" | "ukrainian" | "ucraino" | "українська" => Some(Lang::Ua),
             _ => None,
         }
     }
 
     /// All valid values, for error messages and `--help`.
-    pub const NAMES: &'static str = "en | it | de | es | fr | pt";
+    pub const NAMES: &'static str = "en | it | de | es | fr | pt | ua";
 }
 
 static LANG: AtomicU8 = AtomicU8::new(0);
@@ -51,6 +55,7 @@ pub fn language() -> Lang {
         3 => Lang::Es,
         4 => Lang::Fr,
         5 => Lang::Pt,
+        6 => Lang::Ua,
         _ => Lang::En,
     }
 }
@@ -201,6 +206,28 @@ const PT: Strings = Strings {
     ],
 };
 
+// Ukrainian, in Cyrillic. "ОЗП" (оперативна пам'ять) is how Ukrainian abbreviates RAM;
+// "ВХ"/"ВИХ" (вхідний/вихідний = incoming/outgoing) and "Ч"/"З" (читання/запис =
+// read/write) mirror the other languages' short network and disk labels.
+const UA: Strings = Strings {
+    uptime: "ПРАЦЮЄ",
+    mem: "ОЗП",
+    net: "МЕРЕЖА",
+    net_down: "ВХ",
+    net_up: "ВИХ",
+    disk: "ДИСК",
+    disk_read: "Ч",
+    disk_write: "З",
+    mute: "БЕЗ ЗВУКУ",
+    now_playing: "ЗАРАЗ ГРАЄ",
+    need_admin: "ЗАПУСТІТЬ ЯК АДМІН",
+    weather: "ПОГОДА",
+    news: "НОВИНИ",
+    weather_conditions: [
+        "ЯСНО", "МІНЛИВА ХМАРНІСТЬ", "ХМАРНО", "ТУМАН", "МРЯКА", "ДОЩ", "СНІГ", "ГРОЗА",
+    ],
+};
+
 pub fn t() -> &'static Strings {
     match language() {
         Lang::En => &EN,
@@ -209,6 +236,7 @@ pub fn t() -> &'static Strings {
         Lang::Es => &ES,
         Lang::Fr => &FR,
         Lang::Pt => &PT,
+        Lang::Ua => &UA,
     }
 }
 
@@ -231,6 +259,9 @@ const FR_WEEKDAYS: [&str; 7] = [
 const PT_WEEKDAYS: [&str; 7] = [
     "Segunda-feira", "Terca-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sabado", "Domingo",
 ];
+const UA_WEEKDAYS: [&str; 7] = [
+    "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота", "Неділя",
+];
 
 const EN_WEEKDAYS_SHORT: [&str; 7] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const IT_WEEKDAYS_SHORT: [&str; 7] = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"];
@@ -243,6 +274,8 @@ const FR_WEEKDAYS_SHORT: [&str; 7] = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", 
 // Portuguese weekday abbreviations follow the (unrelated) names above:
 // segunda/terça/quarta/quinta/sexta -> SEG/TER/QUA/QUI/SEX.
 const PT_WEEKDAYS_SHORT: [&str; 7] = ["SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM"];
+// The standard Ukrainian 2-letter abbreviations, like German's.
+const UA_WEEKDAYS_SHORT: [&str; 7] = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"];
 
 const IT_MONTHS: [&str; 12] = [
     "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto",
@@ -267,6 +300,11 @@ const PT_MONTHS: [&str; 12] = [
     "Janeiro", "Fevereiro", "Marco", "Abril", "Maio", "Junho", "Julho", "Agosto",
     "Setembro", "Outubro", "Novembro", "Dezembro",
 ];
+// Genitive, as Ukrainian writes a date ("21 вересня 2026"), and lower case.
+const UA_MONTHS: [&str; 12] = [
+    "січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня",
+    "вересня", "жовтня", "листопада", "грудня",
+];
 
 fn wd_index(w: Weekday) -> usize {
     w.num_days_from_monday() as usize
@@ -281,6 +319,7 @@ pub fn weekday(now: &DateTime<Local>) -> String {
         Lang::Es => ES_WEEKDAYS[wd_index(now.weekday())].to_string(),
         Lang::Fr => FR_WEEKDAYS[wd_index(now.weekday())].to_string(),
         Lang::Pt => PT_WEEKDAYS[wd_index(now.weekday())].to_string(),
+        Lang::Ua => UA_WEEKDAYS[wd_index(now.weekday())].to_string(),
     }
 }
 
@@ -296,6 +335,7 @@ pub fn weekday_short(w: Weekday) -> &'static str {
         Lang::Es => ES_WEEKDAYS_SHORT[idx],
         Lang::Fr => FR_WEEKDAYS_SHORT[idx],
         Lang::Pt => PT_WEEKDAYS_SHORT[idx],
+        Lang::Ua => UA_WEEKDAYS_SHORT[idx],
     }
 }
 
@@ -308,6 +348,7 @@ pub fn day_month_year(now: &DateTime<Local>) -> String {
         Lang::Es => format!("{:02} {} {}", now.day(), ES_MONTHS[now.month0() as usize], now.year()),
         Lang::Fr => format!("{:02} {} {}", now.day(), FR_MONTHS[now.month0() as usize], now.year()),
         Lang::Pt => format!("{:02} {} {}", now.day(), PT_MONTHS[now.month0() as usize], now.year()),
+        Lang::Ua => format!("{:02} {} {}", now.day(), UA_MONTHS[now.month0() as usize], now.year()),
     }
 }
 
@@ -321,7 +362,7 @@ mod tests {
     use super::*;
     use chrono::TimeZone;
 
-    const ALL_LANGS: [Lang; 6] = [Lang::En, Lang::It, Lang::De, Lang::Es, Lang::Fr, Lang::Pt];
+    const ALL_LANGS: [Lang; 7] = [Lang::En, Lang::It, Lang::De, Lang::Es, Lang::Fr, Lang::Pt, Lang::Ua];
     const ALL_WEEKDAYS: [Weekday; 7] = [
         Weekday::Mon, Weekday::Tue, Weekday::Wed, Weekday::Thu, Weekday::Fri, Weekday::Sat, Weekday::Sun,
     ];
@@ -335,16 +376,23 @@ mod tests {
         assert_eq!(Lang::parse("francese"), Some(Lang::Fr));
         assert_eq!(Lang::parse("portoghese"), Some(Lang::Pt));
         assert_eq!(Lang::parse("  de  "), Some(Lang::De));
+        assert_eq!(Lang::parse("UA"), Some(Lang::Ua));
+        assert_eq!(Lang::parse("uk"), Some(Lang::Ua));
         assert_eq!(Lang::parse("klingon"), None);
     }
 
-    /// The bitmap font (`font.rs`) only has glyphs for plain ASCII — anything
-    /// else (an accented letter left in by mistake) silently renders as a
-    /// blank box (`glyph()`'s fallback arm). Every translated string, in
-    /// every language, must therefore be pure ASCII: this is the automated
+    /// Every character has a glyph in the pixel font (or is a space).
+    fn drawable(s: &str) -> bool {
+        s.chars().all(|c| c == ' ' || crate::font::glyph(c) != [0; 7])
+    }
+
+    /// The bitmap font (`font.rs`) has upper case Latin and Cyrillic letters but no
+    /// accents — anything it lacks (an accented letter left in by mistake) silently
+    /// renders as a blank box (`glyph()`'s fallback arm). Every translated string, in
+    /// every language, must therefore be drawable: this is the automated
     /// equivalent of proofreading each translation for a stray á/ü/ç/etc.
     #[test]
-    fn every_translation_is_pure_ascii_renderable() {
+    fn every_translation_is_drawable_by_the_pixel_font() {
         for lang in ALL_LANGS {
             set_language(lang);
             let s = t();
@@ -354,23 +402,23 @@ mod tests {
                 ("disk_write", s.disk_write), ("mute", s.mute), ("now_playing", s.now_playing),
                 ("need_admin", s.need_admin), ("weather", s.weather), ("news", s.news),
             ] {
-                assert!(val.is_ascii(), "{lang:?}.{name} = {val:?} is not pure ASCII (font can't render it)");
+                assert!(drawable(val), "{lang:?}.{name} = {val:?} has a letter the font can't render");
                 assert!(!val.is_empty(), "{lang:?}.{name} is empty");
             }
             for (i, cond) in s.weather_conditions.iter().enumerate() {
-                assert!(cond.is_ascii(), "{lang:?}.weather_conditions[{i}] = {cond:?} is not pure ASCII");
+                assert!(drawable(cond), "{lang:?}.weather_conditions[{i}] = {cond:?} has a letter the font can't render");
             }
             for w in ALL_WEEKDAYS {
                 let short = weekday_short(w);
-                assert!(short.is_ascii(), "{lang:?} weekday_short({w:?}) = {short:?} is not pure ASCII");
+                assert!(drawable(short), "{lang:?} weekday_short({w:?}) = {short:?} has a letter the font can't render");
                 assert!(!short.is_empty(), "{lang:?} weekday_short({w:?}) is empty");
             }
             for month in 1..=12u32 {
                 let dt = Local.with_ymd_and_hms(2026, month, 15, 12, 0, 0).single().unwrap();
                 let wd = weekday(&dt);
                 let dmy = day_month_year(&dt);
-                assert!(wd.is_ascii(), "{lang:?} weekday() for month {month} = {wd:?} is not pure ASCII");
-                assert!(dmy.is_ascii(), "{lang:?} day_month_year() for month {month} = {dmy:?} is not pure ASCII");
+                assert!(drawable(&wd), "{lang:?} weekday() for month {month} = {wd:?} has a letter the font can't render");
+                assert!(drawable(&dmy), "{lang:?} day_month_year() for month {month} = {dmy:?} has a letter the font can't render");
             }
         }
         set_language(Lang::default());

@@ -38,8 +38,8 @@ Also settable in `trofeo.conf` (see `trofeo.conf.example`), in the [settings edi
 
 - `--margin <PX>` (or `--margin-top/-bottom/-left/-right`): keep the UI away
   from the screen edges. Works in `trofeo_screen` too.
-- `--language <en|it|de|es|fr|pt>` (default `en`): UI text and date names in
-  English, Italian, German, Spanish, French, or Portuguese. Accented letters
+- `--language <en|it|de|es|fr|pt|ua>` (default `en`): UI text and date names in
+  English, Italian, German, Spanish, French, Portuguese or Ukrainian (in Cyrillic). Accented letters
   are written in ASCII-safe form since the bitmap font has no accent glyphs
   (e.g. German spells out umlauts as `AE`/`OE`/`UE` and `ß` as `SS`; Italian,
   Spanish, French and Portuguese drop the accent, with Italian keeping its

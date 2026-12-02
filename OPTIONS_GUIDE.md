@@ -156,7 +156,7 @@ margin_top = 30       # push everything down 30px (e.g. to clear a bezel)
 
 | Key | CLI | Values | Default |
 |---|---|---|---|
-| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt` | `en` |
+| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt`, `ua` | `en` |
 
 Only the on-screen text (weekday/month names, labels like "NOW PLAYING",
 weather conditions) follows this. Console/log output is always in English.
@@ -165,6 +165,7 @@ language. Since the bitmap font has no accented letters, each translation is
 written accent-free: German spells out umlauts (`AE`/`OE`/`UE`) and `ß` as
 `SS`; Italian, Spanish, French and Portuguese simply drop the accent (Italian
 keeps its existing apostrophe-for-accent day names, e.g. `Lunedi'`).
+Ukrainian (`ua`, or its ISO code `uk`) is written in Cyrillic, which both fonts draw.
 
 ```ini
 language = it
@@ -172,6 +173,7 @@ language = it
 # language = es   # Spanish
 # language = fr   # French
 # language = pt   # Portuguese
+# language = ua   # Ukrainian
 ```
 
 ## Background
