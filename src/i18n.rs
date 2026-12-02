@@ -40,11 +40,26 @@ impl Lang {
 
 static LANG: AtomicU8 = AtomicU8::new(0);
 
+thread_local! {
+    /// A language for the calling thread only, over the global one. Tests run in parallel
+    /// threads: one that draws in another language uses it, so the labels the tests running
+    /// beside it check stay in English.
+    static THREAD_LANG: std::cell::Cell<Option<Lang>> = const { std::cell::Cell::new(None) };
+}
+
 pub fn set_language(l: Lang) {
     LANG.store(l as u8, Ordering::Relaxed);
 }
 
+/// Sets the language of the calling thread only (`None` = back to the global one).
+pub fn set_thread_language(l: Option<Lang>) {
+    THREAD_LANG.with(|c| c.set(l));
+}
+
 pub fn language() -> Lang {
+    if let Some(l) = THREAD_LANG.with(|c| c.get()) {
+        return l;
+    }
     match LANG.load(Ordering::Relaxed) {
         1 => Lang::It,
         2 => Lang::De,
@@ -346,7 +361,7 @@ mod tests {
     #[test]
     fn every_translation_is_pure_ascii_renderable() {
         for lang in ALL_LANGS {
-            set_language(lang);
+            set_thread_language(Some(lang));
             let s = t();
             for (name, val) in [
                 ("uptime", s.uptime), ("mem", s.mem), ("net", s.net), ("net_down", s.net_down),
@@ -373,7 +388,7 @@ mod tests {
                 assert!(dmy.is_ascii(), "{lang:?} day_month_year() for month {month} = {dmy:?} is not pure ASCII");
             }
         }
-        set_language(Lang::default());
+        set_thread_language(None);
     }
 
     /// Every one of the 7 weekdays and 12 months must be reachable (no
@@ -382,7 +397,7 @@ mod tests {
     #[test]
     fn every_language_has_7_distinct_weekdays_and_12_distinct_months() {
         for lang in ALL_LANGS {
-            set_language(lang);
+            set_thread_language(Some(lang));
             let shorts: Vec<&str> = ALL_WEEKDAYS.iter().map(|&w| weekday_short(w)).collect();
             let unique: std::collections::HashSet<&str> = shorts.iter().copied().collect();
             assert_eq!(unique.len(), 7, "{lang:?} has duplicate weekday_short entries: {shorts:?}");
@@ -393,6 +408,6 @@ mod tests {
             let unique_months: std::collections::HashSet<&String> = months.iter().collect();
             assert_eq!(unique_months.len(), 12, "{lang:?} has duplicate month names: {months:?}");
         }
-        set_language(Lang::default());
+        set_thread_language(None);
     }
 }

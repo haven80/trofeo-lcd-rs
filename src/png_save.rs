@@ -151,7 +151,9 @@ mod tests {
     #[test]
     fn desktop_dir_points_to_existing_folder() {
         let dir = desktop_dir().expect("desktop_dir must succeed");
-        assert_eq!(dir.file_name().and_then(|s| s.to_str()), Some("Desktop"));
+        // not always named "Desktop": OneDrive or a redirect can move it, under a localized
+        // name such as "Рабочий стол"
+        assert!(dir.is_absolute(), "path {dir:?} must be absolute");
         assert!(dir.is_dir(), "path {dir:?} must be an existing folder");
     }
 
