@@ -38,8 +38,8 @@ Also settable in `trofeo.conf` (see `trofeo.conf.example`), in the [settings edi
 
 - `--margin <PX>` (or `--margin-top/-bottom/-left/-right`): keep the UI away
   from the screen edges. Works in `trofeo_screen` too.
-- `--language <en|it|de|es|fr|pt>` (default `en`): UI text and date names in
-  English, Italian, German, Spanish, French, or Portuguese. Accented letters
+- `--language <en|it|de|es|fr|pt|ua>` (default `en`): UI text and date names in
+  English, Italian, German, Spanish, French, Portuguese or Ukrainian (in Cyrillic). Accented letters
   are written in ASCII-safe form since the bitmap font has no accent glyphs
   (e.g. German spells out umlauts as `AE`/`OE`/`UE` and `ß` as `SS`; Italian,
   Spanish, French and Portuguese drop the accent, with Italian keeping its
@@ -99,7 +99,7 @@ Every key is also a CLI flag (`--hide spectrum`, `--clock-position top-right`).
 All the text of the program — status lines, big clock and date, every layout, the music screen,
 the ticker, the weather panel — can be drawn in two fonts: `font = pixel` (the default, the
 blocky 5x7 font) or `font = smooth`, anti-aliased **Poppins** with mixed case, accents and the
-degree sign. Capital letters keep the height of the pixel font, so every screen keeps its
+degree sign. Both show Cyrillic too (the pixel font in capitals). Capital letters keep the height of the pixel font, so every screen keeps its
 proportions, and the edges stay smooth over a picture, an effect or a semi-transparent panel.
 `font_weight = auto | light | regular | medium` chooses the weight (auto: stronger for small
 text, lighter for the clock). The `tiles` layout keeps its own `tiles_font`. The characters of

@@ -32,7 +32,7 @@ margin_top = 30
 # margin_right = 0
 
 # --- Language -----------------------------------------------------------------
-# en | it | de | es | fr | pt
+# en | it | de | es | fr | pt | ua
 language = en
 
 # --- Background ----------------------------------------------------------------
@@ -71,7 +71,7 @@ language = en
 # --- Font ---------------------------------------------------------------------------
 # The font of ALL the text (status lines, big clock, layouts, music screen, ticker...):
 # pixel = the blocky 5x7 font (default); smooth = anti-aliased Poppins, with lower case,
-# accents and the degree sign. The tiles layout has its own tiles_font.
+# accents and the degree sign. Both show Cyrillic. The tiles layout has its own tiles_font.
 # font = pixel
 # font_weight = auto           # smooth only: auto (by size) | light | regular | medium
 

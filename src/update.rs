@@ -138,6 +138,7 @@ pub fn banner_text(lang: crate::i18n::Lang, latest: &str, current: &str) -> Stri
         Es => format!("NUEVA VERSION {latest} DISPONIBLE (TIENES LA {current})"),
         Fr => format!("NOUVELLE VERSION {latest} DISPONIBLE (VOUS AVEZ LA {current})"),
         Pt => format!("NOVA VERSAO {latest} DISPONIVEL (VOCE TEM A {current})"),
+        Ua => format!("ДОСТУПНА НОВА ВЕРСІЯ {latest} (У ВАС {current})"),
     }
 }
 
@@ -188,11 +189,11 @@ mod tests {
     #[test]
     fn banner_is_in_every_language_and_in_capitals() {
         use crate::i18n::Lang::*;
-        for l in [En, It, De, Es, Fr, Pt] {
+        for l in [En, It, De, Es, Fr, Pt, Ua] {
             let t = banner_text(l, "2.6.0", "2.5.1");
             assert!(t.contains("2.6.0") && t.contains("2.5.1"), "{t}");
             assert_eq!(t, t.to_uppercase(), "{t}");
-            assert!(t.is_ascii(), "{t}");
+            assert!(t.chars().all(|c| c == ' ' || trofeo_lcd::font::glyph(c) != [0; 7]), "the pixel font can't draw {t}");
         }
     }
 }

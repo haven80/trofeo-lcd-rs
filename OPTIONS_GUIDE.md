@@ -156,7 +156,7 @@ margin_top = 30       # push everything down 30px (e.g. to clear a bezel)
 
 | Key | CLI | Values | Default |
 |---|---|---|---|
-| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt` | `en` |
+| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt`, `ua` | `en` |
 
 Only the on-screen text (weekday/month names, labels like "NOW PLAYING",
 weather conditions) follows this. Console/log output is always in English.
@@ -165,6 +165,7 @@ language. Since the bitmap font has no accented letters, each translation is
 written accent-free: German spells out umlauts (`AE`/`OE`/`UE`) and `ß` as
 `SS`; Italian, Spanish, French and Portuguese simply drop the accent (Italian
 keeps its existing apostrophe-for-accent day names, e.g. `Lunedi'`).
+Ukrainian (`ua`, or its ISO code `uk`) is written in Cyrillic, which both fonts draw.
 
 ```ini
 language = it
@@ -172,6 +173,7 @@ language = it
 # language = es   # Spanish
 # language = fr   # French
 # language = pt   # Portuguese
+# language = ua   # Ukrainian
 ```
 
 ## Background
@@ -468,7 +470,8 @@ clock and the date, all the preset layouts, the music screen, the ticker, the we
 the game's coin counter. Capital letters keep the same height as in the pixel font, so each
 screen keeps its proportions, but the text is mixed case ("Thursday, 15 October 2026"), has
 accents and the degree sign, and its edges are smooth also over a picture or an animated
-background. `font_weight = auto` uses a stronger weight (medium) for small text and a lighter
+background. Both fonts show Cyrillic (Ukrainian, Russian, ...), e.g. in song titles: the pixel
+font in capitals, the smooth one with the letters of Montserrat. `font_weight = auto` uses a stronger weight (medium) for small text and a lighter
 one for big text such as the clock; the other values force one weight everywhere. With
 `smooth`, the lines of the status block are a little farther apart, to leave room for letters
 such as g, p and y.

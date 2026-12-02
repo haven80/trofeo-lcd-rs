@@ -365,7 +365,7 @@ fn print_help() {
          \x20\x20--flip                   Extra 180° rotation (if the display comes out upside down)\n\
          \x20\x20--margin <PX>            Keep the interface away from the edges (all sides);\n\
          \x20\x20--margin-top/-bottom/-left/-right <PX>  margin for a single side\n\
-         \x20\x20--language <en|it|de|es|fr|pt>  Interface language (default: en)\n\
+         \x20\x20--language <en|it|de|es|fr|pt|ua>  Interface language (default: en)\n\
          \x20\x20--background <FILE>      Background: jpg/png/bmp, animated gif, or video\n\
          \x20\x20                          (videos require ffmpeg)\n\
          \x20\x20--background-color <C>   Solid background color (name or #RRGGBB), when there is no image/effect\n\

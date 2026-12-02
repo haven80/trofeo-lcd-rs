@@ -575,7 +575,9 @@ history and the code structure.
   [thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux)
   by Lexonight1.
 - The smooth font (tiles layout and `font = smooth`) uses a subset of the [Poppins](https://github.com/itfoundry/Poppins) font
-  (© The Poppins Project Authors, SIL Open Font License 1.1 — `assets/OFL.txt`).
+  (© The Poppins Project Authors, SIL Open Font License 1.1 — `assets/OFL.txt`); its Cyrillic letters come from a
+  subset of the [Montserrat](https://github.com/JulietaUla/Montserrat) font
+  (© The Montserrat Project Authors, SIL Open Font License 1.1 — `assets/OFL-Montserrat.txt`).
 - The settings editor is built with [egui / eframe](https://github.com/emilk/egui)
   (MIT or Apache-2.0) and, on Windows, [rfd](https://github.com/PolyMeilex/rfd) (MIT) for the file dialogs.
 - See **[NOTICE.md](./NOTICE.md)** for what has changed in this fork.

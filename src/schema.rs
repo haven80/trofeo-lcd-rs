@@ -138,7 +138,7 @@ pub const SECTIONS: &[(&str, &str, &str)] = &[
 pub const THEME_NAMES: &[&str] = &["none", "midnight", "ocean", "sunset", "forest", "ember", "neon", "matrix", "mono"];
 pub const POSITIONS: &[&str] =
     &["top-left", "top", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom", "bottom-right"];
-pub const LANGUAGES: &[&str] = &["en", "it", "de", "es", "fr", "pt"];
+pub const LANGUAGES: &[&str] = &["en", "it", "de", "es", "fr", "pt", "ua"];
 pub const EFFECTS: &[&str] = &["none", "plasma", "aurora", "lava", "waves", "matrix", "rain", "aquarium", "sea", "ink", "veil", "network", "globe"];
 pub const EFFECT_PALETTES: &[&str] = &[
     "pastel", "fluo", "neon", "candy", "sunset", "ocean", "aurora", "fire", "forest", "ice", "mono", "rainbow", "matrix", "amber",

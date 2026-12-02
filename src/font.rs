@@ -1,7 +1,7 @@
 //! Custom-made 5x7 pixel bitmap font (blocky, intentionally simple) — only
-//! covers the characters used to display system info (digits,
-//! a few uppercase letters, and common symbols). Not a reproduction of any
-//! third-party font.
+//! covers the characters used to display system info (digits, upper case
+//! Latin and Cyrillic letters, and common symbols); lower case is shown in
+//! upper case. Not a reproduction of any third-party font.
 //!
 //! Each glyph = 7 rows, each row 5 bits (bit4 = leftmost column).
 
@@ -20,12 +20,43 @@ fn fold_accent(c: char) -> char {
         'ù' | 'ú' | 'û' | 'ü' | 'Ù' | 'Ú' | 'Û' | 'Ü' => 'U',
         'ç' | 'Ç' => 'C',
         'ñ' | 'Ñ' => 'N',
+        // typographic apostrophes (the Ukrainian one is usually ’ or ʼ: "пам’ять")
+        '\u{2019}' | '\u{2018}' | '\u{02BC}' => '\'',
         _ => c,
     }
 }
 
+/// Cyrillic capitals drawn exactly like a Latin one share its glyph.
+fn fold_cyrillic(c: char) -> char {
+    match c {
+        'А' => 'A',
+        'В' => 'B',
+        'Е' => 'E',
+        'К' => 'K',
+        'М' => 'M',
+        'Н' => 'H',
+        'О' => 'O',
+        'Р' => 'P',
+        'С' => 'C',
+        'Т' => 'T',
+        'Х' => 'X',
+        'І' => 'I',
+        'Ј' => 'J',
+        'Ѕ' => 'S',
+        _ => c,
+    }
+}
+
+fn upper(c: char) -> char {
+    if c.is_ascii() {
+        c.to_ascii_uppercase()
+    } else {
+        c.to_uppercase().next().unwrap_or(c)
+    }
+}
+
 pub fn glyph(c: char) -> [u8; 7] {
-    match fold_accent(c).to_ascii_uppercase() {
+    match fold_cyrillic(fold_accent(upper(c))) {
         '0' => [0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110],
         '1' => [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
         '2' => [0b01110, 0b10001, 0b00001, 0b00010, 0b00100, 0b01000, 0b11111],
@@ -62,6 +93,34 @@ pub fn glyph(c: char) -> [u8; 7] {
         'X' => [0b10001, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b10001],
         'Y' => [0b10001, 0b10001, 0b01010, 0b00100, 0b00100, 0b00100, 0b00100],
         'Z' => [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111],
+        // Cyrillic (the letters that look like a Latin one are in `fold_cyrillic`). Й, Ў, Ї and Ё
+        // are a mark over a 5-row letter, kept apart so they do not merge.
+        'Б' => [0b11111, 0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b11110],
+        'Г' => [0b11111, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000],
+        'Ґ' => [0b00001, 0b11111, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000],
+        'Д' => [0b00110, 0b01010, 0b01010, 0b01010, 0b01010, 0b11111, 0b10001],
+        'Є' => [0b01110, 0b10001, 0b10000, 0b11110, 0b10000, 0b10001, 0b01110],
+        'Ё' => [0b01010, 0b00000, 0b11111, 0b10000, 0b11110, 0b10000, 0b11111],
+        'Ж' => [0b10101, 0b10101, 0b10101, 0b01110, 0b10101, 0b10101, 0b10101],
+        'З' => [0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110],
+        'И' => [0b10001, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b10001],
+        'Й' => [0b01010, 0b00100, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001],
+        'Ї' => [0b01010, 0b00000, 0b01110, 0b00100, 0b00100, 0b00100, 0b01110],
+        'Л' => [0b00111, 0b01001, 0b01001, 0b01001, 0b01001, 0b01001, 0b10001],
+        'П' => [0b11111, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001],
+        'У' => [0b10001, 0b10001, 0b10001, 0b01111, 0b00001, 0b10001, 0b01110],
+        'Ў' => [0b01010, 0b00100, 0b10001, 0b10001, 0b01111, 0b00001, 0b01110],
+        'Ф' => [0b00100, 0b01110, 0b10101, 0b10101, 0b10101, 0b01110, 0b00100],
+        'Ц' => [0b10010, 0b10010, 0b10010, 0b10010, 0b10010, 0b11111, 0b00001],
+        'Ч' => [0b10001, 0b10001, 0b10001, 0b01111, 0b00001, 0b00001, 0b00001],
+        'Ш' => [0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b11111],
+        'Щ' => [0b10101, 0b10101, 0b10101, 0b10101, 0b10101, 0b11111, 0b00001],
+        'Ъ' => [0b11000, 0b01000, 0b01000, 0b01110, 0b01001, 0b01001, 0b01110],
+        'Ы' => [0b10001, 0b10001, 0b10001, 0b11101, 0b10011, 0b10011, 0b11101],
+        'Ь' => [0b10000, 0b10000, 0b10000, 0b11110, 0b10001, 0b10001, 0b11110],
+        'Э' => [0b01110, 0b10001, 0b00001, 0b00111, 0b00001, 0b10001, 0b01110],
+        'Ю' => [0b10010, 0b10101, 0b10101, 0b11101, 0b10101, 0b10101, 0b10010],
+        'Я' => [0b01111, 0b10001, 0b10001, 0b01111, 0b00101, 0b01001, 0b10001],
         ':' => [0b00000, 0b00100, 0b00000, 0b00000, 0b00000, 0b00100, 0b00000],
         '%' => [0b11001, 0b11010, 0b00010, 0b00100, 0b01000, 0b01011, 0b10011],
         '.' => [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00110, 0b00110],
@@ -75,5 +134,45 @@ pub fn glyph(c: char) -> [u8; 7] {
         '&' => [0b01100, 0b10010, 0b10100, 0b01000, 0b10101, 0b10010, 0b01101],
         '\'' => [0b00100, 0b00100, 0b01000, 0b00000, 0b00000, 0b00000, 0b00000],
         _ => [0; 7], // includes space & unknown characters
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A Ukrainian pangram (all 33 letters) and the letters only Russian and Belarusian use.
+    const UKRAINIAN: &str = "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!";
+    const OTHER_CYRILLIC: &str = "ЁЪЫЭЎ";
+
+    #[test]
+    fn every_cyrillic_letter_has_a_glyph_in_both_cases() {
+        let letters: String = format!("{UKRAINIAN}{OTHER_CYRILLIC}").chars().filter(|c| c.is_alphabetic()).collect();
+        assert!(letters.chars().all(|c| !c.is_ascii()));
+        for c in letters.chars().chain(letters.to_uppercase().chars()) {
+            assert_ne!(glyph(c), [0; 7], "{c:?} is blank");
+        }
+    }
+
+    #[test]
+    fn lower_case_and_look_alikes_share_the_glyph() {
+        assert_eq!(glyph('ж'), glyph('Ж'));
+        assert_eq!(glyph('ґ'), glyph('Ґ'));
+        assert_eq!(glyph('ї'), glyph('Ї'));
+        assert_eq!(glyph('і'), glyph('I'));
+        assert_eq!(glyph('а'), glyph('A'));
+        assert_eq!(glyph('’'), glyph('\''));
+        assert_eq!(glyph('ʼ'), glyph('\''));
+    }
+
+    #[test]
+    fn different_letters_look_different() {
+        let all = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZБГҐДЄЁЖЗИЙЇЛПУЎФЦЧШЩЪЫЬЭЮЯ";
+        let mut seen = std::collections::HashMap::new();
+        for c in all.chars() {
+            if let Some(other) = seen.insert(glyph(c), c) {
+                panic!("{c:?} has the same glyph as {other:?}");
+            }
+        }
     }
 }
