@@ -6272,7 +6272,8 @@ mod layout_tests {
     /// TROFEO_DUMP_DIR, saves the result.
     #[test]
     fn italian_with_margin_and_background() {
-        i18n::set_language(Lang::It);
+        // this thread only: the tests running beside this one check English labels
+        i18n::set_thread_language(Some(Lang::It));
         let canvas = Orientation::Landscape.canvas();
         let margins = Margins { top: 40, bottom: 10, left: 30, right: 30 };
         let (iw, ih) = margins.inner(canvas.width, canvas.height).unwrap();
@@ -6294,7 +6295,7 @@ mod layout_tests {
         }
         fb.as_bytes_mut().copy_from_slice(&px);
         fb.blit_keyed(&ui, margins.left, margins.top, (1, 0, 2));
-        i18n::set_language(Lang::En);
+        i18n::set_thread_language(None);
         if let Ok(dir) = std::env::var("TROFEO_DUMP_DIR") {
             std::fs::write(
                 format!("{dir}/it_margin_bg.ppm"),

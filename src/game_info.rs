@@ -357,7 +357,9 @@ mod tests {
         let t0 = Instant::now();
         let mut t = Tracker::default();
         let mut game = win("D:/Games/Doom/doom.exe", "DOOM Eternal");
-        game.pid = std::process::id() + 1000; // not ours, and (almost surely) not running
+        // a pid no system hands out (Windows uses multiples of 4, Linux at most 2^22), so it is
+        // never a running program: our own pid + 1000 is a multiple of 4 on Windows and can be
+        game.pid = u32::MAX - 10;
         // nothing tracked yet: the foreground program becomes the game
         t.update(t0, Some(game.clone()), &mut sys, None, Some(144));
         assert_eq!(t.info().map(|g| g.name.as_str()), Some("DOOM Eternal"));
