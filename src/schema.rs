@@ -1148,6 +1148,20 @@ pub fn fields() -> Vec<Field> {
             "Windows. When the program starts, the console window goes away and an icon appears in the tray: a click shows or hides the window, the right button opens a menu (show / hide, exit)",
             "Windows. All'avvio la finestra della console scompare e compare un'icona nella tray: un clic mostra o nasconde la finestra, il tasto destro apre un menu (mostra / nascondi, esci)",
         ));
+    add(Field::new("lcd_index", "system", "Which screen is this one (with two or more)", "Quale schermo è questo (se ce ne sono due o più)", int(0, 15))
+        .def("0")
+        .restart()
+        .help(
+            "0 = the first screen plugged in. With two or more screens, each has its own configuration file (add them with the Screens bar of this editor, which sets this number for you); `trofeo_lcd --lcd-list` shows the screens and their numbers. If the two screens are the wrong way round, swap the numbers here",
+            "0 = il primo schermo collegato. Con due o più schermi, ognuno ha il suo file di configurazione (aggiungili con la barra Schermi di questo editor, che imposta questo numero al posto tuo); `trofeo_lcd --lcd-list` mostra gli schermi e i loro numeri. Se i due schermi sono invertiti, scambia i numeri qui",
+        ));
+    add(Field::new("start_other_screens", "system", "Start the other screens", "Avvia gli altri schermi", Bool)
+        .def("true")
+        .restart()
+        .help(
+            "In the file of screen 1: this copy of the program starts a copy for every trofeo-screen2.conf, trofeo-screen3.conf ... next to it, and they end together. Nothing happens without those files",
+            "Nel file dello schermo 1: questa copia del programma avvia una copia per ogni trofeo-screen2.conf, trofeo-screen3.conf ... accanto, e finiscono insieme. Non succede nulla se quei file non ci sono",
+        ));
     add(Field::new("update_check", "system", "Tell me when a new version is out", "Avvisami quando esce una nuova versione", Bool)
         .def("false")
         .restart()

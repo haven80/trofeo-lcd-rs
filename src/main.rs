@@ -194,6 +194,12 @@ struct Config {
     /// `start_in_tray` / `--start-in-tray`: once running, the console goes away and a tray icon
     /// shows / hides it again (Windows only, see `tray.rs`). Off by default.
     start_in_tray: bool,
+    /// `lcd_index` / `--lcd-index`: which of the plugged-in screens this copy of the program drives
+    /// (`0` = the first; the numbers are the ones `--lcd-list` prints).
+    lcd_index: usize,
+    /// `start_other_screens`: the first copy starts a copy for every `<name>-screenN.conf` next to
+    /// its file (see `screens`). On by default; nothing happens without such files.
+    start_other_screens: bool,
     /// DeepCool Digital integration (sends CPU data to the DeepCool
     /// cooler/case display via HID) — enabled by default, can be disabled with
     /// `--no-deepcool`.
@@ -371,6 +377,10 @@ fn print_help() {
          \x20\x20--background-color <C>   Solid background color (name or #RRGGBB), when there is no image/effect\n\
          \x20\x20--background-dim <0-100> Darkens the background (default: 40)\n\
          \x20\x20--ffmpeg <PATH>      Path to ffmpeg (default: next to the exe/PATH)\n\
+         \x20\x20--lcd-list              Lists the screens that are plugged in (with their number) and exits.\n\
+         \x20\x20--lcd-index <N>         Which screen this copy drives, when there are two or more\n\
+         \x20\x20                          (0 = the first, see --lcd-list). Also lcd_index in trofeo.conf;\n\
+         \x20\x20                          run a second copy with --config other.conf for the second one.\n\
          \x20\x20--lhm-list              Lists what LibreHardwareMonitor reports (fans, temperatures)\n\
          \x20\x20                          and which sensor is used for each role, then exits.\n\
          \x20\x20--lhm <true|false>      Read fan speeds etc. from LibreHardwareMonitor's web\n\
@@ -684,6 +694,9 @@ fn parse_args() -> anyhow::Result<Config> {
                     _ => anyhow::bail!("--preview-state: '{raw}' not valid (idle | playing | music | gaming)"),
                 };
             }
+            "--lcd-list" => {
+                // Handled in `main()`: lists the screens that are plugged in.
+            }
             "--lhm-list" => {
                 // Handled in `main()` after parsing (needs the lhm_* settings).
             }
@@ -909,6 +922,11 @@ fn parse_args() -> anyhow::Result<Config> {
         anyhow::bail!("fps_driver_divisor: must be between 1 and 10 (got {fps_driver_divisor})");
     }
     let start_in_tray = start_in_tray_cli || file.get_bool("start_in_tray").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(false);
+    let lcd_index = file.get_u32("lcd_index").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(0) as usize;
+    if lcd_index > 15 {
+        anyhow::bail!("lcd_index: must be between 0 and 15 (got {lcd_index}); `--lcd-list` shows the screens that are plugged in");
+    }
+    let start_other_screens = file.get_bool("start_other_screens").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(true);
     let update_check = file.get_bool("update_check").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(false);
     let update_check_hours = file.get_u32("update_check_hours").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(0);
     if update_check_hours > 720 {
@@ -941,6 +959,8 @@ fn parse_args() -> anyhow::Result<Config> {
         openrgb_poll_ms,
         hide_console,
         start_in_tray,
+        lcd_index,
+        start_other_screens,
         deepcool_enabled,
         deepcool_update_ms,
         performance_max_fps,
@@ -1083,7 +1103,7 @@ fn item_key(key: &str) -> Option<(usize, &str)> {
 }
 
 fn is_override_key(key: &str) -> bool {
-    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
+    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
 }
 
 /// Style for a single item of the info block.
@@ -2110,10 +2130,27 @@ fn main() -> anyhow::Result<()> {
         v.iter().position(|a| a == "--lcd-test-out").and_then(|i| v.get(i + 1)).map(std::path::PathBuf::from)
     };
     let lhm_list = std::env::args().any(|a| a == "--lhm-list");
+    let lcd_list = std::env::args().any(|a| a == "--lcd-list");
     let fps_diag = std::env::args().any(|a| a == "--fps-diag");
     let mut config = parse_args()?;
     if fps_diag {
         fps_diag_run(20, config.fps_source, config.fps_driver_divisor);
+        return Ok(());
+    }
+    if lcd_list {
+        match LyLcd::list() {
+            Ok(list) if !list.is_empty() => {
+                println!("Screens plugged in (lcd_index = the number, 0 is the default):");
+                for s in &list {
+                    println!("  {}  {:?} (USB 0416:{:04X})  {}", s.index, s.variant, s.product_id, s.location);
+                }
+                if list.len() > 1 {
+                    println!("Add the other screens in the settings editor (the \"Screens\" bar); each one gets a file trofeo-screenN.conf with its lcd_index, and trofeo_lcd starts a copy for it.");
+                }
+            }
+            Ok(_) => println!("No Trofeo Vision screen found."),
+            Err(e) => println!("Could not list the screens: {e}"),
+        }
         return Ok(());
     }
     if lhm_list {
@@ -2171,8 +2208,20 @@ fn main() -> anyhow::Result<()> {
         );
     }
 
-    let lcd = LyLcd::open()?;
+    let lcd = LyLcd::open_index(config.lcd_index)?;
     let mut hs = lcd.handshake()?;
+    if config.lcd_index > 0 {
+        println!("Screen number {} (lcd_index)", config.lcd_index);
+    }
+    // the other screens of the set (trofeo-screen2.conf, ...): a copy of this program for each
+    let _other_screens = if config.start_other_screens {
+        match (ConfigFile::find_path(config.config_explicit.as_deref()), std::env::current_exe()) {
+            (Some(path), Ok(exe)) => Some(trofeo_lcd::screens::start_others(&exe, &path)),
+            _ => None,
+        }
+    } else {
+        None
+    };
     // Everything that could fail at start-up is behind us: now the window can go to the tray.
     if config.start_in_tray {
         tray::start(ConfigFile::find_path(config.config_explicit.as_deref()));
@@ -2339,6 +2388,7 @@ fn main() -> anyhow::Result<()> {
     }
     // FPS for any DirectX game via ETW (requires administrator).
     if config.fps_monitor {
+        fps_etw::set_instance(config.lcd_index as u32);
         match fps_etw::start() {
             Ok(()) => println!("FPS: ETW monitor active (DirectX 9-12), source: {:?}", config.fps_source),
             Err(e) => eprintln!("FPS: monitor not active ({e}). Run the program as administrator."),
@@ -2500,6 +2550,8 @@ fn main() -> anyhow::Result<()> {
                             || new_cfg.openrgb_device != config.openrgb_device
                             || new_cfg.hide_console != config.hide_console
                             || new_cfg.start_in_tray != config.start_in_tray
+                            || new_cfg.lcd_index != config.lcd_index
+                            || new_cfg.start_other_screens != config.start_other_screens
                             || new_cfg.screenshot_key != config.screenshot_key
                             || new_cfg.profile_key != config.profile_key
                             || new_cfg.weather_city != config.weather_city
@@ -2534,7 +2586,7 @@ fn main() -> anyhow::Result<()> {
                                 println!("Configuration reloaded.{}", new_cfg.active_profile.as_ref().map(|p| format!(" Profile: {p}.")).unwrap_or_default());
                                 report_config_error("");
                                 if restart_needed {
-                                    println!("(deepcool, fps_monitor, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, ticker_source, ticker_refresh_min and the update_* keys require a restart)");
+                                    println!("(deepcool, fps_monitor, lcd_index, start_other_screens, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, ticker_source, ticker_refresh_min and the update_* keys require a restart)");
                                 }
                                 config = new_cfg;
                             }
@@ -5805,7 +5857,7 @@ mod layout_tests {
         }
         // every key of the editor is one the program reads from the config file
         let from_cli_or_file = |k: &str| is_override_key(k) || ["orientation", "flip", "panel_size", "background", "background_dim", "ffmpeg", "language",
-            "hid_mount", "hid_header", "hid_resend_ms", "color", "silence_threshold", "audio_device", "pihole_url", "pihole_password", "pihole_interval", "pihole_timeout", "silence_timeout_ms", "weather_city", "ticker_source", "ticker_refresh_min", "gpu_usage_source", "fps_source", "fps_driver_divisor", "update_check", "update_check_hours", "update_notice_secs", "start_in_tray", "margin", "margin_top", "margin_bottom", "margin_left", "margin_right",
+            "hid_mount", "hid_header", "hid_resend_ms", "color", "silence_threshold", "audio_device", "pihole_url", "pihole_password", "pihole_interval", "pihole_timeout", "silence_timeout_ms", "weather_city", "ticker_source", "ticker_refresh_min", "gpu_usage_source", "fps_source", "fps_driver_divisor", "update_check", "update_check_hours", "update_notice_secs", "start_in_tray", "lcd_index", "start_other_screens", "margin", "margin_top", "margin_bottom", "margin_left", "margin_right",
             "performance_max_fps", "performance_sensor_interval_ms", "performance_spectrum_fps",
             "show_cpu_name", "show_gpu_name", "cpu_name", "gpu_name", "device_name_style"].contains(&k);
         for f in fields() {

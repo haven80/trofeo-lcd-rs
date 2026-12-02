@@ -49,6 +49,7 @@ pub mod dxgi_capture;
 pub mod background;
 pub mod config;
 pub mod device_names;
+pub mod screens;
 pub mod conf_edit;
 pub mod schema;
 pub mod i18n;
@@ -180,6 +181,8 @@ pub enum LcdError {
     Usb(#[from] rusb::Error),
     #[error("Trofeo Vision LCD (0416:5408 / 0416:5409 / 0416:5302) not found")]
     NotFound,
+    #[error("screen number {0} not found ({1} found): see --lcd-list")]
+    NoSuchScreen(usize, usize),
     #[error("HID error: {0}")]
     Hid(String),
     #[error("handshake failed, invalid response: {0:02x?}")]
@@ -193,6 +196,17 @@ pub enum LcdError {
 }
 
 pub type Result<T> = std::result::Result<T, LcdError>;
+
+/// One screen that is plugged in (see [`LyLcd::list`]).
+#[derive(Debug, Clone)]
+pub struct LcdInfo {
+    /// The number to give to `lcd_index`.
+    pub index: usize,
+    pub variant: Variant,
+    pub product_id: u16,
+    /// Where it is plugged in: the USB bus and port, or the HID path.
+    pub location: String,
+}
 
 /// LY family variant, auto-detected from the PID at `open()` time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -449,59 +463,142 @@ impl LyLcd {
             if variant == Variant::Hid2 {
                 continue; // opened through hidapi below
             }
-
-            let handle = device.open()?;
-            let config = device.active_config_descriptor()?;
-
-            // Look for an interface that has a MATCHING PAIR of bulk OUT + IN endpoints.
-            let mut found: Option<(u8, u8, u8)> = None; // (iface_num, ep_out, ep_in)
-            for interface in config.interfaces() {
-                for iface_desc in interface.descriptors() {
-                    let mut ep_out = None;
-                    let mut ep_in = None;
-                    for ep in iface_desc.endpoint_descriptors() {
-                        if ep.transfer_type() != rusb::TransferType::Bulk {
-                            continue;
-                        }
-                        match ep.direction() {
-                            rusb::Direction::Out => ep_out = Some(ep.address()),
-                            rusb::Direction::In => ep_in = Some(ep.address()),
-                        }
-                    }
-                    if let (Some(out), Some(inp)) = (ep_out, ep_in) {
-                        found = Some((interface.number(), out, inp));
-                    }
-                }
-            }
-
-            let (iface_num, ep_write, ep_read) = found.ok_or(LcdError::NotFound)?;
-
-            if handle.kernel_driver_active(iface_num).unwrap_or(false) {
-                handle.detach_kernel_driver(iface_num)?;
-            }
-            handle.claim_interface(iface_num)?;
-
-            return Ok(Self {
-                handle: Some(handle),
-                hid: None,
-                iface: iface_num,
-                variant,
-                ep_write,
-                ep_read,
-            });
+            return Self::open_usb(&device, variant);
         }
-        Self::open_hid()
+        Self::open_hid_nth(0)
     }
 
-    /// The HID family (0416:5302): the Trofeo Vision 6.86.
-    fn open_hid() -> Result<Self> {
+    /// Open the screen number `index` (`0` = the first, the same as [`LyLcd::open`]) of the list
+    /// that [`LyLcd::list`] gives: the USB screens first, then the HID ones. Used with two or more
+    /// screens plugged in (`lcd_index` in trofeo.conf).
+    pub fn open_index(index: usize) -> Result<Self> {
+        if index == 0 {
+            return Self::open();
+        }
+        let context = Context::new()?;
+        let mut usb_found = 0usize;
+        for device in context.devices()?.iter() {
+            let desc = device.device_descriptor()?;
+            if desc.vendor_id() != VENDOR_ID {
+                continue;
+            }
+            let Some(variant) = Variant::from_pid(desc.product_id()) else {
+                continue;
+            };
+            if variant == Variant::Hid2 {
+                continue;
+            }
+            if usb_found == index {
+                return Self::open_usb(&device, variant);
+            }
+            usb_found += 1;
+        }
+        match Self::open_hid_nth(index - usb_found) {
+            Err(LcdError::NotFound) => Err(LcdError::NoSuchScreen(index, Self::list().map_or(usb_found, |l| l.len()))),
+            other => other,
+        }
+    }
+
+    /// Every screen that is plugged in, in the order that `lcd_index` counts them: the USB screens
+    /// (the LY family) first, then the HID ones (the Trofeo Vision 6.86 and family). Nothing is
+    /// opened. For `--lcd-list`.
+    pub fn list() -> Result<Vec<LcdInfo>> {
+        let mut out: Vec<LcdInfo> = Vec::new();
+        let context = Context::new()?;
+        for device in context.devices()?.iter() {
+            let Ok(desc) = device.device_descriptor() else { continue };
+            if desc.vendor_id() != VENDOR_ID {
+                continue;
+            }
+            let Some(variant) = Variant::from_pid(desc.product_id()) else { continue };
+            if variant == Variant::Hid2 {
+                continue;
+            }
+            let ports: Vec<String> = device.port_numbers().unwrap_or_default().iter().map(|p| p.to_string()).collect();
+            let location = format!("USB bus {} port {}", device.bus_number(), if ports.is_empty() { "?".to_string() } else { ports.join(".") });
+            out.push(LcdInfo { index: out.len(), variant, product_id: desc.product_id(), location });
+        }
+        for path in Self::hid_paths() {
+            out.push(LcdInfo { index: out.len(), variant: Variant::Hid2, product_id: hid2::PRODUCT_ID, location: path });
+        }
+        Ok(out)
+    }
+
+    /// The paths of the HID screens (one per physical screen: of the interfaces that a screen
+    /// shows, only the first is kept).
+    fn hid_paths() -> Vec<String> {
+        let Ok(api) = hidapi::HidApi::new() else { return Vec::new() };
+        let all: Vec<_> = api.device_list().filter(|d| d.vendor_id() == hid2::VENDOR_ID && d.product_id() == hid2::PRODUCT_ID).collect();
+        let first_interface = all.iter().map(|d| d.interface_number()).min();
+        let mut paths: Vec<String> = Vec::new();
+        for d in all.iter().filter(|d| Some(d.interface_number()) == first_interface) {
+            let path = d.path().to_string_lossy().into_owned();
+            if !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
+        paths
+    }
+
+    /// Open one USB device of the LY family: find its bulk endpoints and claim the interface.
+    fn open_usb(device: &rusb::Device<Context>, variant: Variant) -> Result<Self> {
+        let handle = device.open()?;
+        let config = device.active_config_descriptor()?;
+
+        // Look for an interface that has a MATCHING PAIR of bulk OUT + IN endpoints.
+        let mut found: Option<(u8, u8, u8)> = None; // (iface_num, ep_out, ep_in)
+        for interface in config.interfaces() {
+            for iface_desc in interface.descriptors() {
+                let mut ep_out = None;
+                let mut ep_in = None;
+                for ep in iface_desc.endpoint_descriptors() {
+                    if ep.transfer_type() != rusb::TransferType::Bulk {
+                        continue;
+                    }
+                    match ep.direction() {
+                        rusb::Direction::Out => ep_out = Some(ep.address()),
+                        rusb::Direction::In => ep_in = Some(ep.address()),
+                    }
+                }
+                if let (Some(out), Some(inp)) = (ep_out, ep_in) {
+                    found = Some((interface.number(), out, inp));
+                }
+            }
+        }
+
+        let (iface_num, ep_write, ep_read) = found.ok_or(LcdError::NotFound)?;
+
+        if handle.kernel_driver_active(iface_num).unwrap_or(false) {
+            handle.detach_kernel_driver(iface_num)?;
+        }
+        handle.claim_interface(iface_num)?;
+
+        Ok(Self {
+            handle: Some(handle),
+            hid: None,
+            iface: iface_num,
+            variant,
+            ep_write,
+            ep_read,
+        })
+    }
+
+    /// The HID family (0416:5302): the Trofeo Vision 6.86. `nth` = which of the HID screens
+    /// (`0` = the first one, opened by VID:PID exactly as before).
+    fn open_hid_nth(nth: usize) -> Result<Self> {
         let api = hidapi::HidApi::new().map_err(|e| LcdError::Hid(e.to_string()))?;
         if !api.device_list().any(|d| d.vendor_id() == hid2::VENDOR_ID && d.product_id() == hid2::PRODUCT_ID) {
             return Err(LcdError::NotFound);
         }
-        let dev = api
-            .open(hid2::VENDOR_ID, hid2::PRODUCT_ID)
-            .map_err(|e| LcdError::Hid(format!("cannot open 0416:5302 ({e}). Close the vendor program (TRCC) if it is running; on Linux install the udev rule")))?;
+        let busy = |e: String| LcdError::Hid(format!("cannot open 0416:5302 ({e}). Close the vendor program (TRCC) if it is running; on Linux install the udev rule"));
+        let dev = if nth == 0 {
+            api.open(hid2::VENDOR_ID, hid2::PRODUCT_ID).map_err(|e| busy(e.to_string()))?
+        } else {
+            let paths = Self::hid_paths();
+            let path = paths.get(nth).ok_or(LcdError::NotFound)?;
+            let c_path = std::ffi::CString::new(path.as_str()).map_err(|e| LcdError::Hid(e.to_string()))?;
+            api.open_path(&c_path).map_err(|e| busy(e.to_string()))?
+        };
         let shared = std::sync::Arc::new(HidShared {
             dev: std::sync::Mutex::new(dev),
             last: std::sync::Mutex::new(std::sync::Arc::new(Vec::new())),

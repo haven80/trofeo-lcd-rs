@@ -151,6 +151,19 @@ language = en
 # (show / hide, exit). Needs a restart. Same as the --start-in-tray flag.
 # start_in_tray = false
 
+# --- Two screens -----------------------------------------------------------------
+# One copy of the program for each screen, each with a configuration file of its own, so each
+# screen has its own layout, colours, orientation and size. This file is screen 1; the others are
+# trofeo-screen2.conf, trofeo-screen3.conf ... next to it. The settings editor makes them for you
+# (the "Screens" bar: + Add a screen) and sets lcd_index in each. The first copy starts the others
+# by itself and they end together; what a copy prints goes to its trofeo-screenN.log.
+# Needs a restart. `trofeo_lcd --lcd-list` prints the screens that are plugged in and their numbers.
+# lcd_index = 0                  # which connected screen this file drives (0 = the first; the
+#                                # file of screen 2 has 1). Same as --lcd-index
+# start_other_screens = true     # in this file: start a copy for every trofeo-screenN.conf
+# What exists once per computer (deepcool, fps_monitor, start_in_tray, screenshot_key, profile_key)
+# is switched off in the new files by the editor: leave it to screen 1.
+
 # --- New version notice ----------------------------------------------------------
 # Off by default. When on, the program looks on GitHub at start-up (one small request, nothing about
 # your computer is sent, nothing is downloaded) and, if a newer version exists, shows a banner at the
@@ -655,7 +668,7 @@ language = en
 # restarting (orientation, margins, background, language, colors, layouts, brightness, etc.).
 # If the file has an error, the previous configuration stays valid and the reason is
 # written to trofeo-errors.txt (next to trofeo_lcd.exe).
-# Only deepcool, fps_monitor, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, audio_device, pihole_*, performance_*,
+# Only deepcool, fps_monitor, lcd_index, start_other_screens, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, audio_device, pihole_*, performance_*,
 # ticker_source and ticker_refresh_min require a restart. weather_unit, the "weather"
 # show/hide/size/position/color/backdrop options, and ticker_position/ticker_size/
 # ticker_color/ticker_backdrop/ticker_width all apply live, like everything else.

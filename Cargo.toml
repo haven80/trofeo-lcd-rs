@@ -1,6 +1,6 @@
 [package]
 name = "trofeo_lcd"
-version = "3.6.0"
+version = "3.7.0"
 edition = "2021"
 description = "A lightweight open-source driver/monitor for the Thermalright Trofeo Vision 9.16 LCD (LY protocol, USB 0416:5408), based on reverse-engineering from thermalright-trcc-linux"
 license = "GPL-3.0-or-later"
@@ -71,6 +71,7 @@ windows = { version = "0.58", features = [
     "Win32_System_Console",
     "Win32_System_LibraryLoader",
     "Win32_System_Threading",
+    "Win32_System_JobObjects",
     "Win32_UI_WindowsAndMessaging",
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",

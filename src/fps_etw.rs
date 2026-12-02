@@ -262,6 +262,15 @@ mod imp {
     use windows::Win32::System::Diagnostics::Etw::*;
 
     const SESSION_NAME: &str = "TrofeoLcdFpsSession";
+
+    /// The name of this copy's trace session: a second copy of the program (another screen,
+    /// `lcd_index` above 0) gets a name of its own, or it would stop the session of the first.
+    fn session_name() -> String {
+        match super::INSTANCE.load(Ordering::Relaxed) {
+            0 => SESSION_NAME.to_string(),
+            n => format!("{SESSION_NAME}{n}"),
+        }
+    }
     /// Microsoft-Windows-DXGI
     const DXGI_PROVIDER: GUID = GUID::from_u128(0xCA11C036_0102_4A2D_A6AD_F03CFED5D3C9);
     const DXGI_PRESENT_START: u16 = 42;
@@ -399,7 +408,7 @@ mod imp {
 
     /// EVENT_TRACE_PROPERTIES buffer + session name, 8-byte aligned.
     fn make_props() -> Vec<u64> {
-        let name_bytes = (SESSION_NAME.len() + 1) * 2;
+        let name_bytes = (session_name().len() + 1) * 2;
         let total = std::mem::size_of::<EVENT_TRACE_PROPERTIES>() + name_bytes + 64;
         let mut buf = vec![0u64; total.div_ceil(8)];
         let p = buf.as_mut_ptr() as *mut EVENT_TRACE_PROPERTIES;
@@ -414,7 +423,7 @@ mod imp {
     }
 
     pub fn start() -> Result<(), String> {
-        let name = wide(SESSION_NAME);
+        let name = wide(&session_name());
         let mut props = make_props();
         let mut handle = CONTROLTRACE_HANDLE::default();
         unsafe {
@@ -460,7 +469,7 @@ mod imp {
             }
         }
 
-        let logger = wide(SESSION_NAME);
+        let logger = wide(&session_name());
         std::thread::spawn(move || unsafe {
             let mut logger = logger;
             let mut file: EVENT_TRACE_LOGFILEW = std::mem::zeroed();
@@ -504,6 +513,14 @@ mod imp {
     pub fn diag_snapshot() -> Vec<(u32, super::DiagRow)> {
         Vec::new()
     }
+}
+
+/// Which copy of the program this is (`lcd_index`): the trace session gets a name of its own for
+/// every copy. Set before `start()`.
+static INSTANCE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+pub fn set_instance(n: u32) {
+    INSTANCE.store(n, std::sync::atomic::Ordering::Relaxed);
 }
 
 pub use imp::{diag_begin, diag_snapshot, fps_for_pid, start, status};

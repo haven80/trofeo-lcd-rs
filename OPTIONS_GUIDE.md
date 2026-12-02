@@ -90,7 +90,7 @@ default.
 
 Of the options that actually live in `trofeo.conf`, everything reloads live
 *except* `deepcool`, `fps_monitor`, `weather_city`, `ticker_source`,
-`ticker_refresh_min`, `start_in_tray` and the three `update_*` keys — change one of these in the file and the program tells
+`ticker_refresh_min`, `start_in_tray`, `lcd_index`, `start_other_screens` and the three `update_*` keys — change one of these in the file and the program tells
 you on the next reload that a restart is needed, while the rest of the file
 still applies live.
 
@@ -1973,6 +1973,45 @@ area** of the taskbar. A click on the icon shows or hides the window again. The 
   The autostart task (`scripts/install-autostart.ps1 -Arguments "--start-in-tray"`) runs in its own console, which is the clean way.
 - With `--hide-console` too there is no window to show: the icon still gives the editor and Exit.
 - On other systems the option is ignored, with a warning.
+
+## Two or more screens *(restart required)*
+
+| Key | CLI | Values | Default |
+|---|---|---|---|
+| `lcd_index` | `--lcd-index` | `0`-`15` | `0` |
+| `start_other_screens` | `--start-other-screens` | `true`/`false` | `true` |
+| | `--lcd-list` | prints the screens and exits | |
+
+With two (or more) Trofeo screens plugged in, **each screen has its own configuration file**, so each has its own
+layout, colours, orientation and size, and **one copy of `trofeo_lcd.exe` drives each screen**. You do not start
+the copies yourself:
+
+- `trofeo.conf` is screen 1. The other screens are `trofeo-screen2.conf`, `trofeo-screen3.conf`, ... (up to 8)
+  in the same folder.
+- Each file says which connected screen it drives with `lcd_index`: `0` is the first screen plugged in, `1` the second.
+  The USB screens (the 9.16 and 11.3 families) are counted first, then the HID ones (the 6.86 family).
+- The first copy (the one you start, with `trofeo.conf`) starts a copy for every `trofeo-screenN.conf` next to it
+  (`start_other_screens`, on by default; with no such file nothing changes). On Windows they all end together, whichever
+  way the first one ends. What a copy prints goes to `trofeo-screenN.log` beside its file.
+- `trofeo_lcd --lcd-list` lists the screens that are plugged in, with their numbers and where each is connected.
+
+**In the settings editor** the *Screens* bar under the toolbar has a tab for each file (*Screen 1*, *Screen 2*, ...):
+click one to edit that screen's settings, with its own preview. **+ Add a screen** creates the next file from the settings
+of the screen you are on and sets its `lcd_index`; the things that exist once per computer (`deepcool`, `fps_monitor`,
+`start_in_tray`, `screenshot_key`, `profile_key`) are switched off in the new file, so leave them to screen 1.
+**Remove this screen** renames the file with `.removed` at the end (nothing is deleted). **Which is which?** runs
+`--lcd-list` and shows the screens and their numbers; if the two screens come out the wrong way round, swap the two
+`lcd_index` numbers (*System* section). The bar warns if two files use the same number. A new or removed screen,
+and a changed `lcd_index`, apply after `trofeo_lcd` is restarted.
+
+Things to know:
+
+- If screen 1 cannot be opened (unplugged, or busy), the program stops there and does not start the others.
+- Each copy reads its own file live, as before: only the keys marked as needing a restart do not.
+- Both copies read the same sensors; the in-game FPS (`fps_monitor`) gets a trace session of its own for each copy, but it
+  is enough to leave it on in one.
+- Profiles and your own themes live in the folder next to the files, so both screens share them.
+- Not verified on two real screens yet (only on one): please tell me how it goes.
 
 ## Other flags (not settings, but useful)
 

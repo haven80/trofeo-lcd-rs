@@ -518,6 +518,29 @@ fn find_main_exe() -> Option<PathBuf> {
     std::env::var_os("PATH").and_then(|paths| std::env::split_paths(&paths).map(|d| d.join(name)).find(|p| p.is_file()))
 }
 
+/// What `trofeo_lcd --lcd-list` prints: the screens that are plugged in.
+fn run_lcd_list(exe: &Path) -> Result<String, String> {
+    let build = |invoker: bool| {
+        let mut cmd = std::process::Command::new(exe);
+        if invoker {
+            run_as_invoker(&mut cmd);
+        }
+        cmd.arg("--lcd-list").stdin(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        cmd
+    };
+    let out = match build(false).output() {
+        Err(e) if needs_elevation(&e) => build(true).output(),
+        r => r,
+    }
+    .map_err(|e| if needs_elevation(&e) { elevation_message(exe) } else { format!("cannot run {}: {e}", exe.display()) })?;
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
 /// Windows: "The requested operation requires elevation" (os error 740). It happens when
 /// `trofeo_lcd.exe` is set to always run as administrator and the editor is not.
 fn needs_elevation(e: &std::io::Error) -> bool {
@@ -1255,6 +1278,8 @@ enum Confirm {
     Close,
     Open(PathBuf),
     New,
+    /// Add a screen (the file on disk is the starting point, so unsaved changes are settled first).
+    AddScreen,
 }
 
 struct App {
@@ -1309,6 +1334,9 @@ struct App {
     prof_msg: Option<(String, bool)>,
     /// The visual builder of free layouts.
     builder: builder::Builder,
+    /// The Screens bar: what "Which is which?" found, and the screen being removed.
+    screens_info: Option<(String, bool)>,
+    remove_screen: Option<PathBuf>,
 }
 
 /// The "Share your design" section: the picture taken and what is going on.
@@ -1375,6 +1403,8 @@ impl App {
             prof_text: String::new(),
             prof_msg: None,
             builder: builder::Builder::new(),
+            screens_info: None,
+            remove_screen: None,
         };
         app.load(&path);
         app
@@ -1588,6 +1618,191 @@ impl App {
                     self.load(&p);
                 }
             });
+        }
+    }
+
+    /// The `lcd_index` a file says (0 when it does not).
+    fn lcd_index_of(text: &str) -> usize {
+        ConfDoc::parse(text).get("lcd_index").and_then(|v| v.trim().parse().ok()).unwrap_or(0)
+    }
+
+    /// The Screens bar: one tab for every configuration file of the set (`trofeo.conf`,
+    /// `trofeo-screen2.conf`, ...), a button to add a screen, and the one that finds which is which.
+    fn screens_bar(&mut self, ui: &mut egui::Ui) {
+        let l = self.lang;
+        let (base, current) = trofeo_lcd::screens::split(&self.path);
+        let list = trofeo_lcd::screens::list(&base);
+        // the number of screen of every file (the one open: as it is being edited)
+        let indexes: Vec<usize> = list
+            .iter()
+            .map(|(n, p)| if *n == current { self.ed.get("lcd_index").and_then(|v| v.trim().parse().ok()).unwrap_or(0) } else { Self::lcd_index_of(&std::fs::read_to_string(p).unwrap_or_default()) })
+            .collect();
+        ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new(tr(l, "Screens:", "Schermi:")).strong());
+            for (n, p) in &list {
+                let sel = *n == current;
+                let name = format!("{} {n}", tr(l, "Screen", "Schermo"));
+                if ui.selectable_label(sel, name).on_hover_text(p.display().to_string()).clicked() && !sel {
+                    if self.dirty {
+                        self.confirm = Some(Confirm::Open(p.clone()));
+                    } else {
+                        self.load(p);
+                    }
+                }
+            }
+            if trofeo_lcd::screens::next_free(&base).is_some()
+                && ui
+                    .button(tr(l, "+ Add a screen", "+ Aggiungi uno schermo"))
+                    .on_hover_text(tr(
+                        l,
+                        "A new file for one more screen, starting from the settings of this one",
+                        "Un nuovo file per un altro schermo, che parte dalle impostazioni di questo",
+                    ))
+                    .clicked()
+            {
+                if self.dirty {
+                    self.confirm = Some(Confirm::AddScreen);
+                } else {
+                    self.add_screen();
+                }
+            }
+            if current > 1
+                && ui
+                    .button(tr(l, "Remove this screen", "Rimuovi questo schermo"))
+                    .on_hover_text(tr(l, "The file is renamed (.removed), not deleted", "Il file viene rinominato (.removed), non cancellato"))
+                    .clicked()
+            {
+                self.remove_screen = Some(self.path.clone());
+            }
+            if ui
+                .button(tr(l, "Which is which?", "Quale è quale?"))
+                .on_hover_text(tr(l, "Lists the screens that are plugged in and their numbers (lcd_index)", "Elenca gli schermi collegati e i loro numeri (lcd_index)"))
+                .clicked()
+            {
+                self.screens_info = Some(match find_main_exe() {
+                    Some(exe) => match run_lcd_list(&exe) {
+                        Ok(t) => (t, false),
+                        Err(e) => (e, true),
+                    },
+                    None => (tr(l, "trofeo_lcd was not found next to the editor.", "trofeo_lcd non si trova accanto all'editor.").to_string(), true),
+                });
+            }
+            let mine = indexes.get(list.iter().position(|(n, _)| *n == current).unwrap_or(0)).copied().unwrap_or(0);
+            ui.label(
+                RichText::new(format!(
+                    "{} {mine} (lcd_index = {mine}; {})",
+                    tr(l, "this file drives the connected screen no.", "questo file guida lo schermo collegato n."),
+                    tr(l, "0 is the first", "0 è il primo")
+                ))
+                .weak(),
+            );
+        });
+        // two files for the same screen: only one copy can open it
+        let mut seen: Vec<(usize, usize)> = Vec::new();
+        for ((n, _), idx) in list.iter().zip(&indexes) {
+            if let Some((m, _)) = seen.iter().find(|(_, i)| i == idx) {
+                ui.colored_label(
+                    Color32::from_rgb(255, 190, 90),
+                    format!(
+                        "{} {m} {} {n} {} lcd_index = {idx}: {}",
+                        tr(l, "Screens", "Gli schermi"),
+                        tr(l, "and", "e"),
+                        tr(l, "have the same", "hanno lo stesso"),
+                        tr(l, "only one of them can open that screen. Change the number of one.", "solo uno dei due può aprire quello schermo. Cambia il numero di uno.")
+                    ),
+                );
+            }
+            seen.push((*n, *idx));
+        }
+        if let Some((msg, err)) = self.screens_info.clone() {
+            ui.horizontal_wrapped(|ui| {
+                let text = if msg.is_empty() { tr(l, "No answer.", "Nessuna risposta.").to_string() } else { msg };
+                if err {
+                    ui.colored_label(Color32::from_rgb(255, 120, 120), text);
+                } else {
+                    ui.label(RichText::new(text).monospace());
+                }
+                if ui.small_button("OK").clicked() {
+                    self.screens_info = None;
+                }
+            });
+        }
+    }
+
+    /// Creates the file of one more screen from the settings of the one on the disk, and opens it.
+    /// What exists once per computer (DeepCool, the FPS monitor, the tray icon, the hotkeys) is
+    /// left to the first screen.
+    fn add_screen(&mut self) {
+        let l = self.lang;
+        let (base, current) = trofeo_lcd::screens::split(&self.path);
+        let Some(n) = trofeo_lcd::screens::next_free(&base) else {
+            self.say(tr(l, "That is the most screens a set can have.", "Questo è il massimo di schermi di un gruppo."), true);
+            return;
+        };
+        let target = trofeo_lcd::screens::screen_path(&base, n);
+        let template = if self.saved_text.trim().is_empty() { EXAMPLE.to_string() } else { self.saved_text.clone() };
+        let mut doc = ConfDoc::parse(&template);
+        doc.set("lcd_index", &(n - 1).to_string());
+        for key in ["deepcool", "fps_monitor", "start_in_tray"] {
+            doc.set(key, "false");
+        }
+        for key in ["screenshot_key", "profile_key", "start_other_screens"] {
+            doc.unset(key);
+        }
+        if let Err(e) = std::fs::write(&target, doc.to_text()) {
+            self.say(format!("{}: {e}", tr(l, "Cannot create the file", "Impossibile creare il file")), true);
+            return;
+        }
+        self.load(&target);
+        self.restart_notice = Some(vec![format!("{} {n}", tr(l, "the new screen", "il nuovo schermo"))]);
+        self.say(
+            format!(
+                "{} {n} {} {current}: {}",
+                tr(l, "Screen", "Schermo"),
+                tr(l, "created from the settings of screen", "creato dalle impostazioni dello schermo"),
+                tr(l, "change what you like and save; restart trofeo_lcd to start it.", "cambia quello che vuoi e salva; riavvia trofeo_lcd per avviarlo.")
+            ),
+            false,
+        );
+    }
+
+    /// The window that asks before a screen is removed.
+    fn remove_screen_window(&mut self, ctx: &egui::Context) {
+        let l = self.lang;
+        let Some(path) = self.remove_screen.clone() else { return };
+        let mut action: Option<bool> = None;
+        egui::Window::new(tr(l, "Remove this screen", "Rimuovi questo schermo")).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            ui.label(format!(
+                "{} {} {}",
+                tr(l, "The file", "Il file"),
+                path.file_name().and_then(|s| s.to_str()).unwrap_or(""),
+                tr(l, "is renamed with .removed at the end (nothing is deleted); trofeo_lcd stops using it after a restart.", "viene rinominato aggiungendo .removed (non si cancella nulla); trofeo_lcd smette di usarlo dopo un riavvio.")
+            ));
+            ui.horizontal(|ui| {
+                if ui.button(tr(l, "Remove", "Rimuovi")).clicked() {
+                    action = Some(true);
+                }
+                if ui.button(tr(l, "Cancel", "Annulla")).clicked() {
+                    action = Some(false);
+                }
+            });
+        });
+        let Some(yes) = action else { return };
+        self.remove_screen = None;
+        if !yes {
+            return;
+        }
+        let mut removed = path.clone().into_os_string();
+        removed.push(".removed");
+        let removed = PathBuf::from(removed);
+        let _ = std::fs::remove_file(&removed);
+        match std::fs::rename(&path, &removed) {
+            Ok(()) => {
+                let base = trofeo_lcd::screens::split(&path).0;
+                self.load(&base);
+                self.restart_notice = Some(vec![tr(l, "a screen was removed", "uno schermo è stato rimosso").to_string()]);
+            }
+            Err(e) => self.say(format!("{}: {e}", tr(l, "Cannot remove the file", "Impossibile rimuovere il file")), true),
         }
     }
 
@@ -2389,6 +2604,7 @@ impl App {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
             Some(Confirm::Open(p)) => self.load(&p),
+            Some(Confirm::AddScreen) => self.add_screen(),
             Some(Confirm::New) => {
                 self.ed = Ed::new(ConfDoc::parse(EXAMPLE));
                 self.saved_text = String::new();
@@ -2428,6 +2644,7 @@ impl eframe::App for App {
         self.lcd_test.poll();
 
         egui::TopBottomPanel::top("bar").show(ctx, |ui| self.top_bar(ui));
+        egui::TopBottomPanel::top("screens").show(ctx, |ui| self.screens_bar(ui));
         egui::TopBottomPanel::bottom("status").show(ctx, |ui| {
             let (msg, err) = match &self.status {
                 Some((m, _, e)) => (m.clone(), *e),
@@ -2472,6 +2689,7 @@ impl eframe::App for App {
         egui::SidePanel::left("sections").resizable(true).default_width(190.0).width_range(150.0..=320.0).show(ctx, |ui| self.sections_panel(ui));
         egui::CentralPanel::default().show(ctx, |ui| self.form(ui));
         self.confirm_window(ctx);
+        self.remove_screen_window(ctx);
 
         // developer option: screenshot of the window
         if let Some(path) = self.screenshot.clone() {
@@ -2698,6 +2916,40 @@ mod tests {
         // the example's own lines are still there
         assert_eq!(cfg.get("orientation"), Some("landscape"));
         assert!(text.contains("# --- Orientation"));
+    }
+
+    #[test]
+    fn adding_a_screen_makes_its_file_from_the_first_and_removing_it_keeps_the_file() {
+        let dir = std::env::temp_dir().join(format!("trofeo_cfg_screens_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let base = dir.join("trofeo.conf");
+        std::fs::write(&base, "layout = deck\ndash_theme = light\ndeepcool = true\nfps_monitor = true\nstart_in_tray = true\nscreenshot_key = f12\n").unwrap();
+        let mut app = App::new(base.clone(), Lang::En, None, None);
+        app.add_screen();
+        let two = trofeo_lcd::screens::screen_path(&base, 2);
+        assert_eq!(app.path, two);
+        assert!(two.is_file());
+        let text = std::fs::read_to_string(&two).unwrap();
+        let cfg = trofeo_lcd::config::ConfigFile::parse(&text).unwrap();
+        // the look is the one of screen 1, the screen is the second, what exists once is off
+        assert_eq!(cfg.get("layout"), Some("deck"));
+        assert_eq!(cfg.get("dash_theme"), Some("light"));
+        assert_eq!(cfg.get("lcd_index"), Some("1"));
+        assert_eq!(cfg.get("deepcool"), Some("false"));
+        assert_eq!(cfg.get("fps_monitor"), Some("false"));
+        assert_eq!(cfg.get("start_in_tray"), Some("false"));
+        assert_eq!(cfg.get("screenshot_key"), None);
+        // the first file is untouched
+        assert!(std::fs::read_to_string(&base).unwrap().contains("deepcool = true"));
+        // a third screen comes from the one that is open, with its own number
+        app.add_screen();
+        let three = trofeo_lcd::screens::screen_path(&base, 3);
+        assert_eq!(trofeo_lcd::config::ConfigFile::parse(&std::fs::read_to_string(&three).unwrap()).unwrap().get("lcd_index"), Some("2"));
+        // two screens that say the same number are noticed by the bar from the numbers it reads
+        assert_eq!(App::lcd_index_of("lcd_index = 5\n"), 5);
+        assert_eq!(App::lcd_index_of("layout = deck\n"), 0);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
