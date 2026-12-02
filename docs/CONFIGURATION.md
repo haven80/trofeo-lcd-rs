@@ -99,7 +99,7 @@ Every key is also a CLI flag (`--hide spectrum`, `--clock-position top-right`).
 All the text of the program — status lines, big clock and date, every layout, the music screen,
 the ticker, the weather panel — can be drawn in two fonts: `font = pixel` (the default, the
 blocky 5x7 font) or `font = smooth`, anti-aliased **Poppins** with mixed case, accents and the
-degree sign. Capital letters keep the height of the pixel font, so every screen keeps its
+degree sign. Both show Cyrillic too (the pixel font in capitals). Capital letters keep the height of the pixel font, so every screen keeps its
 proportions, and the edges stay smooth over a picture, an effect or a semi-transparent panel.
 `font_weight = auto | light | regular | medium` chooses the weight (auto: stronger for small
 text, lighter for the clock). The `tiles` layout keeps its own `tiles_font`. The characters of

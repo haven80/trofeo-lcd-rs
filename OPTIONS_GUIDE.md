@@ -468,7 +468,8 @@ clock and the date, all the preset layouts, the music screen, the ticker, the we
 the game's coin counter. Capital letters keep the same height as in the pixel font, so each
 screen keeps its proportions, but the text is mixed case ("Thursday, 15 October 2026"), has
 accents and the degree sign, and its edges are smooth also over a picture or an animated
-background. `font_weight = auto` uses a stronger weight (medium) for small text and a lighter
+background. Both fonts show Cyrillic (Ukrainian, Russian, ...), e.g. in song titles: the pixel
+font in capitals, the smooth one with the letters of Montserrat. `font_weight = auto` uses a stronger weight (medium) for small text and a lighter
 one for big text such as the clock; the other values force one weight everywhere. With
 `smooth`, the lines of the status block are a little farther apart, to leave room for letters
 such as g, p and y.

@@ -27,7 +27,7 @@ On Linux it needs `pkg-config` and the PulseAudio headers. Windows builds are ma
 - `src/pixel_game.rs` — the self-playing pixel-art platformer under the clock.
 - `src/effect.rs` — the animated backgrounds (plasma, aurora, lava, waves, matrix, rain, aquarium, network, globe and their light variants).
 - `src/frame.rs` — the digital picture frame (folder scan, picture loader thread, mosaic and polaroid collages, transitions).
-- `src/tiles.rs` — the tiles layout; `src/smooth_font.rs` + `assets/` — the anti-aliased text, used by the tiles and (`font = smooth`) by every other text (embedded Poppins font, SIL OFL: see `assets/OFL.txt`).
+- `src/tiles.rs` — the tiles layout; `src/smooth_font.rs` + `assets/` — the anti-aliased text, used by the tiles and (`font = smooth`) by every other text (embedded Poppins font, and Montserrat for the Cyrillic letters; SIL OFL: see `assets/OFL.txt` and `assets/OFL-Montserrat.txt`).
 - `src/bin/config_editor.rs` — the settings editor window (`trofeo_config`, built with egui).
 - `src/schema.rs` — the list of every setting the editor shows (names, ranges, defaults, texts in English and Italian); tests check it against the real parser, so the editor can only write what the program accepts.
 - `src/conf_edit.rs` — line-by-line editing of `trofeo.conf` that keeps comments and untouched lines.

@@ -2,6 +2,9 @@
 //!
 //! The font is Poppins (SIL Open Font License, see `assets/OFL.txt`), reduced to
 //! the Latin characters (three weights, ~15 KB each) and embedded in the program.
+//! Poppins has no Cyrillic: those letters come from Montserrat (SIL Open Font License,
+//! see `assets/OFL-Montserrat.txt`), reduced to the Cyrillic block (~10 KB per weight),
+//! whose capitals are as tall as Poppins' ones.
 //! Each glyph is rasterized once per size and kept in a small cache, so drawing a
 //! frame only copies coverage values — the same cost as the pixel font.
 //!
@@ -25,6 +28,9 @@ pub enum Weight {
 static LIGHT: &[u8] = include_bytes!("../assets/Poppins-Light-subset.ttf");
 static REGULAR: &[u8] = include_bytes!("../assets/Poppins-Regular-subset.ttf");
 static MEDIUM: &[u8] = include_bytes!("../assets/Poppins-Medium-subset.ttf");
+static CYR_LIGHT: &[u8] = include_bytes!("../assets/Montserrat-Light-subset.ttf");
+static CYR_REGULAR: &[u8] = include_bytes!("../assets/Montserrat-Regular-subset.ttf");
+static CYR_MEDIUM: &[u8] = include_bytes!("../assets/Montserrat-Medium-subset.ttf");
 
 /// Height of the digits, as a fraction of the em size (Poppins: digits ~0.725, capitals 0.698).
 const CAP_RATIO: f32 = 0.725;
@@ -33,22 +39,33 @@ struct Fonts {
     light: Font,
     regular: Font,
     medium: Font,
+    cyr_light: Font,
+    cyr_regular: Font,
+    cyr_medium: Font,
 }
 
 fn fonts() -> &'static Fonts {
     static F: OnceLock<Fonts> = OnceLock::new();
     F.get_or_init(|| {
         let load = |data: &[u8]| Font::from_bytes(data, FontSettings::default()).expect("embedded font is valid");
-        Fonts { light: load(LIGHT), regular: load(REGULAR), medium: load(MEDIUM) }
+        Fonts {
+            light: load(LIGHT),
+            regular: load(REGULAR),
+            medium: load(MEDIUM),
+            cyr_light: load(CYR_LIGHT),
+            cyr_regular: load(CYR_REGULAR),
+            cyr_medium: load(CYR_MEDIUM),
+        }
     })
 }
 
-fn font(w: Weight) -> &'static Font {
+/// The Latin font and the Cyrillic one of weight `w`.
+fn font(w: Weight) -> (&'static Font, &'static Font) {
     let f = fonts();
     match w {
-        Weight::Light => &f.light,
-        Weight::Regular => &f.regular,
-        Weight::Medium => &f.medium,
+        Weight::Light => (&f.light, &f.cyr_light),
+        Weight::Regular => (&f.regular, &f.cyr_regular),
+        Weight::Medium => (&f.medium, &f.cyr_medium),
     }
 }
 
@@ -67,18 +84,25 @@ thread_local! {
     static CACHE: RefCell<HashMap<(Weight, char, u32), Rc<Glyph>>> = RefCell::new(HashMap::new());
 }
 
-/// Characters the subset does not have are shown as the closest thing it has.
-fn usable(c: char, w: Weight) -> char {
-    if font(w).lookup_glyph_index(c) != 0 {
-        return c;
+/// The font that draws `c` (Poppins, or Montserrat for Cyrillic) and the character to draw:
+/// characters neither subset has are shown as the closest thing Poppins has.
+fn usable(c: char, w: Weight) -> (&'static Font, char) {
+    let (latin, cyrillic) = font(w);
+    if latin.lookup_glyph_index(c) != 0 {
+        return (latin, c);
     }
-    match c {
+    if cyrillic.lookup_glyph_index(c) != 0 {
+        return (cyrillic, c);
+    }
+    let c = match c {
         '\u{2212}' => '-',
-        '\u{2019}' | '\u{2018}' => '\'',
+        // the Ukrainian apostrophe is usually ’ or ʼ ("пам’ять")
+        '\u{2019}' | '\u{2018}' | '\u{02BC}' => '\'',
         '\u{201C}' | '\u{201D}' => '"',
         '\u{2022}' | '\u{25CF}' => '\u{2022}',
         _ => '?',
-    }
+    };
+    (latin, c)
 }
 
 fn glyph(c: char, px: f32, w: Weight) -> Rc<Glyph> {
@@ -92,8 +116,8 @@ fn glyph(c: char, px: f32, w: Weight) -> Rc<Glyph> {
         cache
             .entry((w, c, key))
             .or_insert_with(|| {
-                let c2 = usable(c, w);
-                let (m, cov) = font(w).rasterize(c2, key as f32 / 2.0);
+                let (f, c2) = usable(c, w);
+                let (m, cov) = f.rasterize(c2, key as f32 / 2.0);
                 Rc::new(Glyph { w: m.width, h: m.height, xmin: m.xmin, ymin: m.ymin, advance: m.advance_width, cov })
             })
             .clone()
@@ -159,6 +183,35 @@ mod tests {
         let h = (bottom - top + 1) as f32;
         assert!((h - cap).abs() <= 4.0, "digit height {h} for cap {cap}");
         assert!(bottom <= 101, "the baseline is at the bottom of a digit ({bottom})");
+    }
+
+    #[test]
+    fn every_ukrainian_letter_has_a_glyph() {
+        // a pangram: all 33 letters of the Ukrainian alphabet
+        let text = "Чуєш їх, доцю, га? Кумедна ж ти, прощайся без ґольфів!";
+        let letters: String = text.chars().filter(|c| c.is_alphabetic()).collect();
+        for w in [Weight::Light, Weight::Regular, Weight::Medium] {
+            for c in letters.chars().chain(letters.to_uppercase().chars()).chain("ЁЪЫЭЎ".chars()) {
+                assert_eq!(usable(c, w).1, c, "{c:?} ({w:?}) has no glyph");
+            }
+            assert_eq!(usable('ʼ', w).1, '\'');
+        }
+    }
+
+    #[test]
+    fn cyrillic_capitals_are_as_tall_as_latin_ones() {
+        let height = |s: &str| {
+            let (mut top, mut bottom) = (i32::MAX, i32::MIN);
+            draw_with(s, 0.0, 100.0, 60.0, Weight::Regular, |_, y, a| {
+                if a > 128 {
+                    top = top.min(y);
+                    bottom = bottom.max(y);
+                }
+            });
+            (top, bottom)
+        };
+        let (latin, cyrillic) = (height("H"), height("Н"));
+        assert!((latin.0 - cyrillic.0).abs() <= 1 && latin.1 == cyrillic.1, "H {latin:?}, Н {cyrillic:?}");
     }
 
     #[test]
