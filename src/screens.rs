@@ -63,30 +63,88 @@ pub fn next_free(base: &Path) -> Option<usize> {
     (2..=MAX_SCREENS).find(|&n| !screen_path(&base, n).exists())
 }
 
-/// The copies of the program that were started for the other screens. They are stopped when this
-/// is dropped; on Windows also when the program ends in any way (they share a job object).
-pub struct Others {
-    children: Vec<(usize, std::process::Child)>,
+/// The time, for the lines of a log: `2026-12-02 21:20:21`.
+pub fn stamp() -> String {
+    chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
+}
+
+/// How often the copies are looked at, and how long to wait before one that ended is started again.
+#[derive(Clone, Copy, Debug)]
+pub struct Timing {
+    /// Between two looks at the copies.
+    pub tick: std::time::Duration,
+    /// Before the first new start of a copy that ended; it doubles for a copy that keeps ending soon.
+    pub restart_after: std::time::Duration,
+    /// The longest wait.
+    pub max_wait: std::time::Duration,
+    /// A copy that ran this long is not counted as failing.
+    pub healthy_after: std::time::Duration,
+}
+
+impl Default for Timing {
+    fn default() -> Timing {
+        use std::time::Duration;
+        Timing { tick: Duration::from_secs(2), restart_after: Duration::from_secs(5), max_wait: Duration::from_secs(60), healthy_after: Duration::from_secs(30) }
+    }
+}
+
+struct Slot {
+    n: usize,
+    file: PathBuf,
+    child: Option<std::process::Child>,
+    started: std::time::Instant,
+    /// Copies in a row that ended soon after they started.
+    quick_ends: u32,
+    next_start: std::time::Instant,
+}
+
+struct Shared {
+    exe: PathBuf,
+    slots: std::sync::Mutex<Vec<Slot>>,
+    stop: std::sync::atomic::AtomicBool,
+    restarts: std::sync::atomic::AtomicUsize,
+    /// The job object (Windows): a number, because a handle cannot go between threads.
     #[cfg(windows)]
-    job: Option<windows::Win32::Foundation::HANDLE>,
+    job: std::sync::atomic::AtomicIsize,
+}
+
+/// The copies of the program that were started for the other screens. A copy that ends (a
+/// screen that was unplugged, an error) is started again after a few seconds, and they are all
+/// stopped when this is dropped; on Windows also when the program ends in any way (they share a
+/// job object).
+pub struct Others {
+    shared: std::sync::Arc<Shared>,
 }
 
 impl Others {
     /// The screen numbers that were started.
     pub fn started(&self) -> Vec<usize> {
-        self.children.iter().map(|(n, _)| *n).collect()
+        self.shared.slots.lock().map(|s| s.iter().map(|x| x.n).collect()).unwrap_or_default()
+    }
+
+    /// How many times a copy that had ended was started again.
+    pub fn restarts(&self) -> usize {
+        self.shared.restarts.load(std::sync::atomic::Ordering::Relaxed)
     }
 }
 
 impl Drop for Others {
     fn drop(&mut self) {
-        for (_, c) in &mut self.children {
-            let _ = c.kill();
+        self.shared.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Ok(mut slots) = self.shared.slots.lock() {
+            for s in slots.iter_mut() {
+                if let Some(c) = s.child.as_mut() {
+                    let _ = c.kill();
+                }
+            }
         }
         #[cfg(windows)]
-        if let Some(job) = self.job.take() {
-            unsafe {
-                let _ = windows::Win32::Foundation::CloseHandle(job);
+        {
+            let h = self.shared.job.swap(0, std::sync::atomic::Ordering::Relaxed);
+            if h != 0 {
+                unsafe {
+                    let _ = windows::Win32::Foundation::CloseHandle(windows::Win32::Foundation::HANDLE(h as *mut std::ffi::c_void));
+                }
             }
         }
     }
@@ -113,16 +171,108 @@ fn make_job() -> Option<windows::Win32::Foundation::HANDLE> {
     }
 }
 
+/// The log of a copy: `trofeo-screen2.log` next to its file.
+fn log_path(file: &Path) -> PathBuf {
+    file.with_extension("log")
+}
+
+/// Starts one copy for `file`; its output goes to the log (a new one at the first start, added
+/// to afterwards).
+fn spawn_one(shared: &Shared, file: &Path, append: bool) -> std::io::Result<std::process::Child> {
+    use std::io::Write;
+    let log = log_path(file);
+    let opened = if append { std::fs::OpenOptions::new().create(true).append(true).open(&log) } else { std::fs::File::create(&log) };
+    let mut cmd = std::process::Command::new(&shared.exe);
+    cmd.arg("--config").arg(file).stdin(std::process::Stdio::null());
+    match opened.and_then(|mut f| {
+        if append {
+            let _ = writeln!(f, "\n--- [{}] the copy ended; started again ---", stamp());
+        }
+        f.try_clone().map(|g| (f, g))
+    }) {
+        Ok((out, err)) => {
+            cmd.stdout(out).stderr(err);
+        }
+        Err(_) => {
+            cmd.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        }
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let child = cmd.spawn()?;
+    #[cfg(windows)]
+    {
+        let job = shared.job.load(std::sync::atomic::Ordering::Relaxed);
+        if job != 0 {
+            use std::os::windows::io::AsRawHandle;
+            unsafe {
+                let _ = windows::Win32::System::JobObjects::AssignProcessToJobObject(
+                    windows::Win32::Foundation::HANDLE(job as *mut std::ffi::c_void),
+                    windows::Win32::Foundation::HANDLE(child.as_raw_handle()),
+                );
+            }
+        }
+    }
+    Ok(child)
+}
+
+/// One look at the copies: those that ended are started again when their turn comes.
+fn supervise(shared: &Shared, timing: &Timing) {
+    let now = std::time::Instant::now();
+    let Ok(mut slots) = shared.slots.lock() else { return };
+    for s in slots.iter_mut() {
+        if let Some(c) = s.child.as_mut() {
+            match c.try_wait() {
+                Ok(Some(status)) => {
+                    let lived = now.duration_since(s.started);
+                    s.quick_ends = if lived < timing.healthy_after { s.quick_ends + 1 } else { 0 };
+                    let wait = (timing.restart_after * 2u32.saturating_pow(s.quick_ends.saturating_sub(1))).min(timing.max_wait);
+                    s.next_start = now + wait;
+                    s.child = None;
+                    eprintln!("[{}] Screen {}: its copy ended ({status}) after {} s; starting it again in {} s", stamp(), s.n, lived.as_secs(), wait.as_secs());
+                }
+                Ok(None) => {}
+                Err(_) => {}
+            }
+        }
+        if s.child.is_none() && now >= s.next_start && !shared.stop.load(std::sync::atomic::Ordering::Relaxed) {
+            match spawn_one(shared, &s.file, true) {
+                Ok(child) => {
+                    shared.restarts.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    s.child = Some(child);
+                    s.started = std::time::Instant::now();
+                    println!("[{}] Screen {}: its copy is running again", stamp(), s.n);
+                }
+                Err(e) => {
+                    s.next_start = now + timing.max_wait;
+                    eprintln!("[{}] WARNING: could not start the copy for screen {} again: {e}", stamp(), s.n);
+                }
+            }
+        }
+    }
+}
+
 /// Starts a copy of `exe` for every other screen of the set whose first file is `base`
-/// (`trofeo-screen2.conf`, ...). Nothing happens when `base` is itself one of the others, so a
-/// copy never starts more copies. What each copy prints goes to `<its file>.log`.
+/// (`trofeo-screen2.conf`, ...), and keeps them going. Nothing happens when `base` is itself one
+/// of the others, so a copy never starts more copies. What each copy prints goes to `<its file>.log`.
 pub fn start_others(exe: &Path, base: &Path) -> Others {
-    #[allow(unused_mut)]
-    let mut others = Others {
-        children: Vec::new(),
+    start_others_with(exe, base, Timing::default())
+}
+
+/// [`start_others`] with the times given (the tests use short ones).
+pub fn start_others_with(exe: &Path, base: &Path, timing: Timing) -> Others {
+    let shared = std::sync::Arc::new(Shared {
+        exe: exe.to_path_buf(),
+        slots: std::sync::Mutex::new(Vec::new()),
+        stop: std::sync::atomic::AtomicBool::new(false),
+        restarts: std::sync::atomic::AtomicUsize::new(0),
         #[cfg(windows)]
-        job: None,
-    };
+        job: std::sync::atomic::AtomicIsize::new(0),
+    });
+    let others = Others { shared: std::sync::Arc::clone(&shared) };
     if split(base).1 != 1 {
         return others;
     }
@@ -131,41 +281,35 @@ pub fn start_others(exe: &Path, base: &Path) -> Others {
         return others;
     }
     #[cfg(windows)]
-    {
-        others.job = make_job();
+    if let Some(job) = make_job() {
+        shared.job.store(job.0 as isize, std::sync::atomic::Ordering::Relaxed);
     }
+    let now = std::time::Instant::now();
     for (n, file) in files {
-        let log = file.with_extension("log");
-        let mut cmd = std::process::Command::new(exe);
-        cmd.arg("--config").arg(&file).stdin(std::process::Stdio::null());
-        match std::fs::File::create(&log).and_then(|f| f.try_clone().map(|g| (f, g))) {
-            Ok((out, err)) => {
-                cmd.stdout(out).stderr(err);
-            }
-            Err(_) => {
-                cmd.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-            }
-        }
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-        }
-        match cmd.spawn() {
+        let child = match spawn_one(&shared, &file, false) {
             Ok(child) => {
-                #[cfg(windows)]
-                if let Some(job) = others.job {
-                    use std::os::windows::io::AsRawHandle;
-                    unsafe {
-                        let _ = windows::Win32::System::JobObjects::AssignProcessToJobObject(job, windows::Win32::Foundation::HANDLE(child.as_raw_handle()));
-                    }
-                }
-                println!("Screen {n}: started a copy with {} (what it prints: {})", file.display(), log.display());
-                others.children.push((n, child));
+                println!("Screen {n}: started a copy with {} (what it prints: {})", file.display(), log_path(&file).display());
+                Some(child)
             }
-            Err(e) => eprintln!("WARNING: could not start the copy for screen {n} ({}): {e}", file.display()),
+            Err(e) => {
+                eprintln!("WARNING: could not start the copy for screen {n} ({}): {e}", file.display());
+                None
+            }
+        };
+        if let Ok(mut slots) = shared.slots.lock() {
+            slots.push(Slot { n, file, child, started: now, quick_ends: 0, next_start: now + timing.restart_after });
         }
     }
+    let watch = std::sync::Arc::clone(&shared);
+    std::thread::spawn(move || {
+        while !watch.stop.load(std::sync::atomic::Ordering::Relaxed) {
+            std::thread::sleep(timing.tick);
+            if watch.stop.load(std::sync::atomic::Ordering::Relaxed) {
+                break;
+            }
+            supervise(&watch, &timing);
+        }
+    });
     others
 }
 
@@ -223,6 +367,18 @@ mod tests {
             let log = std::fs::read_to_string(screen_path(&base, 4).with_extension("log")).unwrap();
             assert!(log.contains("started with --config") && log.contains("trofeo-screen4.conf"), "{log}");
             drop(others); // they are stopped with it
+
+            // a copy that ends is started again, by the time given, and its log keeps both runs
+            let quick = dir.join("quick_trofeo");
+            std::fs::write(&quick, "#!/bin/sh\necho ran\nexit 3\n").unwrap();
+            std::fs::set_permissions(&quick, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let ms = std::time::Duration::from_millis;
+            let others = start_others_with(&quick, &base, Timing { tick: ms(30), restart_after: ms(40), max_wait: ms(120), healthy_after: ms(10_000) });
+            std::thread::sleep(ms(1500));
+            assert!(others.restarts() >= 3, "restarts: {}", others.restarts());
+            drop(others);
+            let log = std::fs::read_to_string(screen_path(&base, 2).with_extension("log")).unwrap();
+            assert!(log.matches("ran").count() >= 3 && log.contains("started again"), "{log}");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }

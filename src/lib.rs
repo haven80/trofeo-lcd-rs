@@ -610,6 +610,33 @@ impl LyLcd {
         Ok(Self { handle: None, hid: Some(shared), iface: 0, variant: Variant::Hid2, ep_write: 0, ep_read: 0 })
     }
 
+    /// After a failed write: clears a stalled USB endpoint ("Pipe error"), so that the next frame
+    /// can go through. Does nothing for the HID family.
+    pub fn recover(&self) {
+        if let Some(h) = &self.handle {
+            let _ = h.clear_halt(self.ep_write);
+            let _ = h.clear_halt(self.ep_read);
+        }
+    }
+
+    /// Lets go of the connection and opens the screen number `index` again (what `lcd_index`
+    /// counts), for when the screen stopped answering or was unplugged and plugged back in. Call
+    /// [`LyLcd::handshake`] after it. While it fails, nothing can be sent (every write answers
+    /// "not found").
+    pub fn reopen(&mut self, index: usize) -> Result<()> {
+        // the new connection needs the interface that the old one holds
+        if let Some(h) = self.handle.take() {
+            let _ = h.release_interface(self.iface);
+            drop(h);
+        }
+        if let Some(h) = self.hid.take() {
+            h.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+        let new = Self::open_index(index)?;
+        *self = new;
+        Ok(())
+    }
+
     pub fn variant(&self) -> Variant {
         self.variant
     }
@@ -760,7 +787,7 @@ impl LyLcd {
     /// bytes for the last remainder on LY), then read the 512-byte ACK. Equivalent to
     /// `LyLcd._write_frame`, including the fixed `pos += 4096`.
     fn write_frame(&self, frame: &[u8]) -> Result<()> {
-        let handle = self.handle.as_ref().expect("USB handle of the LY family");
+        let handle = self.handle.as_ref().ok_or(LcdError::NotFound)?;
         let total_bytes = frame.len();
         let mut pos = 0usize;
         while pos < total_bytes {
@@ -784,7 +811,7 @@ impl LyLcd {
     /// HID family: a frame goes out as 512-byte reports (report id 0 in front).
     fn write_frame_hid(&self, frame: &[u8]) -> Result<()> {
         use std::sync::atomic::Ordering::Relaxed;
-        let shared = self.hid.as_ref().expect("HID device");
+        let shared = self.hid.as_ref().ok_or(LcdError::NotFound)?;
         // the repeating thread steps aside while this frame is written
         shared.pending.fetch_add(1, Relaxed);
         let r = shared.write_frame(frame);

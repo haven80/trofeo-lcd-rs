@@ -2006,7 +2006,14 @@ and a changed `lcd_index`, apply after `trofeo_lcd` is restarted.
 
 Things to know:
 
-- If screen 1 cannot be opened (unplugged, or busy), the program stops there and does not start the others.
+- **A screen that stops answering does not end the program.** After a USB error ("Pipe error") the program clears the
+  USB pipe and carries on; if it keeps failing it connects to the screen again by itself, as many times as it takes (the
+  screen shows its own logo meanwhile), and goes on with the same settings. This applies to a single screen too.
+- At start-up the program tries for a minute to open its screen (the computer may have just started, or a copy may still
+  be closing) before it gives up.
+- The first copy looks at the other copies every few seconds: one that ended is started again after 5 seconds (waiting
+  longer if it keeps ending, up to a minute). Both runs are in `trofeo-screenN.log`.
+- If screen 1 cannot be opened (unplugged, or busy), the program stops there (after the minute) and does not start the others.
 - Each copy reads its own file live, as before: only the keys marked as needing a restart do not.
 - Both copies read the same sensors; the in-game FPS (`fps_monitor`) gets a trace session of its own for each copy, but it
   is enough to leave it on in one.

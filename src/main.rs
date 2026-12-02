@@ -2208,7 +2208,24 @@ fn main() -> anyhow::Result<()> {
         );
     }
 
-    let lcd = LyLcd::open_index(config.lcd_index)?;
+    // At start-up the screen can be late (the computer has just started) or still held by a copy
+    // that is closing: try again for a minute before giving up.
+    let mut lcd = {
+        let mut tries = 0u32;
+        loop {
+            match LyLcd::open_index(config.lcd_index) {
+                Ok(l) => break l,
+                Err(e) if tries < 30 => {
+                    if tries == 0 {
+                        eprintln!("Screen {}: {e}; trying again for a minute (is it plugged in? is another copy still running?)", config.lcd_index);
+                    }
+                    tries += 1;
+                    std::thread::sleep(Duration::from_secs(2));
+                }
+                Err(e) => return Err(e.into()),
+            }
+        }
+    };
     let mut hs = lcd.handshake()?;
     if config.lcd_index > 0 {
         println!("Screen number {} (lcd_index)", config.lcd_index);
@@ -2455,6 +2472,7 @@ fn main() -> anyhow::Result<()> {
     let mut bg_effect = effect::Effect::new();
     let mut now_playing_marquee = Marquee::new();
 
+    let mut send_failures = 0u32; // writes to the screen that failed in a row
     let mut latest_gpu_percent: Option<f32> = None;
     let mut gaming_detector = GamingDetector::default();
     let mut latest_net_kb = (0.0f64, 0.0f64); // (down, up)
@@ -3237,7 +3255,23 @@ fn main() -> anyhow::Result<()> {
         }
 
         // 4) Send to the screen.
-        lcd.send_framebuffer(&hs, &fb, 75)?;
+        match lcd.send_framebuffer(&hs, &fb, 75) {
+            Ok(()) => send_failures = 0,
+            Err(e) => {
+                // A USB hiccup ("Pipe error") must not end the program: clear the pipe, and if it
+                // keeps failing connect to the screen again, as many times as it takes.
+                let device = matches!(e, trofeo_lcd::LcdError::Usb(_) | trofeo_lcd::LcdError::Hid(_) | trofeo_lcd::LcdError::NotFound);
+                eprintln!("[{}] Screen {}: {e}", trofeo_lcd::screens::stamp(), config.lcd_index);
+                if device {
+                    send_failures += 1;
+                    lcd.recover();
+                    if send_failures >= 3 {
+                        reconnect_screen(&mut lcd, &mut hs, config.lcd_index);
+                        send_failures = 0;
+                    }
+                }
+            }
+        }
 
         // 5) Adjust the pace to approach the current `target_fps` (idle or
         // active — can differ each iteration), without forcing it if it's
@@ -3247,6 +3281,38 @@ fn main() -> anyhow::Result<()> {
         lcd.set_hid_resend_ms(config.hid_resend_ms);
         if elapsed < target_frame_time {
             std::thread::sleep(target_frame_time - elapsed);
+        }
+    }
+}
+
+/// The screen stopped answering (a USB error again and again, or it was unplugged): connect to it
+/// again, waiting a little between tries and for as long as it takes, then carry on with the
+/// settings that were in force. The screen shows its own logo meanwhile.
+fn reconnect_screen(lcd: &mut LyLcd, hs: &mut trofeo_lcd::Handshake, index: usize) {
+    eprintln!("[{}] Screen {index}: the connection was lost, connecting again (the screen shows its own logo meanwhile)...", trofeo_lcd::screens::stamp());
+    let since = Instant::now();
+    let mut tries = 0u32;
+    loop {
+        std::thread::sleep(Duration::from_secs(if tries < 5 { 1 } else { 3 }));
+        tries += 1;
+        let result = lcd.reopen(index).and_then(|_| lcd.handshake());
+        match result {
+            Ok(mut new_hs) => {
+                new_hs.rotate_180 = hs.rotate_180;
+                new_hs.rotation = hs.rotation;
+                new_hs.brightness = hs.brightness;
+                new_hs.mount = hs.mount;
+                new_hs.header_panel_size = hs.header_panel_size;
+                new_hs.big_endian = hs.big_endian;
+                *hs = new_hs;
+                println!("[{}] Screen {index}: connected again after {} s", trofeo_lcd::screens::stamp(), since.elapsed().as_secs());
+                return;
+            }
+            Err(e) => {
+                if tries == 1 || tries % 10 == 0 {
+                    eprintln!("[{}] Screen {index}: not back yet ({e}); trying again every few seconds", trofeo_lcd::screens::stamp());
+                }
+            }
         }
     }
 }
