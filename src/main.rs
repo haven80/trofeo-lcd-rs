@@ -1864,7 +1864,33 @@ struct Display {
 
 const UI_KEY: (u8, u8, u8) = (1, 0, 2);
 
+/// What a loaded background depends on: when this is the same after a reload of the settings, the
+/// picture that is already in memory is used again (decoding a big photo, or starting a video,
+/// takes seconds in which no picture reaches the screen, and the screen goes back to its logo).
+fn background_key(config: &Config) -> String {
+    let resolution = config.orientation.canvas_for(config.panel);
+    let effect_on = config.ui.effect.style.is_some();
+    let file = config.background.as_ref().filter(|_| !effect_on);
+    let stamp = file.and_then(|p| std::fs::metadata(p).ok()).map(|m| (m.len(), m.modified().ok()));
+    format!(
+        "{:?}|{stamp:?}|{}x{}|{}|{}|{:?}|{:?}",
+        file,
+        resolution.width,
+        resolution.height,
+        config.background_dim,
+        config.active_fps,
+        config.ffmpeg,
+        config.bg_layout
+    )
+}
+
 fn build_display(config: &Config) -> anyhow::Result<Display> {
+    build_display_with(config, None)
+}
+
+/// [`build_display`], taking the background out of `reuse` (one that was loaded for the same
+/// settings) instead of loading it again.
+fn build_display_with(config: &Config, reuse: Option<&mut Option<Background>>) -> anyhow::Result<Display> {
     let resolution = config.orientation.canvas_for(config.panel);
     let (ui_w, ui_h) = config
         .margins
@@ -1877,6 +1903,7 @@ fn build_display(config: &Config) -> anyhow::Result<Display> {
         println!("Background effect is on: the background image/video is not used.");
     }
     let background: Option<Background> = match config.background.as_ref().filter(|_| !effect_on) {
+        Some(_) if reuse.as_ref().is_some_and(|r| r.is_some()) => reuse.and_then(|r| r.take()),
         Some(path) => match Background::load(
             path,
             resolution,
@@ -2507,6 +2534,9 @@ fn main() -> anyhow::Result<()> {
     let mut game_window: (Instant, Option<foreground::WindowInfo>) = (Instant::now() - Duration::from_secs(10), None);
     let Display { mut resolution, mut background, mut idle_fps_effective, mut composite, mut fb, mut ui } =
         build_display(&config)?;
+    let mut bg_key = background_key(&config);
+    // when a picture last went to the screen (to notice a pause long enough for the screen to give up)
+    let mut last_send_ok = Instant::now();
     let _ = resolution;
     let mut config_seen = config_stamp(config.config_explicit.as_deref());
     let mut last_config_check = Instant::now();
@@ -2578,8 +2608,19 @@ fn main() -> anyhow::Result<()> {
                             || new_cfg.update_check != config.update_check
                             || new_cfg.update_check_hours != config.update_check_hours
                             || new_cfg.update_notice_secs != config.update_notice_secs;
-                        match build_display(&new_cfg) {
+                        let new_key = background_key(&new_cfg);
+                        let same_background = new_key == bg_key && background.is_some();
+                        if same_background {
+                            println!("Background unchanged: not loaded again.");
+                        }
+                        let started_loading = Instant::now();
+                        let built = build_display_with(&new_cfg, if same_background { Some(&mut background) } else { None });
+                        if started_loading.elapsed() > Duration::from_secs(1) {
+                            println!("[{}] Applying the settings took {:.1} s (no picture reached the screen meanwhile).", trofeo_lcd::screens::stamp(), started_loading.elapsed().as_secs_f32());
+                        }
+                        match built {
                             Ok(d) => {
+                                bg_key = new_key;
                                 resolution = d.resolution;
                                 background = d.background;
                                 idle_fps_effective = d.idle_fps_effective;
@@ -3256,18 +3297,25 @@ fn main() -> anyhow::Result<()> {
 
         // 4) Send to the screen.
         match lcd.send_framebuffer(&hs, &fb, 75) {
-            Ok(()) => send_failures = 0,
+            Ok(()) => {
+                send_failures = 0;
+                last_send_ok = Instant::now();
+            }
             Err(e) => {
                 // A USB hiccup ("Pipe error") must not end the program: clear the pipe, and if it
                 // keeps failing connect to the screen again, as many times as it takes.
                 let device = matches!(e, trofeo_lcd::LcdError::Usb(_) | trofeo_lcd::LcdError::Hid(_) | trofeo_lcd::LcdError::NotFound);
                 eprintln!("[{}] Screen {}: {e}", trofeo_lcd::screens::stamp(), config.lcd_index);
                 if device {
-                    send_failures += 1;
+                    // After a pause of a few seconds without pictures (settings applied, a heavy
+                    // moment of the computer) the screen has gone back to its logo and refuses
+                    // writes until it is connected to again: no point in trying three times.
+                    send_failures = if last_send_ok.elapsed() > Duration::from_secs(3) { 3 } else { send_failures + 1 };
                     lcd.recover();
                     if send_failures >= 3 {
                         reconnect_screen(&mut lcd, &mut hs, config.lcd_index);
                         send_failures = 0;
+                        last_send_ok = Instant::now();
                     }
                 }
             }

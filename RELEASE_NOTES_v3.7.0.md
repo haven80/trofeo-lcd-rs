@@ -9,8 +9,6 @@ Two or more screens, each with its own settings, managed from the settings edito
 - **The first copy starts the others.** `start_other_screens` (on by default; nothing changes without `-screenN` files): `trofeo_lcd` starts a copy of itself for every `trofeo-screenN.conf` next to its file. On Windows they all end together, however the first one ends. What each copy prints goes to `trofeo-screenN.log`.
 - **`trofeo_lcd --lcd-list`** lists the screens that are plugged in, with their numbers and where each one is connected.
 - **A Screens bar in the settings editor.** A tab for each file to switch between the screens, each with its own preview. **+ Add a screen** makes the next file from the settings of the screen you are on and sets its `lcd_index` (what exists once per computer, `deepcool`, `fps_monitor`, `start_in_tray`, `screenshot_key` and `profile_key`, is switched off in the new file). **Remove this screen** renames the file with `.removed` (nothing is deleted). **Which is which?** shows the connected screens and their numbers. The bar warns if two files use the same screen.
-- **A screen that stops answering no longer ends the program.** After a USB error ("Pipe error") the program clears the pipe and carries on; if it keeps failing it connects to the screen again by itself, as many times as it takes, and goes on with the same settings (a single screen too). At start-up it tries for a minute to open the screen.
-- **The first copy keeps the others going**: a copy that ended is started again after 5 seconds (longer if it keeps ending). Both runs are in `trofeo-screenN.log`.
 - The in-game FPS monitor of each copy has a trace session of its own, so a second copy no longer stops the first one's.
 
 ## Notes
