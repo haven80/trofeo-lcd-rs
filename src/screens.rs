@@ -79,12 +79,14 @@ pub struct Timing {
     pub max_wait: std::time::Duration,
     /// A copy that ran this long is not counted as failing.
     pub healthy_after: std::time::Duration,
+    /// Before each copy is first started, so that the screens do not all start at once.
+    pub stagger: std::time::Duration,
 }
 
 impl Default for Timing {
     fn default() -> Timing {
         use std::time::Duration;
-        Timing { tick: Duration::from_secs(2), restart_after: Duration::from_secs(5), max_wait: Duration::from_secs(60), healthy_after: Duration::from_secs(30) }
+        Timing { tick: Duration::from_secs(2), restart_after: Duration::from_secs(5), max_wait: Duration::from_secs(60), healthy_after: Duration::from_secs(30), stagger: Duration::from_secs(3) }
     }
 }
 
@@ -131,6 +133,9 @@ impl Others {
 impl Drop for Others {
     fn drop(&mut self) {
         self.shared.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        // Windows: the copies watch this process and end by themselves, after their picture;
+        // killing one could cut a picture in half and leave the screen waiting for the rest
+        #[cfg(not(windows))]
         if let Ok(mut slots) = self.shared.slots.lock() {
             for s in slots.iter_mut() {
                 if let Some(c) = s.child.as_mut() {
@@ -151,6 +156,7 @@ impl Drop for Others {
 }
 
 #[cfg(windows)]
+#[allow(dead_code)]
 fn make_job() -> Option<windows::Win32::Foundation::HANDLE> {
     use windows::Win32::System::JobObjects::*;
     unsafe {
@@ -202,6 +208,8 @@ fn spawn_one(shared: &Shared, file: &Path, append: bool) -> std::io::Result<std:
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
+    // the copy ends by itself (finishing its picture) when this one ends
+    cmd.env(crate::shutdown::PARENT_ENV, std::process::id().to_string());
     let child = cmd.spawn()?;
     #[cfg(windows)]
     {
@@ -238,7 +246,7 @@ fn supervise(shared: &Shared, timing: &Timing) {
                 Err(_) => {}
             }
         }
-        if s.child.is_none() && now >= s.next_start && !shared.stop.load(std::sync::atomic::Ordering::Relaxed) {
+        if s.child.is_none() && now >= s.next_start && !shared.stop.load(std::sync::atomic::Ordering::Relaxed) && !crate::shutdown::requested() {
             match spawn_one(shared, &s.file, true) {
                 Ok(child) => {
                     shared.restarts.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -280,12 +288,11 @@ pub fn start_others_with(exe: &Path, base: &Path, timing: Timing) -> Others {
     if files.is_empty() {
         return others;
     }
-    #[cfg(windows)]
-    if let Some(job) = make_job() {
-        shared.job.store(job.0 as isize, std::sync::atomic::Ordering::Relaxed);
-    }
+    // No job object that kills the copies with this one (Windows): a copy ended like that can be
+    // cut in the middle of a picture. They watch this process and end by themselves.
     let now = std::time::Instant::now();
     for (n, file) in files {
+        std::thread::sleep(timing.stagger);
         let child = match spawn_one(&shared, &file, false) {
             Ok(child) => {
                 println!("Screen {n}: started a copy with {} (what it prints: {})", file.display(), log_path(&file).display());
@@ -361,7 +368,7 @@ mod tests {
             let exe = dir.join("fake_trofeo");
             std::fs::write(&exe, "#!/bin/sh\necho \"started with $1 $2\"\nsleep 2\n").unwrap();
             std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).unwrap();
-            let others = start_others(&exe, &base);
+            let others = start_others_with(&exe, &base, Timing { stagger: std::time::Duration::ZERO, ..Timing::default() });
             assert_eq!(others.started(), vec![2, 4]);
             std::thread::sleep(std::time::Duration::from_millis(400));
             let log = std::fs::read_to_string(screen_path(&base, 4).with_extension("log")).unwrap();
@@ -373,7 +380,7 @@ mod tests {
             std::fs::write(&quick, "#!/bin/sh\necho ran\nexit 3\n").unwrap();
             std::fs::set_permissions(&quick, std::fs::Permissions::from_mode(0o755)).unwrap();
             let ms = std::time::Duration::from_millis;
-            let others = start_others_with(&quick, &base, Timing { tick: ms(30), restart_after: ms(40), max_wait: ms(120), healthy_after: ms(10_000) });
+            let others = start_others_with(&quick, &base, Timing { tick: ms(30), restart_after: ms(40), max_wait: ms(120), healthy_after: ms(10_000), stagger: ms(0) });
             std::thread::sleep(ms(1500));
             assert!(others.restarts() >= 3, "restarts: {}", others.restarts());
             drop(others);

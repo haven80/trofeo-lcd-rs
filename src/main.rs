@@ -2237,9 +2237,13 @@ fn main() -> anyhow::Result<()> {
 
     // At start-up the screen can be late (the computer has just started) or still held by a copy
     // that is closing: try again for a minute before giving up.
+    trofeo_lcd::shutdown::install();
     let mut lcd = {
         let mut tries = 0u32;
         loop {
+            if trofeo_lcd::shutdown::requested() {
+                return Ok(());
+            }
             match LyLcd::open_index(config.lcd_index) {
                 Ok(l) => break l,
                 Err(e) if tries < 30 => {
@@ -2578,6 +2582,14 @@ fn main() -> anyhow::Result<()> {
     let mut last_snap = Instant::now() - Duration::from_millis(500);
 
     loop {
+        // The end was asked for (Windows shutting down, the tray's Exit, the first copy ending):
+        // the picture in flight is out, so let go of the screen and end here.
+        if trofeo_lcd::shutdown::requested() {
+            println!("[{}] Screen {}: closing", trofeo_lcd::screens::stamp(), config.lcd_index);
+            drop(lcd);
+            trofeo_lcd::shutdown::finished();
+            return Ok(());
+        }
         let frame_start = Instant::now();
         // Night mode (off by default): dimmer between night_start and night_end.
         if config.night.on {
@@ -3341,6 +3353,9 @@ fn reconnect_screen(lcd: &mut LyLcd, hs: &mut trofeo_lcd::Handshake, index: usiz
     let since = Instant::now();
     let mut tries = 0u32;
     loop {
+        if trofeo_lcd::shutdown::requested() {
+            return;
+        }
         std::thread::sleep(Duration::from_secs(if tries < 5 { 1 } else { 3 }));
         tries += 1;
         let result = lcd.reopen(index).and_then(|_| lcd.handshake());

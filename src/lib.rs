@@ -50,6 +50,8 @@ pub mod background;
 pub mod config;
 pub mod device_names;
 pub mod screens;
+pub mod usb_lock;
+pub mod shutdown;
 pub mod conf_edit;
 pub mod schema;
 pub mod i18n;
@@ -542,6 +544,7 @@ impl LyLcd {
 
     /// Open one USB device of the LY family: find its bulk endpoints and claim the interface.
     fn open_usb(device: &rusb::Device<Context>, variant: Variant) -> Result<Self> {
+        let _usb = usb_lock::lock(Duration::from_secs(5)); // one copy at a time talks to the USB
         let handle = device.open()?;
         let config = device.active_config_descriptor()?;
 
@@ -680,7 +683,8 @@ impl LyLcd {
         if self.variant == Variant::Hid2 {
             return self.handshake_hid();
         }
-        let handle = self.handle.as_ref().expect("USB handle of the LY family");
+        let handle = self.handle.as_ref().ok_or(LcdError::NotFound)?;
+        let _usb = usb_lock::lock(Duration::from_secs(5));
         let mut payload = vec![0u8; 16 + 2032];
         payload[..16].copy_from_slice(&HANDSHAKE_HEADER);
 
@@ -788,6 +792,7 @@ impl LyLcd {
     /// `LyLcd._write_frame`, including the fixed `pos += 4096`.
     fn write_frame(&self, frame: &[u8]) -> Result<()> {
         let handle = self.handle.as_ref().ok_or(LcdError::NotFound)?;
+        let _usb = usb_lock::lock(Duration::from_secs(3)); // the other screens wait for this picture to be out
         let total_bytes = frame.len();
         let mut pos = 0usize;
         while pos < total_bytes {

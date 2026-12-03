@@ -385,6 +385,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.7.2 — two screens, one at a time on the USB.** The copies share a lock so they never write to the USB at the same moment, start 3 seconds apart, and the program closes without cutting a picture in half (shutdown, tray Exit).<br>
 **3.7.1 — screens that recover by themselves.** A USB error no longer ends the program (it connects to the screen again by itself), saving the settings no longer loads an unchanged background again, and the first copy restarts the others if they end.<br>
 **3.7.0 — two or more screens.** One configuration file for each screen (`trofeo.conf`, `trofeo-screen2.conf`, ...) and a copy of the program for each one, started by the first; the settings editor has a *Screens* bar to switch between them, add one and tell which is which. `lcd_index`, `start_other_screens` and `trofeo_lcd --lcd-list`.<br>
 **3.6.0 — Ukrainian, by Leonid Abasov.** `language = ua` (or `uk`): the labels, the weather conditions, the weekdays, the dates and the new-version banner in Ukrainian, with Cyrillic in both the pixel font and the smooth one (Montserrat, for the Cyrillic letters), so Ukrainian, Russian and Belarusian song titles, news and city names show up everywhere. Also from him: tests that no longer fail when they run side by side or on a machine with a localized Desktop folder.<br>

@@ -216,6 +216,8 @@ mod imp {
                 remove_icon(hwnd);
                 // the window comes back, so it closes with the program (nothing is left hidden)
                 set_visible(true);
+                // the picture in flight goes out and the screen is let go before the end
+                trofeo_lcd::shutdown::request_and_wait(std::time::Duration::from_secs(4));
                 std::process::exit(0);
             }
             _ => {}
