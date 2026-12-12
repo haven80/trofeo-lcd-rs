@@ -46,6 +46,8 @@ mod update;
 use trofeo_lcd::pihole;
 mod weather;
 mod weather_icon;
+mod weather_art;
+mod calendar_view;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -1103,7 +1105,7 @@ fn item_key(key: &str) -> Option<(usize, &str)> {
 }
 
 fn is_override_key(key: &str) -> bool {
-    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
+    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key.starts_with("calendar_") || key == "weather_bar" || key.starts_with("weather_bar_") || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
 }
 
 /// Style for a single item of the info block.
@@ -1299,6 +1301,20 @@ fn parse_ui_options(file: &ConfigFile) -> anyhow::Result<UiOptions> {
             Some("f") | Some("fahrenheit") => true,
             Some(v) => anyhow::bail!("weather_unit: '{v}' not valid (c | f)"),
         },
+        calendar_country: {
+            let v = file.get("calendar_country").map(|v| v.trim().to_string()).unwrap_or_else(|| "auto".to_string());
+            let ok = v.eq_ignore_ascii_case("auto") || trofeo_lcd::calendar::COUNTRIES.iter().any(|c| c.0.eq_ignore_ascii_case(&v));
+            if !ok {
+                anyhow::bail!("calendar_country: '{v}' not valid (auto | {})", trofeo_lcd::calendar::COUNTRIES.iter().map(|c| c.0).collect::<Vec<_>>().join(" | "));
+            }
+            v
+        },
+        calendar_week_start: match file.get("calendar_week_start").map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+            None | Some("auto") | Some("") => "auto".to_string(),
+            Some(v @ ("monday" | "sunday")) => v.to_string(),
+            Some(v) => anyhow::bail!("calendar_week_start: '{v}' not valid (auto | monday | sunday)"),
+        },
+        calendar_extra: file.get("calendar_extra").map(|v| v.trim().to_string()).unwrap_or_default(),
         font: match file.get("font").map(|v| v.trim().to_ascii_lowercase()).as_deref() {
             None | Some("pixel") | Some("") => trofeo_lcd::TextFont::Pixel,
             Some("smooth") | Some("poppins") | Some("morbido") => trofeo_lcd::TextFont::Smooth,
@@ -1401,6 +1417,7 @@ fn parse_ui_options(file: &ConfigFile) -> anyhow::Result<UiOptions> {
         lhm: lhm::parse(file)?,
         deepcool: deepcool::parse(file)?,
         dash: tiles::dash::parse(file)?,
+        weather_bar: tiles::strip::parse(file)?,
         game: tiles::game::parse(file)?,
         music: tiles::music::parse(file)?,
         steam: tiles::steam_flow::parse(file)?,
@@ -2528,6 +2545,7 @@ fn main() -> anyhow::Result<()> {
     let mut last_share_check = Instant::now();
     let mut layout_marquee = Marquee::new();
     let mut tiles_screen = tiles::TilesScreen::new();
+    let mut weather_bar = tiles::strip::WeatherBar::new();
     let mut frame_screen = frame::FrameScreen::new();
     let mut free_screen = free_draw::FreeScreen::new();
     let mut dash_screen = tiles::dash::DashScreen::new();
@@ -3101,23 +3119,24 @@ fn main() -> anyhow::Result<()> {
         } else {
             fb.clear(0x08, 0x08, 0x10);
         }
-        // The tiles screen blends its tiles into `fb` itself (they are semi-transparent with
+                let free_name = active_def.filter(|_| is_idle && !(gaming_now && ui_show.dashboard)).and_then(|d| d.name.strip_prefix(layouts::FREE_PREFIX));
+        let full_area = if composite {
+            (config.margins.left, config.margins.top, ui.width(), ui.height())
+        } else {
+            (0, 0, fb.width(), fb.height())
+        };
+        // The weather bar (`weather_bar`) takes a strip of the area from the screen drawn here.
+        let bar_on = widget_data.is_some() && (tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some());
+        let (screen_area, bar_rect) = if bar_on { tiles::strip::split(&opts().weather_bar, full_area) } else { (full_area, None) };
+// The tiles screen blends its tiles into `fb` itself (they are semi-transparent with
         // rounded, anti-aliased corners, which the keyed `ui` buffer cannot express).
         if let (true, Some(wd)) = (tiles_now, widget_data.as_ref()) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let tiles_env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: None };
             tiles_screen.draw(&mut fb, area, wd, color_mode, &opts().tiles, &tiles_env);
         }
         if let (Some(style), Some(wd)) = (dash_now, widget_data.as_ref()) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: None };
             let o = opts();
             dash_screen.draw(&mut fb, area, style, wd, color_mode, &o.dash, &o.tiles, &env);
@@ -3153,35 +3172,23 @@ fn main() -> anyhow::Result<()> {
             music_layout_screen.draw(&mut fb, area, t, &bar_heights, peak_tracker.peaks(), &stats, &opts(), None);
         }
         if steam_now && widget_data.is_some() {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: None };
             let lib = steam::shared();
             steam_screen.draw(&mut fb, area, lib.as_ref(), color_mode, &opts().steam, &env);
         }
         if let (true, Some(wd)) = (frame_now, widget_data.as_ref()) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: None };
             frame_screen.draw(&mut fb, area, wd, color_mode, &opts().frame, &opts().tiles, &env);
         }
         // A screen you designed (`layouts/<name>.layout`): painted on `fb` like the tiles.
-        if let (Some(name), Some(wd)) = (
-            active_def.filter(|_| is_idle && !(gaming_now && ui_show.dashboard)).and_then(|d| d.name.strip_prefix(layouts::FREE_PREFIX)),
-            widget_data.as_ref(),
-        ) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+        if let (Some(name), Some(wd)) = (free_name, widget_data.as_ref()) {
+            let area = screen_area;
             free_screen.draw(&mut fb, area, name, wd, color_mode);
+        }
+        if let (Some(r), Some(wd)) = (bar_rect, widget_data.as_ref()) {
+            weather_bar.draw(&mut fb, r, wd, &opts().weather_bar);
         }
         let target: &mut Framebuffer = if composite { &mut ui } else { &mut fb };
         if game_style.is_some() {
@@ -3401,7 +3408,21 @@ fn preview_data() -> (layouts::WidgetData, gpu_amd::GpuAmdData, weather::Weather
         code: 2,
         icon: WeatherIcon::PartlyCloudy,
         city: Some("Milano".to_string()),
-        forecast: Vec::new(),
+        forecast: {
+            // a week of made-up weather, every kind of condition once
+            use chrono::Datelike;
+            let kinds = [WeatherIcon::PartlyCloudy, WeatherIcon::Rain, WeatherIcon::Clear, WeatherIcon::Cloudy, WeatherIcon::Thunder, WeatherIcon::Snow, WeatherIcon::Fog];
+            let today = Local::now().date_naive();
+            (0..7)
+                .map(|i| weather::DailyForecast {
+                    weekday: (today + chrono::Duration::days(i as i64)).weekday(),
+                    icon: kinds[i],
+                    temp_max_c: 24.0 - i as f32 * 1.5,
+                    temp_min_c: 14.0 - i as f32,
+                    precip_prob: Some(10 + i as u8 * 10),
+                })
+                .collect()
+        },
     };
     let gpu = gpu_amd::GpuAmdData {
         temp_edge_c: Some(58),
@@ -3519,30 +3540,26 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
     } else {
         fb.clear(0x08, 0x08, 0x10);
     }
+    let free_name = active_def.filter(|_| is_idle).and_then(|d| d.name.strip_prefix(layouts::FREE_PREFIX));
+    let full_area = if composite {
+        (config.margins.left, config.margins.top, ui.width(), ui.height())
+    } else {
+        (0, 0, fb.width(), fb.height())
+    };
+    let bar_on = tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some();
+    let (screen_area, bar_rect) = if bar_on { tiles::strip::split(&o.weather_bar, full_area) } else { (full_area, None) };
     if tiles_now {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
         tiles::TilesScreen::new().draw(&mut fb, area, &wd, color_mode, &o.tiles, &env);
     }
     if let Some(style) = dash_now {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
         tiles::dash::DashScreen::new().draw(&mut fb, area, style, &wd, color_mode, &o.dash, &o.tiles, &env);
     }
     if steam_now {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
         let lib = steam::load_now(o.steam.path.as_deref());
         tiles::steam_flow::SteamScreen::new().draw(&mut fb, area, lib.as_ref(), color_mode, &o.steam, &env);
@@ -3620,24 +3637,19 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
         tiles::music::MusicScreen::new().draw(&mut fb, area, &track, &bars, peaks.peaks(), &stats, &o, Some(req.secs));
     }
     if frame_now {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
         let mut screen = frame::FrameScreen::with_seed(7);
         screen.still = true;
         screen.draw_settled(&mut fb, area, &wd, color_mode, &o.frame, &o.tiles, &env);
     }
-    if let Some(name) = active_def.filter(|_| is_idle).and_then(|d| d.name.strip_prefix(layouts::FREE_PREFIX)) {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+    if let Some(name) = free_name {
+        let area = screen_area;
         free_draw::set_preview_secs(Some(req.secs));
         free_draw::FreeScreen::new().draw(&mut fb, area, name, &wd, color_mode);
+    }
+    if let Some(r) = bar_rect {
+        tiles::strip::WeatherBar::new().draw(&mut fb, r, &wd, &o.weather_bar);
     }
     let target: &mut Framebuffer = if composite { &mut ui } else { &mut fb };
 
@@ -3944,6 +3956,11 @@ struct UiOptions {
     nowplaying_label: bool,
     /// Weather temperature unit: `true` = Fahrenheit, `false` = Celsius (default).
     weather_fahrenheit: bool,
+    /// The calendar (3.8.0): the country whose holidays are marked (`auto`, `none` or a code), the
+    /// first day of the week (`auto`, `monday`, `sunday`) and own days (`12-24, 08-15`).
+    calendar_country: String,
+    calendar_week_start: String,
+    calendar_extra: String,
     /// Scrolling ticker line position/size/color/panel (independent from the
     /// dedicated "news" panel, which uses the normal layout system).
     ticker_pos: Anchor,
@@ -4013,6 +4030,7 @@ struct UiOptions {
     deepcool: deepcool::Settings,
     /// The `deck`, `cards` and `orbit` screens (see `tiles/dash.rs`).
     dash: tiles::dash::Settings,
+    weather_bar: tiles::strip::Settings,
     /// The gaming screens (see `tiles/game.rs`).
     game: tiles::game::Settings,
     /// The designs of the music screen (see `tiles/music.rs`).
@@ -4055,6 +4073,9 @@ impl Default for UiOptions {
             clock_time_size: 20,
             clock_date_size: 6,
             weather_fahrenheit: false,
+            calendar_country: "auto".to_string(),
+            calendar_week_start: "auto".to_string(),
+            calendar_extra: String::new(),
             ticker_pos: Anchor { ax: 1, ay: 2 },
             ticker_size: 3,
             ticker_color: None,
@@ -4086,6 +4107,7 @@ impl Default for UiOptions {
             lhm: lhm::Settings::default(),
             deepcool: deepcool::Settings::default(),
             dash: tiles::dash::Settings::default(),
+            weather_bar: tiles::strip::Settings::default(),
             game: tiles::game::Settings::default(),
             music: tiles::music::Settings::default(),
             steam: tiles::steam_flow::Settings::default(),
@@ -5144,6 +5166,29 @@ fn format_uptime(total_secs: u64) -> String {
 #[cfg(test)]
 mod layout_tests {
     use super::*;
+
+    /// The screens with the calendar and the weather week are cheap to draw: the numbers show
+    /// what a frame costs (the icons are drawn once and kept).
+    #[test]
+    fn the_calendar_and_week_screens_cost_little_to_draw() {
+        let (wd, _, _) = preview_data();
+        let mut screen = free_draw::FreeScreen::new();
+        for name in ["calendar", "week"] {
+            for (w, h) in [(1920u32, 462u32), (462, 1920)] {
+                let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(w, h));
+                screen.draw(&mut fb, (0, 0, w, h), name, &wd, ColorMode::Default); // the first frame draws the icons
+                let t = Instant::now();
+                for _ in 0..40 {
+                    screen.draw(&mut fb, (0, 0, w, h), name, &wd, ColorMode::Default);
+                }
+                let per_frame = t.elapsed().as_secs_f64() * 1000.0 / 40.0;
+                println!("{name} {w}x{h}: {per_frame:.2} ms a frame");
+                assert!(per_frame < 60.0, "{name} {w}x{h}: {per_frame} ms a frame");
+                // and something was drawn
+                assert!(fb.as_bytes().iter().any(|b| *b != 0), "{name} drew nothing");
+            }
+        }
+    }
 
     /// A representative 7-day forecast, varied enough (different weekdays,
     /// icons, temperature spreads, and one day with no rain-probability data)

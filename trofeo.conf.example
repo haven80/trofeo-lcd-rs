@@ -589,6 +589,28 @@ language = en
 # name to override it (requires a restart, like deepcool/fps_monitor/screenshot_key):
 # weather_city = Milano
 # weather_unit = c        # c (default) or f
+
+# --- Weather bar (3.8.0) ----------------------------------------------------
+# A thin strip at the top or the bottom of tiles, deck, orbit, cards, console, blueprint,
+# dots, lanes, pillars, frame, steam and your own screens, with the weather now, the next
+# days, the date and the clock. The screen is drawn in the room that is left.
+# weather_bar = off              # off | top | bottom
+# weather_bar_clock = true       # the clock on the right
+# weather_bar_date = true        # the date beside the clock (dropped first when there is no room)
+# weather_bar_days = 3           # next days, 0-6
+# weather_bar_opacity = 60       # background, 0 (see-through) - 100
+# weather_bar_text = white       # white | black (black text goes with a light background)
+# weather_bar_color =            # background colour, e.g. #FFFFFF (empty = dark / white by the text)
+# weather_bar_size = 11          # height, 5-25 (% of the short side of the screen)
+# weather_bar_font = smooth      # smooth | pixel
+
+# --- Calendar (3.8.0) -------------------------------------------------------
+# The month calendar (screens "calendar" and "week", the "calendar" tile and the
+# "calendar" / "forecast" elements of a free layout) marks today and the holidays:
+# calendar_country = auto     # auto (the country of the weather place, else of the language) |
+#                             # none | IT | US | GB | DE | FR | ES | PT | UA
+# calendar_week_start = auto  # auto | monday | sunday
+# calendar_extra = 12-24, 08-15   # your own days (MM-DD), marked like holidays every year
 # Show it as a per-item line (see below, item name "weather") in default2, and/or
 # as its own big panel:
 # layout = weather              # weather panel alone

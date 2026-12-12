@@ -52,6 +52,7 @@ pub mod device_names;
 pub mod screens;
 pub mod usb_lock;
 pub mod shutdown;
+pub mod calendar;
 pub mod conf_edit;
 pub mod schema;
 pub mod i18n;

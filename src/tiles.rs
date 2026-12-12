@@ -26,6 +26,7 @@ pub mod dash;
 pub mod game;
 pub mod music;
 pub mod steam_flow;
+pub mod strip;
 
 // ------------------------------------------------------------------ settings
 
@@ -56,16 +57,18 @@ pub enum Kind {
     Fans,
     MbTemp,
     DiskTemp,
+    /// The month, today marked, the holidays of a country (3.8.0).
+    Calendar,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 22] = [
+    pub const ALL: [Kind; 23] = [
         Kind::Clock, Kind::Cpu, Kind::CpuTemp, Kind::CpuWatt, Kind::Gpu, Kind::GpuTemp, Kind::GpuHotspot, Kind::GpuWatt,
         Kind::Ram, Kind::Net, Kind::Disk, Kind::Fps, Kind::Weather, Kind::Music, Kind::Pihole,
-        Kind::CpuFan, Kind::CaseFan, Kind::Pump, Kind::GpuFan, Kind::Fans, Kind::MbTemp, Kind::DiskTemp,
+        Kind::CpuFan, Kind::CaseFan, Kind::Pump, Kind::GpuFan, Kind::Fans, Kind::MbTemp, Kind::DiskTemp, Kind::Calendar,
     ];
     pub const NAMES: &'static str =
-        "clock, cpu, cpu_temp, cpu_watt, gpu, gpu_temp, gpu_hotspot, gpu_watt, ram, net, disk, fps, weather, music, pihole, cpu_fan, case_fan, pump, gpu_fan, fans, mb_temp, disk_temp";
+        "clock, cpu, cpu_temp, cpu_watt, gpu, gpu_temp, gpu_hotspot, gpu_watt, ram, net, disk, fps, weather, music, pihole, cpu_fan, case_fan, pump, gpu_fan, fans, mb_temp, disk_temp, calendar";
 
     pub fn key(self) -> &'static str {
         match self {
@@ -91,6 +94,7 @@ impl Kind {
             Kind::Fans => "fans",
             Kind::MbTemp => "mb_temp",
             Kind::DiskTemp => "disk_temp",
+            Kind::Calendar => "calendar",
         }
     }
 
@@ -123,6 +127,7 @@ impl Kind {
             "fans" | "ventole" => Kind::Fans,
             "mb_temp" | "mbtemp" | "board_temp" | "motherboard" | "scheda_madre" => Kind::MbTemp,
             "disk_temp" | "disktemp" | "ssd_temp" | "nvme_temp" => Kind::DiskTemp,
+            "calendar" | "calendario" | "month" | "mese" => Kind::Calendar,
             _ => return None,
         })
     }
@@ -535,7 +540,9 @@ fn smooth_step(t: f32) -> f32 {
 pub type Rect = (u32, u32, u32, u32);
 
 fn weight(kind: Kind) -> f32 {
-    if kind == Kind::Clock || kind == Kind::Weather || kind == Kind::Music {
+    if kind == Kind::Calendar {
+        2.0
+    } else if kind == Kind::Clock || kind == Kind::Weather || kind == Kind::Music {
         1.5
     } else {
         1.0
@@ -1243,6 +1250,11 @@ fn view(spec: TileSpec, d: &WidgetData, s: &Settings, now: &chrono::DateTime<Loc
             v.fans = hw.fan_rows().into_iter().map(|(n, r)| (n.to_ascii_uppercase(), r)).collect();
             v.look = Look::Bar;
         }
+        Kind::Calendar => {
+            use chrono::Datelike;
+            let now = Local::now();
+            v.label = format!("{} {}", i18n::month_name(now.month0()).to_uppercase(), now.year());
+        }
         Kind::MbTemp | Kind::DiskTemp => {
             let (label, t) = if spec.kind == Kind::MbTemp { ("BOARD TEMP", hw.mb_temp) } else { ("DISK TEMP", hw.disk_temp) };
             v.label = label.into();
@@ -1316,6 +1328,8 @@ struct Look2 {
     text: Rgb,
     muted: Rgb,
     track_alpha: u8,
+    /// A light tile (the weather icon's clouds are darker).
+    light: bool,
 }
 
 fn draw_tile(p: &mut Painter, pal: &Palette, s: &Settings, v: &TileView, rect: Rect, rel: (u32, u32), color_mode: ColorMode) {
@@ -1329,10 +1343,11 @@ fn draw_tile(p: &mut Painter, pal: &Palette, s: &Settings, v: &TileView, rect: R
     p.layer.fill_rrect_solid((x, y, w, h), radius, fill, pal.alpha);
     p.layer.stroke_rrect((x, y, w, h), radius, 1.5, (255, 255, 255), if pal.light { 150 } else { 34 });
 
-    let look = Look2 { text: pal.text, muted: lerp_rgb(pal.text, pal.fill, 0.42), track_alpha: if pal.light { 38 } else { 40 } };
+    let look = Look2 { text: pal.text, muted: lerp_rgb(pal.text, pal.fill, 0.42), track_alpha: if pal.light { 38 } else { 40 }, light: pal.light };
     match v.kind {
         Kind::Clock => draw_clock(p, &look, v, (x, y, w, h)),
         Kind::Weather => draw_weather(p, &look, v, (x, y, w, h)),
+        Kind::Calendar => draw_calendar(p, &look, v, (x, y, w, h)),
         Kind::Music => draw_music(p, &look, v, (x, y, w, h)),
         Kind::Fans => draw_fans(p, &look, s, v, (x, y, w, h), color_mode),
         _ => match (v.look, v.frac) {
@@ -1544,8 +1559,7 @@ fn draw_weather(p: &mut Painter, look: &Look2, v: &TileView, (x, y, w, h): (f32,
     let lbase = y + pad + lcap;
     let lab = if p.font == FontStyle::Smooth { W::Medium } else { W::Regular };
     p.text(x + pad, lbase, &fit_label(p, &v.label, lcap, inner), lcap, lab, look.muted, 255);
-    let icon_scale = (((h - 2.0 * pad) * 0.5) / weather_icon::ICON_SIZE as f32).floor().max(1.0) as u32;
-    let icon_px = weather_icon::size(icon_scale) as f32;
+    let icon_px = ((h - 2.0 * pad) * 0.55).floor().max(8.0);
     let show_icon = v.icon.is_some() && icon_px + pad < inner * 0.45;
     let (top, bottom) = (lbase + pad * 0.5, y + h - pad - if v.detail.is_empty() { 0.0 } else { lcap * 1.4 });
     let avail = (bottom - top).max(10.0);
@@ -1553,24 +1567,64 @@ fn draw_weather(p: &mut Painter, look: &Look2, v: &TileView, (x, y, w, h): (f32,
     let cap = p.fit(&v.value, (avail * 0.7).min(h * 0.4), max_w.max(20.0), W::Regular);
     let base = top + (avail + cap) / 2.0;
     p.text(x + pad, base, &v.value, cap, W::Regular, look.text, 255);
-    if let (true, Some((icon, (r, g, b)))) = (show_icon, v.icon) {
-        let n = weather_icon::size(icon_scale);
-        let mut tmp = Framebuffer::new(trofeo_lcd::Resolution::new(n, n));
-        tmp.clear(1, 0, 2);
-        weather_icon::draw(&mut tmp, 0, 0, icon_scale, icon, r, g, b);
+    if let (true, Some((icon, _))) = (show_icon, v.icon) {
+        let n = icon_px.round().max(8.0) as u32;
+        let pic = crate::weather_art::cached(icon, n, look.light, None);
         let (ix, iy) = ((x + w - pad - icon_px) as i32, (y + (h - icon_px) / 2.0) as i32);
         for py in 0..n {
             for px in 0..n {
-                let i = ((py * n + px) * 3) as usize;
-                let c = &tmp.as_bytes()[i..i + 3];
-                if (c[0], c[1], c[2]) != (1, 0, 2) {
-                    p.layer.over(ix + px as i32, iy + py as i32, (c[0], c[1], c[2]), 255);
-                }
+                let i = ((py * n + px) * 4) as usize;
+                p.layer.over(ix + px as i32, iy + py as i32, (pic[i], pic[i + 1], pic[i + 2]), pic[i + 3]);
             }
         }
     }
     if !v.detail.is_empty() {
         p.text(x + pad, y + h - pad, &fit_label(p, &v.detail, lcap * 1.1, inner), lcap * 1.1, W::Regular, look.muted, 255);
+    }
+}
+
+/// The month: the days in a grid under the title, today in a disc, the holidays in red.
+fn draw_calendar(p: &mut Painter, look: &Look2, v: &TileView, (x, y, w, h): (f32, f32, f32, f32)) {
+    use chrono::Datelike;
+    let pad = pad_for(w, h);
+    let inner = w - 2.0 * pad;
+    let lcap = label_cap(h) * 1.15;
+    let lbase = y + pad + lcap;
+    let lab = if p.font == FontStyle::Smooth { W::Medium } else { W::Regular };
+    p.text(x + pad, lbase, &fit_label(p, &v.label, lcap, inner), lcap, lab, look.text, 255);
+    let today = Local::now().date_naive();
+    let days = crate::calendar_view::days_for(today.year());
+    let month = trofeo_lcd::calendar::month_grid(today.year(), today.month(), days.sunday_first);
+    let top = lbase + pad * 0.6;
+    let avail = (y + h - pad - top).max(10.0);
+    let (cw, rh) = (inner / 7.0, avail / 7.0);
+    let cap = (rh * 0.6).min(cw * 0.5).max(6.0);
+    let head: Vec<String> = trofeo_lcd::calendar::week_header(days.sunday_first).iter().map(|d| i18n::weekday_short(*d).to_string()).collect();
+    let hcap = head.iter().map(|t| p.fit(t, cap * 0.78, cw * 0.96, W::Regular)).fold(f32::MAX, f32::min);
+    let centred = |p: &mut Painter, cx: f32, cy: f32, text: &str, cap: f32, color: Rgb| {
+        let tw = p.width(text, cap, W::Regular);
+        p.text(cx - tw / 2.0, cy + cap / 2.0, text, cap, W::Regular, color, 255);
+    };
+    for (i, t) in head.iter().enumerate() {
+        centred(p, x + pad + cw * (i as f32 + 0.5), top + rh * 0.5, t, hcap, look.muted);
+    }
+    let accent: Rgb = (0xFF, 0x6B, 0x35);
+    for (row, week) in month.weeks.iter().enumerate() {
+        let cy = top + rh * (1.5 + row as f32);
+        for (col, day) in week.iter().enumerate() {
+            let Some(day) = day else { continue };
+            let cx = x + pad + cw * (col as f32 + 0.5);
+            let date = chrono::NaiveDate::from_ymd_opt(today.year(), today.month(), *day).unwrap_or(today);
+            let weekend = matches!(date.weekday(), chrono::Weekday::Sat | chrono::Weekday::Sun);
+            let holiday = trofeo_lcd::calendar::is_holiday(&days.list, &days.extra, date);
+            let mut c = if holiday { (0xFF, 0x6B, 0x6B) } else if weekend { look.muted } else { look.text };
+            if date == today {
+                let r = (cw.min(rh) * 0.46).max(5.0);
+                p.layer.fill_rrect_solid((cx - r, cy - r, 2.0 * r, 2.0 * r), r, accent, 255);
+                c = (0xFF, 0xFF, 0xFF);
+            }
+            centred(p, cx, cy, &day.to_string(), cap, c);
+        }
     }
 }
 

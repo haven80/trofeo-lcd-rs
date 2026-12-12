@@ -10,11 +10,14 @@ use std::time::SystemTime;
 use trofeo_lcd::free::{self, Element, Free, Kind};
 
 mod spectrum_el;
+mod calendar_el;
 
 /// The screens of the free layouts: the files read so far and the images loaded for them.
 pub struct FreeScreen {
     files: HashMap<String, Cached>,
     images: HashMap<(String, u32, u32), Option<Arc<Picture>>>,
+    /// The weather icons drawn so far: `(condition, size, light page, one colour)`.
+    icons: HashMap<(u8, u32, bool, Option<Rgb>), Arc<Picture>>,
 }
 
 struct Cached {
@@ -32,7 +35,7 @@ struct Picture {
 
 impl FreeScreen {
     pub fn new() -> FreeScreen {
-        FreeScreen { files: HashMap::new(), images: HashMap::new() }
+        FreeScreen { files: HashMap::new(), images: HashMap::new(), icons: HashMap::new() }
     }
 
     /// The layout `name`, read again when its file changed (looked at once a second).
@@ -136,7 +139,20 @@ impl FreeScreen {
             Kind::Rect => {
                 let (px, py) = free::place(e, aw, ah, w_px, h_px);
                 let c = e.color.unwrap_or((0x20, 0x20, 0x2C));
-                blend_rect(fb, area, ax + px, ay + py, w_px, h_px, c, e.opacity as f32 / 100.0);
+                if e.radius > 0.0 {
+                    blend_round_rect(fb, area, ax + px, ay + py, w_px, h_px, e.radius / 100.0 * w_px.min(h_px), c, e.opacity as f32 / 100.0);
+                } else {
+                    blend_rect(fb, area, ax + px, ay + py, w_px, h_px, c, e.opacity as f32 / 100.0);
+                }
+            }
+            Kind::Calendar | Kind::Weather | Kind::Forecast => {
+                let (px, py) = free::place(e, aw, ah, w_px, h_px);
+                let rect = (ax + px, ay + py, w_px, h_px);
+                match e.kind {
+                    Kind::Calendar => calendar_el::draw_calendar(fb, area, e, rect, text_color),
+                    Kind::Weather => self.draw_weather_icon(fb, area, e, rect, wd),
+                    _ => self.draw_forecast(fb, area, e, rect, wd, text_color),
+                }
             }
             Kind::Bar => {
                 let (px, py) = free::place(e, aw, ah, w_px, h_px);
@@ -247,6 +263,24 @@ fn placeholder(name: &str, wd: &layouts::WidgetData) -> String {
             .map(|w| if opts().weather_fahrenheit { format!("{:.0}F", w.temp_c * 9.0 / 5.0 + 32.0) } else { format!("{:.0}C", w.temp_c) })
             .unwrap_or_else(dash),
         "weather_city" => wd.weather.as_ref().and_then(|w| w.city.clone()).unwrap_or_default(),
+        "weather_deg" => wd
+            .weather
+            .as_ref()
+            .map(|w| format!("{:.0}\u{b0}", w.temp_in(opts().weather_fahrenheit)))
+            .unwrap_or_else(dash),
+        "weather_text" => wd.weather.as_ref().map(|w| crate::weather_icon::condition_name(w.icon).to_string()).unwrap_or_default(),
+        "weather_humidity" => wd.weather.as_ref().and_then(|w| w.humidity).map(|h| format!("{h}%")).unwrap_or_else(dash),
+        "weather_high" | "weather_low" => wd
+            .weather
+            .as_ref()
+            .and_then(|w| w.forecast.first())
+            .map(|d| {
+                let f = opts().weather_fahrenheit;
+                format!("{:.0}{}", if name == "weather_high" { d.temp_max_in(f) } else { d.temp_min_in(f) }, if f { "F" } else { "C" })
+            })
+            .unwrap_or_else(dash),
+        "month" => { use chrono::Datelike; i18n::month_name(now.month0()).to_uppercase() }
+        "year" => { use chrono::Datelike; now.year().to_string() }
         "cpu_name" | "gpu_name" => trofeo_lcd::device_names::placeholder(name).unwrap_or_default(),
         n if n.starts_with("pihole_") => trofeo_lcd::pihole::placeholder(n, &trofeo_lcd::pihole::snapshot()).unwrap_or_else(dash),
         _ => dash(),
@@ -386,6 +420,33 @@ fn mix(px: &mut [u8], c: Rgb, a: f32) {
     }
 }
 
+/// A rectangle with rounded corners (radius `r` pixels, smooth edge).
+fn blend_round_rect(fb: &mut Framebuffer, area: (u32, u32, u32, u32), x: f32, y: f32, w: f32, h: f32, r: f32, c: Rgb, alpha: f32) {
+    let r = r.min(w / 2.0).min(h / 2.0).max(0.0);
+    if r < 1.0 {
+        return blend_rect(fb, area, x, y, w, h, c, alpha);
+    }
+    // the middle band in one go, then the four corner squares pixel by pixel
+    blend_rect(fb, area, x, y + r, w, h - 2.0 * r, c, alpha);
+    blend_rect(fb, area, x + r, y, w - 2.0 * r, r, c, alpha);
+    blend_rect(fb, area, x + r, y + h - r, w - 2.0 * r, r, c, alpha);
+    let stride = fb.width() as usize;
+    for (qx, qy, cx, cy) in [(x, y, x + r, y + r), (x + w - r, y, x + w - r, y + r), (x, y + h - r, x + r, y + h - r), (x + w - r, y + h - r, x + w - r, y + h - r)] {
+        let Some((x0, y0, cw, ch)) = clip(fb, area, qx, qy, r, r) else { continue };
+        let px = fb.as_bytes_mut();
+        for yy in y0..y0 + ch {
+            for xx in x0..x0 + cw {
+                let d = ((xx as f32 + 0.5 - cx).powi(2) + (yy as f32 + 0.5 - cy).powi(2)).sqrt();
+                let cover = (r + 0.5 - d).clamp(0.0, 1.0);
+                if cover > 0.0 {
+                    let i = (yy as usize * stride + xx as usize) * 3;
+                    mix(&mut px[i..i + 3], c, alpha * cover);
+                }
+            }
+        }
+    }
+}
+
 fn blend_rect(fb: &mut Framebuffer, area: (u32, u32, u32, u32), x: f32, y: f32, w: f32, h: f32, c: Rgb, alpha: f32) {
     let Some((x0, y0, cw, ch)) = clip(fb, area, x, y, w, h) else { return };
     if alpha >= 0.999 {
@@ -395,12 +456,18 @@ fn blend_rect(fb: &mut Framebuffer, area: (u32, u32, u32, u32), x: f32, y: f32, 
     if alpha <= 0.0 {
         return;
     }
+    // whole numbers instead of floats: a layout's background is a rectangle over the whole screen
     let stride = fb.width() as usize;
+    let a = (alpha.clamp(0.0, 1.0) * 256.0).round() as i32;
+    let src = [c.0 as i32, c.1 as i32, c.2 as i32];
     let px = fb.as_bytes_mut();
     for yy in y0..y0 + ch {
-        for xx in x0..x0 + cw {
-            let i = (yy as usize * stride + xx as usize) * 3;
-            mix(&mut px[i..i + 3], c, alpha);
+        let row = (yy as usize * stride + x0 as usize) * 3;
+        for p in px[row..row + cw as usize * 3].chunks_exact_mut(3) {
+            for k in 0..3 {
+                let d = p[k] as i32;
+                p[k] = (d + (((src[k] - d) * a + 128) >> 8)) as u8;
+            }
         }
     }
 }

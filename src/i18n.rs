@@ -321,6 +321,30 @@ const UA_MONTHS: [&str; 12] = [
     "вересня", "жовтня", "листопада", "грудня",
 ];
 
+const EN_MONTHS: [&str; 12] = [
+    "January", "February", "March", "April", "May", "June", "July", "August",
+    "September", "October", "November", "December",
+];
+// Nominative, as the title of a calendar page ("Грудень 2026").
+const UA_MONTHS_NOM: [&str; 12] = [
+    "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень",
+    "Вересень", "Жовтень", "Листопад", "Грудень",
+];
+
+/// The name of a month (`month0` 0-11) in the language of the screen, for a calendar title.
+pub fn month_name(month0: u32) -> &'static str {
+    let i = (month0 % 12) as usize;
+    match language() {
+        Lang::En => EN_MONTHS[i],
+        Lang::It => IT_MONTHS[i],
+        Lang::De => DE_MONTHS[i],
+        Lang::Es => ES_MONTHS[i],
+        Lang::Fr => FR_MONTHS[i],
+        Lang::Pt => PT_MONTHS[i],
+        Lang::Ua => UA_MONTHS_NOM[i],
+    }
+}
+
 fn wd_index(w: Weekday) -> usize {
     w.num_days_from_monday() as usize
 }

@@ -1,0 +1,10 @@
+# week
+rect  x=0 y=0 w=100 h=100 color=#0E1014 opacity=90
+rect  x=1 y=3 w=30 h=94 color=#1A1D23 radius=6
+weather x=2 y=8 w=12 h=84
+text  x=15 y=30 anchor=l size=11 font=smooth weight=light color=#F4F6FA text="{weather_deg}"
+text  x=15 y=52 anchor=l w=15 size=3 font=smooth weight=regular color=#C9CEDA text="{weather_text}"
+text  x=15 y=64 anchor=l w=15 size=3 font=smooth weight=regular color=#8F97A8 text="{weather_city}"
+text  x=15 y=76 anchor=l w=15 size=3 font=smooth weight=regular color=#8F97A8 text="{weather_humidity}"
+rect  x=32 y=3 w=67 h=94 color=#1A1D23 radius=6
+forecast x=33.5 y=7 w=64 h=86 shape=row days=7 font=smooth weight=regular color=#EDEFF4

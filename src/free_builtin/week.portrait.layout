@@ -1,0 +1,9 @@
+# week, portrait
+rect  x=0 y=0 w=100 h=100 color=#0E1014 opacity=90
+rect  x=3 y=1.5 w=94 h=26 color=#1A1D23 radius=7
+weather x=5 y=3 w=40 h=23
+text  x=48 y=11 anchor=l w=46 size=11 font=smooth weight=light color=#F4F6FA text="{weather_deg}"
+text  x=48 y=18 anchor=l w=46 size=3 font=smooth weight=regular color=#C9CEDA text="{weather_text}"
+text  x=48 y=22 anchor=l w=46 size=3 font=smooth weight=regular color=#8F97A8 text="{weather_city}"
+rect  x=3 y=29 w=94 h=69.5 color=#1A1D23 radius=4
+forecast x=5 y=30.5 w=90 h=66.5 shape=column days=7 font=smooth weight=regular color=#EDEFF4

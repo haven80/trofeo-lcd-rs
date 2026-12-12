@@ -1359,7 +1359,8 @@ ring  x=80 y=62 w=30 h=70 anchor=c value=gpu text="{gpu}"
 - `text`: `text="..."`, `size` (the scale of the font, 1-80), `color`, `font` (`pixel` or `smooth`) and `weight` (`light`, `regular`, `medium`; for the smooth font); `w` is an optional limit of the width (a longer text is made smaller). Inside the text `{name}` is replaced with a live value: `{cpu}` `{gpu}` `{ram}` `{cpu_temp}` `{gpu_temp}` `{gpu_hotspot}` `{cpu_power}` `{gpu_power}` `{cpu_mhz}` `{cpu_freq}` `{fps}` `{ram_used}` `{ram_free}` `{ram_total}` `{net_down}` `{net_up}` `{disk_read}` `{disk_write}` `{song}` `{time}` `{time_short}` `{date}` `{weather_temp}` `{weather_city}` `{cpu_name}` `{gpu_name}`, and, with a [Pi-hole](#pi-hole), `{pihole_queries}` `{pihole_blocked}` `{pihole_percent}` `{pihole_domains}` and more. A value that is not available on your PC shows `--`.
 - `bar`: `w`, `h`, `value=` one of `cpu gpu ram cpu_temp gpu_temp gpu_hotspot cpu_power gpu_power cpu_mhz fps pihole_percent pihole_cached_percent pihole_forwarded_percent`, `min` (0) and `max` (the usual maximum of the value), `color` (default: by level), `back` (the track), `color2` (a second color: the filled part runs from `color` to it) and `flow` (seconds per loop of a gradient that flows along; 0 = still), `hot=` and `hot_color=` (from that value up the bar takes that color).
 - `ring`: like `bar` (`w`, `h` give the size, the ring is a circle in it), plus `thick` (% of the radius) and `text` (shown in the middle, sized to fit).
-- `rect`: `w`, `h`, `color`, `opacity` (0-100).
+- `rect`: `w`, `h`, `color`, `opacity` (0-100) and `radius` (rounded corners, 0-50, a % of the shorter side; 50 is a pill).
+- `calendar`, `weather`, `forecast`: the month, the weather now and the next days. See [Calendar and weather](#calendar-and-weather).
 - `spectrum`: the music spectrum, as a row, a column or a circle, with its own colours, the left or the right channel, or only the bass, the mids or the highs. See [The spectrum in a layout](#the-spectrum-in-a-layout).
 - `image`: `file="C:\Pictures\logo.png"` (a path, or relative to the folder of the configuration file), `w`, `h` (the picture is fitted in), `opacity`. PNG, JPEG, GIF (first frame), BMP, WebP.
 - A mistake is written on the screen with its line number (and in the console), and the rest of your settings keep working. The file is looked at again once a second, so what you save appears at once without a restart.
@@ -1367,6 +1368,50 @@ ring  x=80 y=62 w=30 h=70 anchor=c value=gpu text="{gpu}"
 **The builder**: drag a box to move it, drag the corner to resize it (everything but a text; a text is sized with its *Text size*), click an element (or its entry in the list) to edit it on the right. Arrows nudge by half a percent, Delete removes, Ctrl+D copies, Ctrl+Z / Ctrl+Y undo and redo, and Alt while dragging turns the snapping off (positions snap to half a percent and to the edges and middle). *Lock* stops the mouse from moving an element (for a background rectangle). Every change is saved at once; *Add it to the screens* puts the layout in your `layout` list, and then the screen follows your work as you make it. To share a layout, give the `.layout` file to someone; they put it in their `layouts` folder.
 
 The free layout is a screen like *tiles* or *frame*: it is shown when idle, and the gaming and music screens still take over when they start.
+
+### Calendar and weather
+
+Three elements for a free layout, and two screens that use them: **`layout = calendar`** (the month with today marked, the clock, the weather now and the next days) and **`layout = week`** (the weather now and a week of icons), each with a version for a portrait panel. The icons are drawn once from shapes (a sun with rays, soft clouds, drops, flakes, a bolt) and kept, so a frame costs a few small copies; the calendar is plain text.
+
+```text
+calendar x=2 y=6 w=32 h=88 font=smooth color=#EDEFF4 color2=#FF6B35 hot_color=#FF7A7A
+weather  x=2 y=8 w=12 h=84
+forecast x=33 y=7 w=64 h=86 shape=row days=7
+forecast x=66 y=6 w=31 h=88 shape=column from=1 days=5 light=true
+```
+
+- `calendar`: the month of today, today in a disc (`color2`, orange by default), the holidays in `hot_color`, weekends a little dimmer; `color` is the colour of the numbers, `font` and `weight` as for a text. It always keeps room for six weeks, so it does not change size from a month to the next.
+- `weather`: the icon of the weather now (`w`, `h` give the room, the icon is the biggest square in it). `color=` draws it all in one colour; `light=true` makes the clouds darker, for a light background.
+- `forecast`: the next days with weekday, icon, high and low. `shape=row` puts a column for each day, `shape=column` a line for each day (with thin lines between, `color2`); `days` is how many (1-7), `from` the first one (`0` today, `1` tomorrow); `light`, `color` and `font` as above. The data is the 7-day forecast of the weather feature (it needs the weather to work: see [Weather](#weather)); the unit is `weather_unit`.
+- More `{...}` for a text: `{weather_deg}` (`21°`; the smooth font draws the degree sign, the pixel font does not), `{weather_text}` (the conditions), `{weather_humidity}`, `{weather_high}`, `{weather_low}` (today), `{month}` and `{year}`.
+
+**Holidays** are the main national ones of the country (fixed dates, those tied to Easter and "the n-th Monday of the month" kind), worked out in the program: no network and no file. Check your official calendar for regional days.
+
+| Key | Values | Default |
+|---|---|---|
+| `calendar_country` | `auto`, `none`, or `IT` `US` `GB` `DE` `FR` `ES` `PT` `UA` | `auto` |
+| `calendar_week_start` | `auto` (Sunday for the US, Monday elsewhere), `monday`, `sunday` | `auto` |
+| `calendar_extra` | your own days, `MM-DD` separated by commas: `12-24, 08-15` | none |
+
+`auto` takes the country of the place the weather is for, and without it the country that goes with the language of the screen (`en` has none: set `calendar_country`). The same calendar is the **`calendar` tile** of the tiles layout (`tiles = calendar, weather, clock | cpu, gpu, ram`), which also shows the new icons in its weather tile.
+
+### The weather bar
+
+A thin strip along the top or the bottom of the screen with the weather now (icon, temperature, conditions), the next days (weekday, icon, high and low), the date and the clock. It works on **tiles, deck, orbit, cards, console, blueprint, dots, lanes, pillars, frame, steam and the screens you designed**: the screen is drawn in the room that is left. It is off by default, it costs next to nothing (it is drawn again once a minute, when the clock changes) and it follows the weather of `weather_city` and `weather_unit`.
+
+| Key | Values | Default |
+|---|---|---|
+| `weather_bar` | `off`, `top`, `bottom` | `off` |
+| `weather_bar_clock` | `true`/`false`: the clock on the right | `true` |
+| `weather_bar_date` | `true`/`false`: the date beside the clock | `true` |
+| `weather_bar_days` | `0`-`6`: the next days | `3` |
+| `weather_bar_opacity` | `0`-`100`: the background (`0` = see-through) | `60` |
+| `weather_bar_text` | `white` or `black` (black goes with a light background) | `white` |
+| `weather_bar_color` | the colour of the background (empty = dark for white text, white for black text) | none |
+| `weather_bar_size` | `5`-`25`: height, % of the short side of the screen | `11` |
+| `weather_bar_font` | `smooth` or `pixel` | `smooth` |
+
+When the screen is too narrow, the bar drops what does not fit: first the conditions, then the days from the last, then the date. Every screen has its own config file, so each one can have its own bar. Music screens are full-panel cards and have no bar.
 
 ### The spectrum in a layout
 
@@ -1562,7 +1607,7 @@ layout_interval = 20
 
 | Key | Values | Default |
 |---|---|---|
-| `tiles` | the tiles: `clock cpu cpu_temp cpu_watt gpu gpu_temp gpu_hotspot gpu_watt ram net disk fps weather music pihole`, and with LibreHardwareMonitor `cpu_fan case_fan pump gpu_fan fans mb_temp disk_temp`, `,` between tiles, `\|` between rows, `:ring` for a ring, `clock:tall` (first tile only) as tall as all the rows; at most 16 | `clock:tall, cpu_temp, gpu_temp \| ram:ring, cpu:ring, gpu:ring` |
+| `tiles` | the tiles: `clock cpu cpu_temp cpu_watt gpu gpu_temp gpu_hotspot gpu_watt ram net disk fps weather music pihole calendar`, and with LibreHardwareMonitor `cpu_fan case_fan pump gpu_fan fans mb_temp disk_temp`, `,` between tiles, `\|` between rows, `:ring` for a ring, `clock:tall` (first tile only) as tall as all the rows; at most 16 | `clock:tall, cpu_temp, gpu_temp \| ram:ring, cpu:ring, gpu:ring` |
 | `tiles_rpm` | a `CPU 1240 / CASE 780 RPM` line on the CPU tiles (needs LibreHardwareMonitor) | `true` |
 | `tiles_fan_max` | the RPM that fills the bar of a fan tile, `500`-`10000` | `2500` |
 | `tiles_font` | `smooth` \| `pixel` | `smooth` |

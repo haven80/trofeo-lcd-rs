@@ -103,6 +103,11 @@ If a feature is nice but heavy, it is made light or it stays out.<br>
 <td width="33%" align="center"><img src="img/layout-cpu-gpu.png" width="100%" alt="cpu-gpu"><br><sub><code>layout = cpu-gpu</code></sub></td>
 </tr>
 <tr>
+<td width="33%" align="center"><img src="img/layout-calendar.png" width="100%" alt="calendar"><br><sub><code>layout = calendar</code></sub></td>
+<td width="33%" align="center"><img src="img/layout-week.png" width="100%" alt="week"><br><sub><code>layout = week</code></sub></td>
+<td width="33%" align="center"><img src="img/weather-bar.png" width="100%" alt="weather bar"><br><sub><code>weather_bar = top</code></sub></td>
+</tr>
+<tr>
 <td width="33%" align="center"><img src="img/layout-temps.png" width="100%" alt="temps"><br><sub><code>layout = temps</code></sub></td>
 <td width="33%" align="center"><img src="img/layout-overview.png" width="100%" alt="overview"><br><sub><code>layout = overview</code></sub></td>
 <td width="33%" align="center"><img src="img/layout-grid6.png" width="100%" alt="grid6"><br><sub><code>layout = grid6</code></sub></td>
@@ -424,6 +429,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.8.0 — a calendar, a week of weather, rounded cards.** Screens `calendar` and `week`, modern weather icons, the elements `calendar`, `weather` and `forecast` for your own layouts, a `calendar` tile and the holidays of eight countries. Light on CPU: icons drawn once, nothing from the network.<br>
 **3.7.2 — two screens, one at a time on the USB.** The copies share a lock so they never write to the USB at the same moment, start 3 seconds apart, and the program closes without cutting a picture in half (shutdown, tray Exit).<br>
 **3.7.1 — screens that recover by themselves.** A USB error no longer ends the program (it connects to the screen again by itself), saving the settings no longer loads an unchanged background again, and the first copy restarts the others if they end.<br>
 **3.7.0 — two or more screens.** One configuration file for each screen (`trofeo.conf`, `trofeo-screen2.conf`, ...) and a copy of the program for each one, started by the first; the settings editor has a *Screens* bar to switch between them, add one and tell which is which. `lcd_index`, `start_other_screens` and `trofeo_lcd --lcd-list`.<br>
@@ -445,7 +451,7 @@ Every version in detail: [docs/HISTORY.md](./docs/HISTORY.md) and the [releases]
 
 ## Support the project
 
-trofeo_lcd is free and open source, and it is made in my spare time. If it makes your desk look better and you would like to say thanks, you can [buy me a coffee with PayPal](https://www.paypal.com/paypalme/YOUR_PAYPAL_NAME). It is never required: a star on the repository, a bug report or a new theme help just as much.
+trofeo_lcd is free and open source, and it is made in my spare time. If it makes your desk look better and you would like to say thanks, you can [buy me a coffee with PayPal](https://www.paypal.com/paypalme/MassimilianoCassaro). It is never required: a star on the repository, a bug report or a new theme help just as much.
 
 ## About
 

@@ -237,6 +237,8 @@ pub const LAYOUT_NAMES: &[(&str, &str, &str)] = &[
     ("ledger", "Ledger: a navy ledger with gold lines, one row per device, flowing bars", "Ledger: registro blu con filetti oro, una riga per dispositivo, barre che scorrono"),
     ("haiku", "Haiku: a huge light clock, lots of space, one line of readings", "Haiku: orologio enorme e leggero, molto spazio, una riga di valori"),
     ("peach", "Peach: a warm light page with three gradient rings", "Peach: pagina chiara e calda con tre anelli sfumati"),
+    ("calendar", "Calendar: the month with today marked and the holidays, the clock, the weather and the next days", "Calendario: il mese con oggi evidenziato e le festività, l'orologio, il meteo e i prossimi giorni"),
+    ("week", "Week: the weather now and the next seven days, with modern icons", "Settimana: il meteo di adesso e dei prossimi sette giorni, con icone moderne"),
     ("pulse", "Pulse: a big clock over a wide mirrored spectrum", "Pulse: un grande orologio sopra uno spettro speculare a tutta larghezza"),
     ("radial", "Radial: the spectrum in a ring around the clock", "Radial: lo spettro in un anello attorno all'orologio"),
     ("stereo", "Stereo: two rings, the left and the right channel, the clock between", "Stereo: due anelli, canale sinistro e destro, l'orologio in mezzo"),
@@ -274,6 +276,7 @@ pub const TILE_KINDS: &[(&str, &str, &str)] = &[
     ("fans", "All the fans in one tile", "Tutte le ventole in un tile"),
     ("mb_temp", "Motherboard temperature", "Temperatura scheda madre"),
     ("disk_temp", "Disk temperature", "Temperatura disco"),
+    ("calendar", "Calendar (the month, today marked, holidays)", "Calendario (il mese, oggi evidenziato, festività)"),
 ];
 
 /// What a deck column / card / orbit cluster can show: (name, English, Italian).
@@ -1071,6 +1074,27 @@ pub fn fields() -> Vec<Field> {
         .group("weather")
         .help("Empty = found from the internet address", "Vuoto = trovata dall'indirizzo internet"));
     add(Field::new("weather_unit", "online", "Unit", "Unità", Choice(&["c", "f"])).def("c").group("weather"));
+    add(Field::new("calendar_country", "online", "Holidays of", "Festività di", Choice(&["auto", "none", "IT", "US", "GB", "DE", "FR", "ES", "PT", "UA"]))
+        .def("auto")
+        .group("calendar")
+        .help("auto = the country of the weather place, else the one of the screen language", "auto = il paese del luogo del meteo, altrimenti quello della lingua dello schermo"));
+    add(Field::new("calendar_week_start", "online", "Week begins on", "La settimana inizia di", Choice(&["auto", "monday", "sunday"])).def("auto").group("calendar"));
+    add(Field::new("calendar_extra", "online", "Own days (MM-DD, ...)", "Giorni tuoi (MM-GG, ...)", Text)
+        .group("calendar")
+        .help("Marked like holidays, every year: 12-24, 08-15", "Segnati come festivi, ogni anno: 12-24, 08-15"));
+    add(Field::new("weather_bar", "online", "Weather bar", "Barra del meteo", Choice(&["off", "top", "bottom"]))
+        .def("off")
+        .group("weather_bar")
+        .help("A thin strip with the weather, the next days, the date and the clock on tiles, deck, orbit, cards and the other screens", "Una striscia sottile con il meteo, i prossimi giorni, la data e l'orologio su tiles, deck, orbit, cards e le altre schermate"));
+    let bar = |f: Field| f.group("weather_bar").when("weather_bar", &["top", "bottom"]);
+    add(bar(Field::new("weather_bar_clock", "online", "Clock", "Orologio", Bool).def("true")));
+    add(bar(Field::new("weather_bar_date", "online", "Date", "Data", Bool).def("true")));
+    add(bar(Field::new("weather_bar_days", "online", "Next days", "Prossimi giorni", int(0, 6)).def("3")));
+    add(bar(Field::new("weather_bar_opacity", "online", "Opacity of the background (%)", "Opacità dello sfondo (%)", int(0, 100)).def("60").help("0 = see-through", "0 = trasparente")));
+    add(bar(Field::new("weather_bar_text", "online", "Text", "Testo", Choice(&["white", "black"])).def("white")));
+    add(bar(Field::new("weather_bar_color", "online", "Background color", "Colore dello sfondo", Color).help("Empty = dark for white text, white for black text", "Vuoto = scuro per il testo bianco, bianco per il testo nero")));
+    add(bar(Field::new("weather_bar_size", "online", "Height (% of the short side)", "Altezza (% del lato corto)", int(5, 25)).def("11")));
+    add(bar(Field::new("weather_bar_font", "online", "Font", "Font", Choice(&["smooth", "pixel"])).def("smooth")));
     add(Field::new("ticker_source", "online", "Sources", "Fonti", Text)
         .restart()
         .group("news")
@@ -1279,6 +1303,8 @@ pub fn group_title(group: &str) -> (&str, &str) {
         "background" => ("Background", "Sfondo"),
         "bars" => ("Bar colors", "Colori delle barre"),
         "weather" => ("Weather", "Meteo"),
+        "calendar" => ("Calendar", "Calendario"),
+        "weather_bar" => ("Weather bar", "Barra del meteo"),
         "news" => ("News ticker", "Notizie scorrevoli"),
         "palette" => ("Colors from the presets", "Colori dai preset"),
         "look" => ("Look", "Aspetto"),

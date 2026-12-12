@@ -36,7 +36,7 @@ On Linux it needs `pkg-config` and the PulseAudio headers. Windows builds are ma
 - `src/themes.rs` — the themes: the built-in ones, and the ones of your own (`themes/<name>.theme`: save, list, load, export, checks).
 - `src/free.rs` — free layouts: the file format (read, write, check), the placeholders and metrics.
 - `src/free_builtin/` — the text of the built-in free layouts (landscape and `.portrait` versions), used through `free::BUILTIN`.
-- `src/free_draw.rs` — draws a free layout (text, bar, ring, rect, image, spectrum) with live values; `src/free_draw/spectrum_el.rs` draws the `spectrum` element (rows, columns, circles).
+- `src/free_draw.rs` — draws a free layout (text, bar, ring, rect, image, spectrum) with live values; `src/free_draw/spectrum_el.rs` draws the `spectrum` element (rows, columns, circles); `src/free_draw/calendar_el.rs` draws `calendar`, `weather` and `forecast`; `src/calendar.rs` is the date math and the holidays (no I/O); `src/weather_art.rs` draws the weather icons once and keeps them.
 - `src/bin/config_editor/builder.rs` — the visual builder of free layouts in the settings editor.
 - `src/profiles.rs` — profiles: the files, the choice (rule, hand, file), the rules and the hold, the hotkey order.
 - `src/alerts.rs` — threshold alerts: the rules, the delay and hysteresis, the border and bar.

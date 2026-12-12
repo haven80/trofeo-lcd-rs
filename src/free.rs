@@ -54,10 +54,16 @@ pub enum Kind {
     Image,
     /// The music spectrum (3.0.0): bars in a row or a column, or around a circle.
     Spectrum,
+    /// A month calendar (3.8.0): today marked, the holidays of a country (`calendar_country`).
+    Calendar,
+    /// The weather now as a modern icon (3.8.0).
+    Weather,
+    /// The next days of weather (3.8.0): weekday, icon, high and low, in a row or a column.
+    Forecast,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum];
+    pub const ALL: [Kind; 9] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum, Kind::Calendar, Kind::Weather, Kind::Forecast];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -67,6 +73,9 @@ impl Kind {
             Kind::Rect => "rect",
             Kind::Image => "image",
             Kind::Spectrum => "spectrum",
+            Kind::Calendar => "calendar",
+            Kind::Weather => "weather",
+            Kind::Forecast => "forecast",
         }
     }
 
@@ -163,6 +172,7 @@ pub const PLACEHOLDERS: &[&str] = &[
     "weather_temp", "weather_city", "cpu_name", "gpu_name",
     "pihole_queries", "pihole_blocked", "pihole_allowed", "pihole_percent", "pihole_cached_percent", "pihole_forwarded_percent", "pihole_domains",
     "pihole_cached", "pihole_forwarded", "pihole_clients", "pihole_status",
+    "weather_deg", "weather_text", "weather_humidity", "weather_high", "weather_low", "month", "year",
 ];
 
 pub fn metric_max(id: &str) -> f32 {
@@ -262,6 +272,14 @@ pub struct Element {
     pub inner: f32,
     /// Spectrum, circle: where the first bar is, in degrees clockwise from the top.
     pub rot: f32,
+    /// Rect: rounded corners, % of the shorter side (0 = square, 50 = a pill).
+    pub radius: f32,
+    /// Forecast: how many days (2-7).
+    pub days: u32,
+    /// Forecast: the first day shown, 0 = today, 1 = tomorrow.
+    pub from: u32,
+    /// Weather and forecast: the icons for a light page (darker clouds).
+    pub light: bool,
 }
 
 impl Element {
@@ -273,6 +291,9 @@ impl Element {
             Kind::Rect => (30.0, 30.0),
             Kind::Image => (20.0, 40.0),
             Kind::Spectrum => (40.0, 24.0),
+            Kind::Calendar => (36.0, 70.0),
+            Kind::Weather => (12.0, 24.0),
+            Kind::Forecast => (48.0, 22.0),
         };
         Element {
             kind,
@@ -307,6 +328,10 @@ impl Element {
             flip: false,
             inner: 40.0,
             rot: 0.0,
+            radius: 0.0,
+            days: 5,
+            from: 0,
+            light: false,
         }
     }
 }
@@ -423,7 +448,7 @@ fn color(key: &str, v: &str) -> Result<Rgb, String> {
 fn parse_line(line: &str) -> Result<Element, String> {
     let w = words(line)?;
     let kind_word = w.first().map(|s| s.to_ascii_lowercase()).unwrap_or_default();
-    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum)"))?;
+    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum, calendar, weather, forecast)"))?;
     let mut e = Element::new(kind);
     if kind == Kind::Text {
         e.text.clear();
@@ -470,6 +495,10 @@ fn parse_line(line: &str) -> Result<Element, String> {
             "flip" => e.flip = boolean(&k, v)?,
             "inner" => e.inner = number(&k, v, 0.0, 95.0)?,
             "rot" => e.rot = number(&k, v, 0.0, 360.0)?,
+            "radius" => e.radius = number(&k, v, 0.0, 50.0)?,
+            "days" => e.days = number(&k, v, 1.0, 7.0)? as u32,
+            "from" => e.from = number(&k, v, 0.0, 6.0)? as u32,
+            "light" => e.light = boolean(&k, v)?,
             "font" => {
                 e.font = Some(match v.to_ascii_lowercase().as_str() {
                     "pixel" => crate::TextFont::Pixel,
@@ -602,13 +631,38 @@ pub fn render_element(e: &Element) -> String {
             s.push_str(&format!(" flow={}", fmt_num(e.flow)));
         }
     }
+    if e.kind == Kind::Rect && e.radius != d.radius {
+        s.push_str(&format!(" radius={}", fmt_num(e.radius)));
+    }
+    if e.kind == Kind::Forecast {
+        if e.days != d.days {
+            s.push_str(&format!(" days={}", e.days));
+        }
+        if e.from != d.from {
+            s.push_str(&format!(" from={}", e.from));
+        }
+        if e.shape != d.shape {
+            s.push_str(&format!(" shape={}", e.shape.name()));
+        }
+    }
+    if matches!(e.kind, Kind::Weather | Kind::Forecast) && e.light {
+        s.push_str(" light=true");
+    }
+    if matches!(e.kind, Kind::Calendar | Kind::Forecast) {
+        if let Some(c) = e.color2 {
+            s.push_str(&format!(" color2={}", fmt_color(c)));
+        }
+        if e.kind == Kind::Calendar && e.hot_color != d.hot_color {
+            s.push_str(&format!(" hot_color={}", fmt_color(e.hot_color)));
+        }
+    }
     if e.kind == Kind::Ring && e.thick != d.thick {
         s.push_str(&format!(" thick={}", fmt_num(e.thick)));
     }
     if matches!(e.kind, Kind::Rect | Kind::Image) && e.opacity != 100 {
         s.push_str(&format!(" opacity={}", e.opacity));
     }
-    if matches!(e.kind, Kind::Text | Kind::Ring) {
+    if matches!(e.kind, Kind::Text | Kind::Ring | Kind::Calendar | Kind::Forecast) {
         match e.font {
             Some(crate::TextFont::Pixel) => s.push_str(" font=pixel"),
             Some(crate::TextFont::Smooth) => s.push_str(" font=smooth"),
@@ -666,6 +720,8 @@ pub const BUILTIN: &[(&str, &str, &str, &str)] = &[
     ("ledger", "Ledger: a navy ledger with gold lines, one row per device, flowing bars", "Ledger: registro blu con filetti oro, una riga per dispositivo, barre che scorrono", include_str!("free_builtin/ledger.layout")),
     ("haiku", "Haiku: a huge light clock, lots of space, one line of readings", "Haiku: orologio enorme e leggero, molto spazio, una riga di valori", include_str!("free_builtin/haiku.layout")),
     ("peach", "Peach: a warm light page with three gradient rings", "Peach: pagina chiara e calda con tre anelli sfumati", include_str!("free_builtin/peach.layout")),
+    ("calendar", "Calendar: the month with today marked and the holidays, the clock, the weather and the next days", "Calendario: il mese con oggi evidenziato e le festività, l'orologio, il meteo e i prossimi giorni", include_str!("free_builtin/calendar.layout")),
+    ("week", "Week: the weather now and the next seven days, with modern icons", "Settimana: il meteo di adesso e dei prossimi sette giorni, con icone moderne", include_str!("free_builtin/week.layout")),
     ("pulse", "Pulse: a big clock over a wide mirrored spectrum", "Pulse: un grande orologio sopra uno spettro speculare a tutta larghezza", include_str!("free_builtin/pulse.layout")),
     ("radial", "Radial: the spectrum in a ring around the clock", "Radial: lo spettro in un anello attorno all'orologio", include_str!("free_builtin/radial.layout")),
     ("stereo", "Stereo: two rings, the left and the right channel, the clock between", "Stereo: due anelli, canale sinistro e destro, l'orologio in mezzo", include_str!("free_builtin/stereo.layout")),
@@ -682,6 +738,8 @@ pub const BUILTIN: &[(&str, &str, &str, &str)] = &[
 /// The same designs for a tall, narrow panel (a portrait screen), `(name, file text)`.
 pub const BUILTIN_PORTRAIT: &[(&str, &str)] = &[
     ("halo", include_str!("free_builtin/halo.portrait.layout")),
+    ("calendar", include_str!("free_builtin/calendar.portrait.layout")),
+    ("week", include_str!("free_builtin/week.portrait.layout")),
     ("gauges", include_str!("free_builtin/gauges.portrait.layout")),
     ("terminal", include_str!("free_builtin/terminal.portrait.layout")),
     ("horizon", include_str!("free_builtin/horizon.portrait.layout")),
@@ -792,6 +850,31 @@ mod tests {
     use super::*;
 
     const SAMPLE: &str = "# comment\n\nrect x=0 y=0 w=100 h=100 color=#101820\ntext x=50 y=12 anchor=c size=14 color=#00C8FF text=\"{time}\"\ntext x=5 y=60 size=5 text=\"CPU {cpu}  {cpu_temp}\"\nbar x=5 y=75 w=40 h=6 value=cpu hot=85 hot_color=#FF0000\nring x=75 y=55 w=30 h=60 anchor=c value=gpu text=\"{gpu}\" thick=15\nimage x=90 y=5 w=8 h=20 anchor=tr file=\"logo.png\" opacity=80\n";
+
+    #[test]
+    fn the_calendar_weather_and_forecast_elements_are_read_and_written_back() {
+        let text = "calendar x=2 y=6 w=32 h=88 color=#EDEFF4 color2=#FF6B35 hot_color=#FF7A7A font=smooth\nweather x=2 y=8 w=12 h=84 light=true\nforecast x=33 y=7 w=64 h=86 shape=column days=3 from=1 light=true color2=#333333\nrect x=1 y=3 w=30 h=94 color=#1A1D23 radius=6\ntext x=5 y=5 size=3 text=\"{weather_deg} {weather_text} {weather_humidity} {weather_high} {weather_low} {month} {year}\"\n";
+        let f = parse(text).unwrap();
+        assert_eq!(f.elements.iter().map(|e| e.kind).collect::<Vec<_>>(), vec![Kind::Calendar, Kind::Weather, Kind::Forecast, Kind::Rect, Kind::Text]);
+        assert_eq!((f.elements[2].days, f.elements[2].from, f.elements[2].shape, f.elements[2].light), (3, 1, SpecShape::Column, true));
+        assert_eq!(f.elements[3].radius, 6.0);
+        assert_eq!(f.elements[0].hot_color, (0xFF, 0x7A, 0x7A));
+        let again = parse(&render("t", &f)).unwrap();
+        assert_eq!(again, f);
+        assert!(parse("forecast x=1 y=1 days=9").is_err());
+        assert!(parse("rect x=1 y=1 radius=80").is_err());
+    }
+
+    #[test]
+    fn the_built_in_screens_of_the_calendar_and_the_week_are_there_in_both_shapes() {
+        for name in ["calendar", "week"] {
+            assert!(builtin(name).is_some(), "{name}");
+            for portrait in [false, true] {
+                let f = load_builtin_for(name, portrait).unwrap();
+                assert!(f.elements.iter().any(|e| matches!(e.kind, Kind::Calendar | Kind::Forecast)), "{name} {portrait}");
+            }
+        }
+    }
 
     #[test]
     fn a_layout_is_read() {

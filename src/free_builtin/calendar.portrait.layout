@@ -1,0 +1,14 @@
+# calendar, portrait
+rect  x=0 y=0 w=100 h=100 color=#0E1014 opacity=90
+rect  x=3 y=1.5 w=94 h=14 color=#1A1D23 radius=8
+text  x=50 y=7 anchor=c w=88 size=14 font=smooth weight=light color=#F4F6FA text="{time_short}"
+text  x=50 y=12.5 anchor=c w=88 size=2 font=smooth weight=regular color=#8F97A8 text="{date}"
+rect  x=3 y=17 w=94 h=44 color=#1A1D23 radius=5
+calendar x=5 y=18.5 w=90 h=41 font=smooth weight=regular color=#EDEFF4 color2=#FF6B35 hot_color=#FF7A7A
+rect  x=3 y=62.5 w=94 h=13 color=#1A1D23 radius=8
+weather x=5 y=64 w=26 h=10
+text  x=36 y=69 anchor=l w=40 size=9 font=smooth weight=light color=#F4F6FA text="{weather_deg}"
+text  x=95 y=67 anchor=r w=45 size=3 font=smooth weight=regular color=#C9CEDA text="{weather_text}"
+text  x=95 y=71.5 anchor=r w=45 size=3 font=smooth weight=regular color=#8F97A8 text="{weather_city}"
+rect  x=3 y=77 w=94 h=21.5 color=#1A1D23 radius=6
+forecast x=5 y=78 w=90 h=19.5 shape=row days=5 from=1 font=smooth weight=regular color=#EDEFF4

@@ -74,6 +74,16 @@ struct Location {
     lat: f64,
     lon: f64,
     city: Option<String>,
+    /// Two-letter country code, when the service says it (for the holidays of the calendar).
+    country: Option<String>,
+}
+
+/// The country of the weather location (`IT`, `US`, ...), once it is known.
+static COUNTRY: Mutex<Option<String>> = Mutex::new(None);
+
+/// The country code of the place the weather is for, if the last fetch told it.
+pub fn country() -> Option<String> {
+    COUNTRY.lock().ok().and_then(|c| c.clone())
 }
 
 const REFRESH_EVERY: Duration = Duration::from_secs(15 * 60);
@@ -98,7 +108,10 @@ impl WeatherMonitor {
             let outcome = resolve_location(city_override.as_deref())
                 .and_then(|loc| fetch_current(&loc).map(|snap| (loc, snap)));
             match outcome {
-                Ok((_loc, snap)) => {
+                Ok((loc, snap)) => {
+                    if let Ok(mut c) = COUNTRY.lock() {
+                        *c = loc.country.clone();
+                    }
                     *latest_thread.lock().unwrap() = Some(snap);
                     std::thread::sleep(REFRESH_EVERY);
                 }
@@ -164,7 +177,7 @@ fn geocode_city(city: &str) -> Result<Location, String> {
     let body = http_get(&url)?;
     let array = extract_array(&body, "\"results\"").ok_or_else(|| format!("city '{city}' not found"))?;
 
-    let mut best: Option<(f64, f64, Option<String>, f64)> = None; // (lat, lon, name, population)
+    let mut best: Option<(f64, f64, Option<String>, f64, Option<String>)> = None; // (lat, lon, name, population, country)
     for obj in split_json_objects(array) {
         let (Some(lat), Some(lon)) = (json_number(obj, "\"latitude\""), json_number(obj, "\"longitude\"")) else {
             continue;
@@ -173,18 +186,19 @@ fn geocode_city(city: &str) -> Result<Location, String> {
         let population = json_number(obj, "\"population\"").unwrap_or(0.0);
         let is_better = match &best {
             None => true,
-            Some((_, _, _, best_pop)) => population > *best_pop,
+            Some((_, _, _, best_pop, _)) => population > *best_pop,
         };
         if is_better {
-            best = Some((lat, lon, name, population));
+            best = Some((lat, lon, name, population, json_string(obj, "\"country_code\"")));
         }
     }
 
-    let (lat, lon, name, _) = best.ok_or_else(|| format!("city '{city}' not found"))?;
+    let (lat, lon, name, _, country) = best.ok_or_else(|| format!("city '{city}' not found"))?;
     Ok(Location {
         lat,
         lon,
         city: name.or_else(|| Some(city.to_string())),
+        country,
     })
 }
 
@@ -287,7 +301,7 @@ fn locate_via_ipwho() -> Result<Location, String> {
     let lat = json_number(&body, "\"latitude\"").ok_or("ipwho.is: missing latitude")?;
     let lon = json_number(&body, "\"longitude\"").ok_or("ipwho.is: missing longitude")?;
     let city = json_string(&body, "\"city\"");
-    Ok(Location { lat, lon, city })
+    Ok(Location { lat, lon, city, country: json_string(&body, "\"country_code\"") })
 }
 
 /// `http://ip-api.com/json/` — HTTP only on the free tier, but reachable
@@ -300,7 +314,7 @@ fn locate_via_ipapi() -> Result<Location, String> {
     let lat = json_number(&body, "\"lat\"").ok_or("ip-api.com: missing lat")?;
     let lon = json_number(&body, "\"lon\"").ok_or("ip-api.com: missing lon")?;
     let city = json_string(&body, "\"city\"");
-    Ok(Location { lat, lon, city })
+    Ok(Location { lat, lon, city, country: json_string(&body, "\"countryCode\"") })
 }
 
 /// Open-Meteo current-conditions + 7-day forecast for a resolved location.

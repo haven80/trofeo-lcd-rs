@@ -444,6 +444,9 @@ impl Builder {
                     Kind::Rect => tr(l, "Rectangle", "Rettangolo"),
                     Kind::Image => tr(l, "Picture", "Immagine"),
                     Kind::Spectrum => tr(l, "Spectrum", "Spettro"),
+                    Kind::Calendar => tr(l, "Calendar", "Calendario"),
+                    Kind::Weather => tr(l, "Weather icon", "Icona meteo"),
+                    Kind::Forecast => tr(l, "Forecast", "Previsioni"),
                 };
                 if ui.button(label).clicked() {
                     let mut e = Element::new(k);
@@ -596,6 +599,9 @@ impl Builder {
                     Kind::Image => format!("image  {}", e.file),
                     Kind::Rect => "rect".to_string(),
                     Kind::Spectrum => format!("spectrum  {} {}", e.shape.name(), e.channel.name()),
+                    Kind::Calendar => "calendar".to_string(),
+                    Kind::Weather => "weather icon".to_string(),
+                    Kind::Forecast => format!("forecast  {} days", e.days),
                 };
                 let lock = if self.locked.get(i).copied().unwrap_or(false) { "\u{1F512} " } else { "" };
                 if ui.selectable_label(self.sel == Some(i), format!("{lock}{summary}")).clicked() {
@@ -858,6 +864,65 @@ impl Builder {
                     if matches!(e.kind, Kind::Rect | Kind::Image) {
                         ui.label(tr(l, "Opacity", "Opacità"));
                         ui.add(egui::Slider::new(&mut e.opacity, 0..=100).suffix("%"));
+                        ui.end_row();
+                    }
+                    if e.kind == Kind::Rect {
+                        ui.label(tr(l, "Rounded corners", "Angoli arrotondati"));
+                        ui.add(egui::Slider::new(&mut e.radius, 0.0..=50.0).suffix("%"));
+                        ui.end_row();
+                    }
+                    if e.kind == Kind::Forecast {
+                        ui.label(tr(l, "Layout", "Disposizione"));
+                        egui::ComboBox::from_id_salt("builder_fshape")
+                            .selected_text(if e.shape == free::SpecShape::Column { tr(l, "column (one line a day)", "colonna (una riga al giorno)") } else { tr(l, "row (one column a day)", "riga (una colonna al giorno)") })
+                            .width(190.0)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut e.shape, free::SpecShape::Row, tr(l, "row (one column a day)", "riga (una colonna al giorno)"));
+                                ui.selectable_value(&mut e.shape, free::SpecShape::Column, tr(l, "column (one line a day)", "colonna (una riga al giorno)"));
+                            });
+                        ui.end_row();
+                        ui.label(tr(l, "Days", "Giorni"));
+                        ui.add(egui::Slider::new(&mut e.days, 1..=7));
+                        ui.end_row();
+                        ui.label(tr(l, "First day", "Primo giorno"));
+                        ui.add(egui::Slider::new(&mut e.from, 0..=6).custom_formatter(|v, _| if v < 1.0 { "today".to_string() } else if v < 2.0 { "tomorrow".to_string() } else { format!("+{v:.0}") }));
+                        ui.end_row();
+                    }
+                    if matches!(e.kind, Kind::Weather | Kind::Forecast) {
+                        ui.label(tr(l, "Light page", "Pagina chiara"));
+                        ui.checkbox(&mut e.light, "").on_hover_text(tr(l, "Darker clouds, for a light background", "Nuvole più scure, per uno sfondo chiaro"));
+                        ui.end_row();
+                    }
+                    if matches!(e.kind, Kind::Calendar | Kind::Forecast) {
+                        ui.label(if e.kind == Kind::Calendar { tr(l, "Today", "Oggi") } else { tr(l, "Lines", "Linee") });
+                        ui.horizontal(|ui| {
+                            let mut on = e.color2.is_some();
+                            if ui.checkbox(&mut on, "").changed() {
+                                e.color2 = on.then(|| if e.kind == Kind::Calendar { (0xFF, 0x6B, 0x35) } else { (0x55, 0x58, 0x60) });
+                            }
+                            if let Some(c) = e.color2.as_mut() {
+                                color_button(ui, c);
+                            }
+                        });
+                        ui.end_row();
+                        if e.kind == Kind::Calendar {
+                            ui.label(tr(l, "Holidays", "Festività"));
+                            color_button(ui, &mut e.hot_color);
+                            ui.end_row();
+                        }
+                        ui.label(tr(l, "Font", "Carattere"));
+                        ui.horizontal(|ui| {
+                            let name = |f: Option<trofeo_lcd::TextFont>| match f {
+                                None => tr(l, "as configured", "come da configurazione"),
+                                Some(trofeo_lcd::TextFont::Pixel) => "pixel",
+                                Some(trofeo_lcd::TextFont::Smooth) => "smooth",
+                            };
+                            egui::ComboBox::from_id_salt("builder_font2").selected_text(name(e.font)).width(120.0).show_ui(ui, |ui| {
+                                for f in [None, Some(trofeo_lcd::TextFont::Pixel), Some(trofeo_lcd::TextFont::Smooth)] {
+                                    ui.selectable_value(&mut e.font, f, name(f));
+                                }
+                            });
+                        });
                         ui.end_row();
                     }
                     if e.kind == Kind::Image {

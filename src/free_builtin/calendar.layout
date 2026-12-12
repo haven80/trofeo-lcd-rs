@@ -1,0 +1,14 @@
+# calendar
+rect  x=0 y=0 w=100 h=100 color=#0E1014 opacity=90
+rect  x=1 y=3 w=34 h=94 color=#1A1D23 radius=6
+calendar x=2 y=6 w=32 h=88 font=smooth weight=regular color=#EDEFF4 color2=#FF6B35 hot_color=#FF7A7A
+rect  x=36 y=3 w=27 h=45 color=#1A1D23 radius=6
+text  x=49.5 y=22 anchor=c size=14 font=smooth weight=light color=#F4F6FA text="{time_short}"
+text  x=49.5 y=40 anchor=c w=24 size=3 font=smooth weight=regular color=#8F97A8 text="{date}"
+rect  x=36 y=51 w=27 h=46 color=#1A1D23 radius=6
+weather x=37.2 y=55 w=9 h=38
+text  x=47.5 y=63 anchor=l size=9 font=smooth weight=light color=#F4F6FA text="{weather_deg}"
+text  x=47.5 y=80 anchor=l w=15 size=3 font=smooth weight=regular color=#C9CEDA text="{weather_text}"
+text  x=47.5 y=89 anchor=l w=15 size=3 font=smooth weight=regular color=#8F97A8 text="{weather_city}"
+rect  x=64 y=3 w=35 h=94 color=#1A1D23 radius=6
+forecast x=66 y=6 w=31 h=88 shape=column from=1 days=5 font=smooth weight=regular color=#EDEFF4
