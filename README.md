@@ -3,6 +3,20 @@
 <p align="center"><b>Beautiful screens for your Thermalright Trofeo Vision LCD.</b><br>
 Thirty-three new designs and all the classic screens, a music spectrum you can put anywhere, your Pi-hole statistics, bars that flow, your own layouts and themes — a lightweight, open-source alternative to TRCC.</p>
 
+<p align="center">
+<a href="https://github.com/haven80/trofeo-lcd-rs/releases/latest"><img src="https://img.shields.io/github/v/release/haven80/trofeo-lcd-rs?label=latest%20version&color=2ea44f" alt="Latest version"></a>
+<a href="https://github.com/haven80/trofeo-lcd-rs/releases"><img src="https://img.shields.io/github/downloads/haven80/trofeo-lcd-rs/total?label=downloads&color=0b7dda" alt="Downloads"></a>
+<a href="https://github.com/haven80/trofeo-lcd-rs/commits/main"><img src="https://img.shields.io/github/last-commit/haven80/trofeo-lcd-rs?label=last%20update" alt="Last update"></a>
+<a href="https://github.com/haven80/trofeo-lcd-rs/stargazers"><img src="https://img.shields.io/github/stars/haven80/trofeo-lcd-rs?style=flat&color=e3b341" alt="Stars"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/haven80/trofeo-lcd-rs?color=lightgrey" alt="License GPL-3.0"></a>
+<img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-555" alt="Windows and Linux">
+<img src="https://img.shields.io/badge/made%20with-Rust-dea584?logo=rust&logoColor=white" alt="Rust">
+</p>
+
+<p align="center">
+<a href="https://www.paypal.com/paypalme/MassimilianoCassaro"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white&style=for-the-badge" alt="Buy me a coffee with PayPal"></a>
+</p>
+
 <h3 align="center">New designs <sub>(the bars of the animated ones really move)</sub></h3>
 
 <table>
@@ -385,6 +399,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.7.2 — two screens, one at a time on the USB.** The copies share a lock so they never write to the USB at the same moment, start 3 seconds apart, and the program closes without cutting a picture in half (shutdown, tray Exit).<br>
 **3.7.1 — screens that recover by themselves.** A USB error no longer ends the program (it connects to the screen again by itself), saving the settings no longer loads an unchanged background again, and the first copy restarts the others if they end.<br>
 **3.7.0 — two or more screens.** One configuration file for each screen (`trofeo.conf`, `trofeo-screen2.conf`, ...) and a copy of the program for each one, started by the first; the settings editor has a *Screens* bar to switch between them, add one and tell which is which. `lcd_index`, `start_other_screens` and `trofeo_lcd --lcd-list`.<br>
 **3.6.0 — Ukrainian, by Leonid Abasov.** `language = ua` (or `uk`): the labels, the weather conditions, the weekdays, the dates and the new-version banner in Ukrainian, with Cyrillic in both the pixel font and the smooth one (Montserrat, for the Cyrillic letters), so Ukrainian, Russian and Belarusian song titles, news and city names show up everywhere. Also from him: tests that no longer fail when they run side by side or on a machine with a localized Desktop folder.<br>
@@ -402,6 +417,10 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 Every version in detail: [docs/HISTORY.md](./docs/HISTORY.md) and the [releases](https://github.com/haven80/trofeo-lcd-rs/releases).
 
 ---
+
+## Support the project
+
+trofeo_lcd is free and open source, and it is made in my spare time. If it makes your desk look better and you would like to say thanks, you can [buy me a coffee with PayPal](https://www.paypal.com/paypalme/YOUR_PAYPAL_NAME). It is never required: a star on the repository, a bug report or a new theme help just as much.
 
 ## About
 
