@@ -17,6 +17,31 @@ Thirty-three new designs and all the classic screens, a music spectrum you can p
 <a href="https://www.paypal.com/paypalme/MassimilianoCassaro"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white&style=for-the-badge" alt="Buy me a coffee with PayPal"></a>
 </p>
 
+<br>
+
+<table align="center">
+<tr>
+<td align="center">
+
+<h2>⚡ FIRST PRIORITY: LOW CPU AND LOW MEMORY ⚡</h2>
+
+<b>This program has one rule above all the others: stay out of your way.</b><br>
+It runs all day next to your games, your work and your music, so it must cost <b>as little CPU and as little memory as possible</b>.<br><br>
+
+<b>🟢 LOW CPU</b> — written in Rust as one small native program: no Electron, no browser, no .NET runtime.<br>
+The frame rate follows what is on the screen: a calm screen is drawn at a low rate, and only a screen that really moves gets more.<br>
+A background picture is decoded once, not at every frame.<br><br>
+
+<b>🟢 LOW MEMORY</b> — no web engine and no heavy libraries: only what the screen needs.<br><br>
+
+<b>Every new layout, effect and feature is judged first by what it costs.</b><br>
+If a feature is nice but heavy, it is made light or it stays out.<br>
+<sub>If you ever see this program using more CPU or memory than it should, it is a bug: please <a href="https://github.com/haven80/trofeo-lcd-rs/issues">open an issue</a>.</sub>
+
+</td>
+</tr>
+</table>
+
 <h3 align="center">New designs <sub>(the bars of the animated ones really move)</sub></h3>
 
 <table>
