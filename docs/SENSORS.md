@@ -19,8 +19,10 @@ hardware. If a value shows `N/A`, stays empty, or a tile never appears, find it 
 Windows, yes.** The program's own CPU sensor reads AMD Ryzen only, so on an Intel CPU those two
 values stay empty until LibreHardwareMonitor provides them. Everything else (CPU load and
 frequency, RAM, network, disk, and the graphics card) does not need it. On **Linux** the CPU
-temperature of an Intel processor is not read at all, and LibreHardwareMonitor does not exist
-there, so those two values stay empty.
+temperature of an Intel processor is read from the kernel's `coretemp` driver (the "Package id 0"
+sensor), or from the `x86_pkg_temp` thermal zone when `coretemp` is not loaded — nothing to
+install. The power comes from the RAPL powercap file, which many distributions make readable by
+root only: if it stays empty, see the udev rule in the README.
 
 **Setting up LibreHardwareMonitor (Windows), once:**
 

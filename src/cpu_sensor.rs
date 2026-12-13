@@ -4,7 +4,9 @@
 //!   official `AMDFamily17.bin` module, embedded at compile time). See
 //!   `mod imp` below for register details.
 //! - **Linux**: standard kernel sysfs.
-//!   - **Temperature**: built-in kernel module `k10temp` (built-in, all Zen CPUs).
+//!   - **Temperature**: built-in kernel module `k10temp` (built-in, all Zen CPUs),
+//!     or `coretemp` on Intel CPUs (the "Package id 0" sensor). As a last
+//!     resort, the `x86_pkg_temp` thermal zone (Intel, `/sys/class/thermal`).
 //!   - **Power — Zen 4+ (Ryzen 7000/8000/9000, including the 7500F)**: RAPL
 //!     powercap `/sys/class/powercap/intel-rapl:N/energy_uj` ("package"
 //!     zone). The driver is named `intel_rapl_msr` (config `CONFIG_INTEL_RAPL`,
@@ -22,9 +24,11 @@
 //! - Other platforms (macOS, etc.): all sensors `None`, program still runs.
 //!
 //! # CPU coverage
-//! Only **AMD Ryzen (Zen 1 through Zen 4)** — on BOTH platforms. Intel CPUs
-//! are not covered: `CpuSensor::new()` still succeeds, but all sensors are
-//! `None` (the info row shows N/A, the program doesn't crash).
+//! - **Windows**: only **AMD Ryzen (Zen 1 through Zen 4)**. Intel CPUs are not
+//!   covered: `CpuSensor::new()` still succeeds, but all sensors are `None`
+//!   (the info row shows N/A, the program doesn't crash).
+//! - **Linux**: AMD Ryzen (temperature + power) and **Intel** (temperature via
+//!   `coretemp`; power via the same RAPL powercap path when it is readable).
 //!
 //! # Note on temperature accuracy (Windows)
 //! The temperature decode formula (bit layout + the 49°C offset condition)
@@ -161,6 +165,61 @@ mod imp {
             if let Ok(name) = fs::read_to_string(path.join("name")) {
                 if name.trim() == driver_name {
                     return Some(path);
+                }
+            }
+        }
+        None
+    }
+
+    /// Inside the Intel `coretemp` hwmon dir, find the `tempN_input` whose
+    /// label is the CPU package ("Package id 0") — the closest match to the
+    /// single "CPU temperature" shown for AMD. Falls back to the first
+    /// `tempN_input` (in numeric order) if no label says "Package".
+    pub(super) fn find_coretemp_package_input(hwmon_dir: &Path) -> Option<PathBuf> {
+        let mut inputs: Vec<(u32, PathBuf)> = Vec::new();
+        if let Ok(entries) = fs::read_dir(hwmon_dir) {
+            for entry in entries.flatten() {
+                let file_name = entry.file_name();
+                let file_name = file_name.to_string_lossy();
+                if let Some(idx) = file_name
+                    .strip_prefix("temp")
+                    .and_then(|s| s.strip_suffix("_label"))
+                {
+                    if let Ok(label) = fs::read_to_string(entry.path()) {
+                        if label.to_lowercase().contains("package") {
+                            let input = hwmon_dir.join(format!("temp{idx}_input"));
+                            if input.exists() {
+                                return Some(input);
+                            }
+                        }
+                    }
+                }
+                if let Some(n) = file_name
+                    .strip_prefix("temp")
+                    .and_then(|s| s.strip_suffix("_input"))
+                    .and_then(|s| s.parse::<u32>().ok())
+                {
+                    inputs.push((n, entry.path()));
+                }
+            }
+        }
+        inputs.sort_by_key(|(n, _)| *n);
+        inputs.into_iter().next().map(|(_, p)| p)
+    }
+
+    /// Intel fallback when `coretemp` is not loaded: the thermal zone whose
+    /// `type` is `x86_pkg_temp` (package temperature from the
+    /// `x86_pkg_temp_thermal` driver), read from its `temp` file (m°C).
+    pub(super) fn find_x86_pkg_thermal_zone() -> Option<PathBuf> {
+        let entries = fs::read_dir("/sys/class/thermal").ok()?;
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if let Ok(kind) = fs::read_to_string(path.join("type")) {
+                if kind.trim() == "x86_pkg_temp" {
+                    let temp = path.join("temp");
+                    if temp.exists() {
+                        return Some(temp);
+                    }
                 }
             }
         }
@@ -304,7 +363,7 @@ type PlatformInner = Inner;
 #[cfg(not(any(windows, target_os = "linux")))]
 type PlatformInner = ();
 
-/// CPU temperature + power draw monitor (AMD Ryzen).
+/// CPU temperature + power draw monitor (AMD Ryzen; Intel temperature on Linux).
 ///
 /// On unsupported platforms/CPUs, all methods gracefully return
 /// `None`/`0` — the program keeps running normally with that data
@@ -339,9 +398,18 @@ impl CpuSensor {
 
         #[cfg(target_os = "linux")]
         {
+            // Temperature source priority:
+            //   1. k10temp / zenpower — AMD Ryzen (temp1 = Tctl/Tdie).
+            //   2. coretemp — Intel, the "Package id 0" sensor.
+            //   3. x86_pkg_temp thermal zone — Intel, when coretemp is absent.
             let temp_path = imp::find_hwmon_dir("k10temp")
                 .or_else(|| imp::find_hwmon_dir("zenpower"))
-                .map(|d| d.join("temp1_input"));
+                .map(|d| d.join("temp1_input"))
+                .or_else(|| {
+                    imp::find_hwmon_dir("coretemp")
+                        .and_then(|d| imp::find_coretemp_package_input(&d))
+                })
+                .or_else(imp::find_x86_pkg_thermal_zone);
 
             // Power source priority (order matters — see the explanation in
             // `imp::PowerSource`):
@@ -369,9 +437,10 @@ impl CpuSensor {
             if temp_path.is_none() {
                 eprintln!(
                     "WARNING: CPU temperature sensor not found (needs the \
-                     'k10temp' kernel module, usually already built-in — check: \
-                     ls /sys/class/hwmon/*/name | xargs grep -l k10temp 2>/dev/null, \
-                     or 'sudo modprobe k10temp'). CPU temperature will be N/A."
+                     'k10temp' kernel module on AMD or 'coretemp' on Intel, usually \
+                     already loaded — check: cat /sys/class/hwmon/*/name, or \
+                     'sudo modprobe k10temp' / 'sudo modprobe coretemp'). \
+                     CPU temperature will be N/A."
                 );
             }
             if power_source.is_none() {
@@ -543,5 +612,39 @@ impl CpuSensor {
 
         #[allow(unreachable_code)]
         None
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::imp::find_coretemp_package_input;
+    use std::fs;
+
+    fn fake_hwmon(name: &str, files: &[(&str, &str)]) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("trofeo-test-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        for (f, content) in files {
+            fs::write(dir.join(f), content).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn coretemp_picks_the_package_sensor() {
+        let dir = fake_hwmon("pkg", &[
+            ("temp2_label", "Core 0\n"), ("temp2_input", "41000\n"),
+            ("temp1_label", "Package id 0\n"), ("temp1_input", "45000\n"),
+            ("temp3_label", "Core 1\n"), ("temp3_input", "43000\n"),
+        ]);
+        assert_eq!(find_coretemp_package_input(&dir), Some(dir.join("temp1_input")));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn coretemp_without_labels_takes_the_lowest_index() {
+        let dir = fake_hwmon("nolabel", &[("temp3_input", "1\n"), ("temp2_input", "1\n")]);
+        assert_eq!(find_coretemp_package_input(&dir), Some(dir.join("temp2_input")));
+        let _ = fs::remove_dir_all(&dir);
     }
 }
