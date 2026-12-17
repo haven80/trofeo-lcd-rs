@@ -2,6 +2,8 @@
 
 [← Back to the README](../README.md) · [All the docs](./README.md)
 
+**3.9.0 — four seasons, and Intel Core temperatures on Linux.** Screens `winter` (a snowy night with a Christmas tree, lights and gifts), `autumn`, `spring` and `summer`, each with a portrait version; the CPU temperature of Intel processors is read from `coretemp` on Linux.
+
 **3.8.0 — a calendar, a week of weather, rounded cards.** Screens `calendar` and `week` (also for a portrait panel), modern weather icons drawn once and kept, three new elements for free layouts (`calendar`, `weather`, `forecast`), `radius` for rectangles, a `calendar` tile, and the holidays of eight countries without any network (`calendar_country`, `calendar_week_start`, `calendar_extra`). Translucent rectangles are drawn about three times faster. A thin weather bar (`weather_bar`) with the weather, the next days, the date and the clock can be added to tiles, deck, orbit, cards and the other screens.
 
 **3.7.2 — two screens, one at a time on the USB.** The copies of the program share a lock, so opening a screen, the handshake and every picture of one copy never overlap with those of another (Windows); the first copy starts the others 3 seconds apart. The program also closes cleanly (Windows shutdown, tray Exit, closing the window): it finishes the picture in flight and lets go of the screen, and the other copies end by themselves when the first one ends, instead of being killed in the middle of a picture. A precaution for a second screen that stopped answering altogether when the first one kept running.
