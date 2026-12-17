@@ -5173,7 +5173,7 @@ mod layout_tests {
     fn the_calendar_and_week_screens_cost_little_to_draw() {
         let (wd, _, _) = preview_data();
         let mut screen = free_draw::FreeScreen::new();
-        for name in ["calendar", "week"] {
+        for name in ["calendar", "week", "winter", "autumn", "spring", "summer"] {
             for (w, h) in [(1920u32, 462u32), (462, 1920)] {
                 let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(w, h));
                 screen.draw(&mut fb, (0, 0, w, h), name, &wd, ColorMode::Default); // the first frame draws the icons

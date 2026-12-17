@@ -722,6 +722,10 @@ pub const BUILTIN: &[(&str, &str, &str, &str)] = &[
     ("peach", "Peach: a warm light page with three gradient rings", "Peach: pagina chiara e calda con tre anelli sfumati", include_str!("free_builtin/peach.layout")),
     ("calendar", "Calendar: the month with today marked and the holidays, the clock, the weather and the next days", "Calendario: il mese con oggi evidenziato e le festività, l'orologio, il meteo e i prossimi giorni", include_str!("free_builtin/calendar.layout")),
     ("week", "Week: the weather now and the next seven days, with modern icons", "Settimana: il meteo di adesso e dei prossimi sette giorni, con icone moderne", include_str!("free_builtin/week.layout")),
+    ("winter", "Winter: a snowy night with a Christmas tree, lights and gifts", "Inverno: una notte di neve con albero di Natale, luci e regali", include_str!("free_builtin/winter.layout")),
+    ("autumn", "Autumn: a warm sunset with pumpkins and falling leaves", "Autunno: un tramonto caldo con zucche e foglie che cadono", include_str!("free_builtin/autumn.layout")),
+    ("spring", "Spring: a bright sky, green hills, clouds and daisies", "Primavera: cielo luminoso, colline verdi, nuvole e margherite", include_str!("free_builtin/spring.layout")),
+    ("summer", "Summer: a blue sky, a bright sun and the sea", "Estate: cielo azzurro, sole splendente e il mare", include_str!("free_builtin/summer.layout")),
     ("pulse", "Pulse: a big clock over a wide mirrored spectrum", "Pulse: un grande orologio sopra uno spettro speculare a tutta larghezza", include_str!("free_builtin/pulse.layout")),
     ("radial", "Radial: the spectrum in a ring around the clock", "Radial: lo spettro in un anello attorno all'orologio", include_str!("free_builtin/radial.layout")),
     ("stereo", "Stereo: two rings, the left and the right channel, the clock between", "Stereo: due anelli, canale sinistro e destro, l'orologio in mezzo", include_str!("free_builtin/stereo.layout")),
@@ -740,6 +744,10 @@ pub const BUILTIN_PORTRAIT: &[(&str, &str)] = &[
     ("halo", include_str!("free_builtin/halo.portrait.layout")),
     ("calendar", include_str!("free_builtin/calendar.portrait.layout")),
     ("week", include_str!("free_builtin/week.portrait.layout")),
+    ("winter", include_str!("free_builtin/winter.portrait.layout")),
+    ("autumn", include_str!("free_builtin/autumn.portrait.layout")),
+    ("spring", include_str!("free_builtin/spring.portrait.layout")),
+    ("summer", include_str!("free_builtin/summer.portrait.layout")),
     ("gauges", include_str!("free_builtin/gauges.portrait.layout")),
     ("terminal", include_str!("free_builtin/terminal.portrait.layout")),
     ("horizon", include_str!("free_builtin/horizon.portrait.layout")),
@@ -867,7 +875,7 @@ mod tests {
 
     #[test]
     fn the_built_in_screens_of_the_calendar_and_the_week_are_there_in_both_shapes() {
-        for name in ["calendar", "week"] {
+        for name in ["calendar", "week", "winter", "autumn", "spring", "summer"] {
             assert!(builtin(name).is_some(), "{name}");
             for portrait in [false, true] {
                 let f = load_builtin_for(name, portrait).unwrap();
