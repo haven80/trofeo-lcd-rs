@@ -1476,6 +1476,10 @@ Thirty-three free layouts come with the program, so `layout = atelier` works wit
 | `ledger` | a navy ledger with gold lines, one row per device, bars that flow *(animated)* |
 | `haiku` | a huge light clock, lots of space, one line of readings |
 | `peach` | a warm light page with three gradient rings |
+| `winter` | a snowy night with a Christmas tree, fairy lights and gifts, the clock, the weather and three readings |
+| `autumn` | a warm sunset with pumpkins and falling leaves |
+| `spring` | a bright sky, green hills, clouds and daisies, on a light page |
+| `summer` | a blue sky, a bright sun and the sea |
 | `atelier` | ivory and champagne gold on charcoal: a light clock, hairlines, three fine rings |
 | `noir` | white on black, one red hairline: a huge light clock and four quiet figures |
 | `pearl` | cool and airy: the clock inside a fine ring, a ring on each side |

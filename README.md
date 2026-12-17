@@ -1,3 +1,52 @@
+<table align="center">
+<tr>
+<td align="center">
+
+<h2>🎄 A heartfelt thank you 🎄</h2>
+
+<b>To everyone who has supported this project with a donation: thank you, from the bottom of my heart.</b><br><br>
+
+trofeo_lcd is a free, open-source project that I build in my spare time, because I love it.<br>
+Every coffee you have sent me, large or small, means far more than the amount: it tells me that this work is useful to you,<br>
+that someone out there believes in it, and it gives me the energy to keep improving it, fixing it and keeping it light.<br>
+Your kindness is a real part of every new version.<br><br>
+
+And thank you too to everyone who reports a problem, shares an idea, tests a build or simply enjoys the screens on their desk.<br>
+You are the reason this project keeps getting better.<br><br>
+
+<b>🎅 Merry Christmas and a happy, peaceful New Year to you and your families! ❄️</b><br>
+<sub>May your desk always look good and your PC always run cool.</sub><br><br>
+
+<i>With gratitude, Massimiliano</i>
+
+<br><br>
+
+<b>🎁 A gift for everyone</b><br>
+The four seasonal themes (<code>winter</code> with its Christmas tree, <code>autumn</code>, <code>spring</code> and <code>summer</code>) were my daughter's idea.<br>
+I loved it so much that I wanted to give them to all of you, as a small present from our family.<br>
+I hope they bring a little warmth to your desk.
+
+</td>
+</tr>
+</table>
+
+<h3 align="center">🎄 The four seasons 🌸</h3>
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="img/layout-winter.png" width="100%" alt="winter"><br><sub><code>layout = winter</code> · Christmas</sub></td>
+<td width="50%" align="center"><img src="img/layout-autumn.png" width="100%" alt="autumn"><br><sub><code>layout = autumn</code></sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="img/layout-spring.png" width="100%" alt="spring"><br><sub><code>layout = spring</code></sub></td>
+<td width="50%" align="center"><img src="img/layout-summer.png" width="100%" alt="summer"><br><sub><code>layout = summer</code></sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Each one also has a version for a portrait screen. Add it with <code>layout = winter</code> (or <code>autumn</code>, <code>spring</code>, <code>summer</code>) in <code>trofeo.conf</code>.</sub></p>
+
+<br>
+
 <h1 align="center">trofeo_lcd</h1>
 
 <p align="center"><b>Beautiful screens for your Thermalright Trofeo Vision LCD.</b><br>
@@ -106,6 +155,16 @@ If a feature is nice but heavy, it is made light or it stays out.<br>
 <td width="33%" align="center"><img src="img/layout-calendar.png" width="100%" alt="calendar"><br><sub><code>layout = calendar</code></sub></td>
 <td width="33%" align="center"><img src="img/layout-week.png" width="100%" alt="week"><br><sub><code>layout = week</code></sub></td>
 <td width="33%" align="center"><img src="img/weather-bar.png" width="100%" alt="weather bar"><br><sub><code>weather_bar = top</code></sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="img/layout-winter.png" width="100%" alt="winter"><br><sub><code>layout = winter</code></sub></td>
+<td width="33%" align="center"><img src="img/layout-autumn.png" width="100%" alt="autumn"><br><sub><code>layout = autumn</code></sub></td>
+<td width="33%" align="center"><img src="img/layout-spring.png" width="100%" alt="spring"><br><sub><code>layout = spring</code></sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="img/layout-summer.png" width="100%" alt="summer"><br><sub><code>layout = summer</code></sub></td>
+<td width="33%"></td>
+<td width="33%"></td>
 </tr>
 <tr>
 <td width="33%" align="center"><img src="img/layout-temps.png" width="100%" alt="temps"><br><sub><code>layout = temps</code></sub></td>
@@ -429,6 +488,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.9.0 — four seasons.** Screens `winter` (with a Christmas tree), `autumn`, `spring` and `summer`, and the temperature of Intel Core processors on Linux.<br>
 **3.8.0 — a calendar, a week of weather, rounded cards.** Screens `calendar` and `week`, modern weather icons, the elements `calendar`, `weather` and `forecast` for your own layouts, a `calendar` tile and the holidays of eight countries. Light on CPU: icons drawn once, nothing from the network.<br>
 **3.7.2 — two screens, one at a time on the USB.** The copies share a lock so they never write to the USB at the same moment, start 3 seconds apart, and the program closes without cutting a picture in half (shutdown, tray Exit).<br>
 **3.7.1 — screens that recover by themselves.** A USB error no longer ends the program (it connects to the screen again by itself), saving the settings no longer loads an unchanged background again, and the first copy restarts the others if they end.<br>
