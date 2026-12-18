@@ -1,0 +1,135 @@
+# cozy-city
+rect  x=0.00 y=0.00 w=100.00 h=8.66 color=#070B26 opacity=100
+rect  x=0.00 y=8.33 w=100.00 h=8.66 color=#0A0E2E opacity=100
+rect  x=0.00 y=16.67 w=100.00 h=8.66 color=#0D1136 opacity=100
+rect  x=0.00 y=25.00 w=100.00 h=8.66 color=#10143F opacity=100
+rect  x=0.00 y=33.33 w=100.00 h=8.66 color=#131747 opacity=100
+rect  x=0.00 y=41.67 w=100.00 h=8.66 color=#161A4F opacity=100
+rect  x=0.00 y=50.00 w=100.00 h=8.66 color=#191D57 opacity=100
+rect  x=0.00 y=58.33 w=100.00 h=8.66 color=#252060 opacity=100
+rect  x=0.00 y=66.67 w=100.00 h=8.66 color=#3E2469 opacity=100
+rect  x=0.00 y=75.00 w=100.00 h=8.66 color=#582873 opacity=100
+rect  x=0.00 y=83.33 w=100.00 h=8.66 color=#712B7C opacity=100
+rect  x=0.00 y=91.67 w=100.00 h=8.66 color=#8A2F86 opacity=100
+rect  x=24.63 y=4.80 w=0.16 h=0.65 color=#FFFFFF opacity=75 radius=50.0
+rect  x=47.90 y=4.37 w=0.16 h=0.65 color=#FFFFFF opacity=51 radius=50.0
+rect  x=40.49 y=31.61 w=0.16 h=0.65 color=#FFFFFF opacity=98 radius=50.0
+rect  x=7.64 y=18.53 w=0.16 h=0.65 color=#FFFFFF opacity=73 radius=50.0
+rect  x=28.52 y=7.09 w=0.16 h=0.65 color=#FFFFFF opacity=56 radius=50.0
+rect  x=27.09 y=32.43 w=0.16 h=0.65 color=#FFFFFF opacity=51 radius=50.0
+rect  x=81.44 y=27.95 w=0.16 h=0.65 color=#FFFFFF opacity=67 radius=50.0
+rect  x=20.54 y=11.60 w=0.16 h=0.65 color=#FFFFFF opacity=90 radius=50.0
+rect  x=18.33 y=3.03 w=5.00 h=20.78 color=#7FB8FF opacity=4 radius=50.0
+rect  x=18.96 y=5.63 w=3.75 h=15.58 color=#7FB8FF opacity=6 radius=50.0
+rect  x=19.38 y=7.36 w=2.92 h=12.12 color=#7FB8FF opacity=8 radius=50.0
+rect  x=19.79 y=9.09 w=2.08 h=8.66 color=#CFE0FF opacity=100 radius=50.0
+rect  x=19.81 y=9.52 w=1.46 h=6.06 color=#E6F0FF opacity=100 radius=50.0
+rect  x=18.75 y=13.07 w=4.17 h=2.42 color=#FF4FC8 opacity=55 radius=50.0
+rect  x=0.00 y=51.30 w=6.51 h=43.94 color=#171C4E opacity=100
+rect  x=7.08 y=48.05 w=3.91 h=47.19 color=#171C4E opacity=100
+rect  x=11.51 y=60.82 w=5.83 h=34.42 color=#171C4E opacity=100
+rect  x=18.18 y=66.67 w=4.43 h=28.57 color=#171C4E opacity=100
+rect  x=22.97 y=63.85 w=5.21 h=31.39 color=#171C4E opacity=100
+rect  x=28.28 y=45.67 w=6.77 h=49.57 color=#171C4E opacity=100
+rect  x=35.52 y=46.32 w=3.65 h=48.92 color=#171C4E opacity=100
+rect  x=39.64 y=51.95 w=5.52 h=43.29 color=#171C4E opacity=100
+rect  x=45.62 y=50.43 w=6.46 h=44.81 color=#171C4E opacity=100
+rect  x=52.92 y=60.17 w=4.27 h=35.06 color=#171C4E opacity=100
+rect  x=57.86 y=63.64 w=5.62 h=31.60 color=#171C4E opacity=100
+rect  x=64.17 y=67.10 w=5.10 h=28.14 color=#171C4E opacity=100
+rect  x=69.64 y=64.29 w=4.64 h=30.95 color=#171C4E opacity=100
+rect  x=74.32 y=70.35 w=3.91 h=24.89 color=#171C4E opacity=100
+rect  x=78.96 y=63.85 w=5.73 h=31.39 color=#171C4E opacity=100
+rect  x=85.52 y=53.68 w=5.42 h=41.56 color=#171C4E opacity=100
+rect  x=91.72 y=62.12 w=5.94 h=33.12 color=#171C4E opacity=100
+rect  x=97.86 y=66.02 w=5.89 h=29.22 color=#171C4E opacity=100
+rect  x=26.04 y=41.13 w=10.42 h=54.11 color=#1F2760 opacity=100 radius=3.0
+rect  x=26.04 y=41.13 w=10.42 h=0.87 color=#35E0FF opacity=100
+rect  x=36.25 y=41.13 w=0.21 h=54.11 color=#35E0FF opacity=40
+rect  x=27.33 y=56.28 w=5.27 h=1.08 color=#FFD98A opacity=90 radius=40.0
+rect  x=28.24 y=64.94 w=4.56 h=1.08 color=#FFD98A opacity=100 radius=40.0
+rect  x=29.13 y=73.59 w=4.80 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=27.94 y=82.25 w=7.50 h=1.08 color=#9FEFFF opacity=100 radius=40.0
+rect  x=38.54 y=30.30 w=10.94 h=64.94 color=#271F63 opacity=100 radius=3.0
+rect  x=38.54 y=30.30 w=10.94 h=0.87 color=#FF4FC8 opacity=100
+rect  x=49.27 y=30.30 w=0.21 h=64.94 color=#FF4FC8 opacity=40
+rect  x=39.78 y=45.45 w=6.65 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=39.09 y=56.82 w=4.87 h=1.08 color=#9FEFFF opacity=100 radius=40.0
+rect  x=45.10 y=68.18 w=3.73 h=1.08 color=#9FEFFF opacity=100 radius=40.0
+rect  x=39.98 y=79.55 w=6.97 h=1.08 color=#9FEFFF opacity=90 radius=40.0
+rect  x=51.56 y=45.45 w=10.42 h=49.78 color=#1C2A63 opacity=100 radius=3.0
+rect  x=51.56 y=45.45 w=10.42 h=0.87 color=#FFB347 opacity=100
+rect  x=61.77 y=45.45 w=0.21 h=49.78 color=#FFB347 opacity=40
+rect  x=52.71 y=60.61 w=4.80 h=1.08 color=#FFD98A opacity=90 radius=40.0
+rect  x=53.69 y=68.18 w=7.61 h=1.08 color=#FFD98A opacity=70 radius=40.0
+rect  x=52.92 y=75.76 w=4.65 h=1.08 color=#9FEFFF opacity=90 radius=40.0
+rect  x=54.17 y=83.33 w=3.84 h=1.08 color=#FFD98A opacity=90 radius=40.0
+rect  x=64.06 y=34.63 w=10.94 h=60.61 color=#2A2068 opacity=100 radius=3.0
+rect  x=64.06 y=34.63 w=10.94 h=0.87 color=#9BFF5A opacity=100
+rect  x=74.79 y=34.63 w=0.21 h=60.61 color=#9BFF5A opacity=40
+rect  x=65.82 y=49.78 w=6.42 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=68.36 y=60.06 w=5.28 h=1.08 color=#9FEFFF opacity=100 radius=40.0
+rect  x=70.66 y=70.35 w=3.81 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=64.86 y=80.63 w=3.90 h=1.08 color=#FFD98A opacity=70 radius=40.0
+rect  x=77.08 y=47.62 w=9.90 h=47.62 color=#1F2760 opacity=100 radius=3.0
+rect  x=77.08 y=47.62 w=9.90 h=0.87 color=#35E0FF opacity=100
+rect  x=86.77 y=47.62 w=0.21 h=47.62 color=#35E0FF opacity=40
+rect  x=80.55 y=62.77 w=5.92 h=1.08 color=#FFD98A opacity=70 radius=40.0
+rect  x=79.48 y=69.81 w=5.67 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=80.40 y=76.84 w=3.57 h=1.08 color=#9FEFFF opacity=100 radius=40.0
+rect  x=78.08 y=83.87 w=7.86 h=1.08 color=#FFD98A opacity=90 radius=40.0
+rect  x=26.25 y=45.02 w=10.00 h=9.96 color=#35E0FF opacity=14 radius=20.0
+rect  x=26.56 y=46.32 w=9.38 h=7.36 color=#35E0FF opacity=100 radius=20.0
+rect  x=26.72 y=46.97 w=9.06 h=6.06 color=#0A0F2C opacity=100 radius=20.0
+text  x=31.25 y=50.00 anchor=c w=8.44 size=3.2 font=smooth weight=medium color=#35E0FF text="CPU {cpu_temp} · {cpu}"
+rect  x=38.75 y=34.20 w=10.52 h=9.96 color=#FF4FC8 opacity=14 radius=20.0
+rect  x=39.06 y=35.50 w=9.90 h=7.36 color=#FF4FC8 opacity=100 radius=20.0
+rect  x=39.22 y=36.15 w=9.58 h=6.06 color=#0A0F2C opacity=100 radius=20.0
+text  x=44.01 y=39.18 anchor=c w=8.96 size=3.2 font=smooth weight=medium color=#FF4FC8 text="GPU {gpu_temp} · {gpu}"
+rect  x=51.77 y=49.35 w=10.00 h=9.96 color=#FFB347 opacity=14 radius=20.0
+rect  x=52.08 y=50.65 w=9.38 h=7.36 color=#FFB347 opacity=100 radius=20.0
+rect  x=52.24 y=51.30 w=9.06 h=6.06 color=#0A0F2C opacity=100 radius=20.0
+text  x=56.77 y=54.33 anchor=c w=8.44 size=3.2 font=smooth weight=medium color=#FFB347 text="MEM {ram}"
+rect  x=64.27 y=38.53 w=10.52 h=9.96 color=#9BFF5A opacity=14 radius=20.0
+rect  x=64.58 y=39.83 w=9.90 h=7.36 color=#9BFF5A opacity=100 radius=20.0
+rect  x=64.74 y=40.48 w=9.58 h=6.06 color=#0A0F2C opacity=100 radius=20.0
+text  x=69.53 y=43.51 anchor=c w=8.96 size=3.2 font=smooth weight=medium color=#9BFF5A text="NET {net_down}"
+rect  x=93.85 y=10.82 w=0.31 h=10.82 color=#9FEFFF opacity=100
+rect  x=93.78 y=9.42 w=0.47 h=1.95 color=#FF4FC8 opacity=100 radius=50.0
+rect  x=90.10 y=21.65 w=7.81 h=73.59 color=#241C5E opacity=100 radius=3.0
+rect  x=90.10 y=21.65 w=7.81 h=0.87 color=#FF4FC8 opacity=100
+rect  x=97.71 y=21.65 w=0.21 h=73.59 color=#FF4FC8 opacity=40
+rect  x=90.63 y=36.80 w=3.95 h=1.08 color=#9FEFFF opacity=90 radius=40.0
+rect  x=93.78 y=54.83 w=3.31 h=1.08 color=#FFD98A opacity=90 radius=40.0
+rect  x=90.66 y=72.87 w=3.08 h=1.08 color=#9FEFFF opacity=70 radius=40.0
+rect  x=90.52 y=26.84 w=6.98 h=12.12 color=#FF4FC8 opacity=100 radius=20.0
+rect  x=90.68 y=27.49 w=6.67 h=10.82 color=#0A0F2C opacity=100 radius=18.0
+text  x=94.01 y=33.12 anchor=c w=6.04 size=5.6 font=smooth weight=medium color=#9FEFFF text="{time_short}"
+text  x=94.01 y=42.42 anchor=c w=7.19 size=2.2 font=smooth weight=regular color=#DDEBFF text="{date}"
+rect  x=0.00 y=89.61 w=100.00 h=10.39 color=#0B0E2A opacity=100
+rect  x=0.00 y=89.61 w=100.00 h=0.65 color=#35E0FF opacity=100
+rect  x=0.00 y=95.24 w=100.00 h=0.43 color=#FF4FC8 opacity=60
+rect  x=3.12 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=2.97 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=15.62 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=15.47 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=28.12 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=27.97 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=40.62 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=40.47 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=53.12 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=52.97 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=65.62 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=65.47 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=78.12 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=77.97 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+rect  x=90.62 y=90.26 w=0.42 h=9.74 color=#1A2058 opacity=100
+rect  x=90.47 y=89.39 w=0.73 h=3.03 color=#FFD98A opacity=14 radius=50.0
+weather x=2.08 y=6.06 w=4.38 h=18.18
+text  x=7.29 y=13.85 anchor=l size=10 font=smooth weight=light color=#FFFFFF text="{weather_deg}"
+text  x=2.08 y=27.27 anchor=l w=17.19 size=2.8 font=smooth weight=regular color=#BFD4F2 text="{weather_text}"
+rect  x=2.08 y=33.77 w=17.71 h=30.30 color=#35E0FF opacity=100 radius=8.0
+rect  x=2.24 y=34.42 w=17.40 h=29.00 color=#0A0F2C opacity=100 radius=7.0
+forecast x=2.60 y=35.93 w=16.67 h=25.97 shape=row days=3 from=1 font=smooth weight=regular color=#DDEBFF
+cozy  x=0.00 y=12.99 w=100.00 h=19.48 object=traffic
+cozy  x=0.00 y=71.43 w=100.00 h=12.99 object=traffic count=5
