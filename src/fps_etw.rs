@@ -317,6 +317,12 @@ mod imp {
     }
 
     unsafe extern "system" fn on_event(rec: *mut EVENT_RECORD) {
+        let t = trofeo_lcd::perflog::start();
+        on_event_inner(rec);
+        trofeo_lcd::perflog::stop(trofeo_lcd::perflog::Slot::Etw, t);
+    }
+
+    unsafe fn on_event_inner(rec: *mut EVENT_RECORD) {
         if rec.is_null() {
             return;
         }

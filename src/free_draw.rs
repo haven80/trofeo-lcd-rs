@@ -11,6 +11,7 @@ use trofeo_lcd::free::{self, Element, Free, Kind};
 
 mod spectrum_el;
 mod calendar_el;
+mod cozy_el;
 
 /// The screens of the free layouts: the files read so far and the images loaded for them.
 pub struct FreeScreen {
@@ -144,6 +145,10 @@ impl FreeScreen {
                 } else {
                     blend_rect(fb, area, ax + px, ay + py, w_px, h_px, c, e.opacity as f32 / 100.0);
                 }
+            }
+            Kind::Cozy => {
+                let (px, py) = free::place(e, aw, ah, w_px, h_px);
+                cozy_el::draw_cozy(fb, area, e, (ax + px, ay + py, w_px, h_px), wd);
             }
             Kind::Calendar | Kind::Weather | Kind::Forecast => {
                 let (px, py) = free::place(e, aw, ah, w_px, h_px);
@@ -351,7 +356,12 @@ fn gradient_at(c1: Rgb, c2: Rgb, t: f32, phase: f32) -> Rgb {
 impl FreeScreen {
     pub fn wanted_fps(&mut self, name: &str, portrait: bool) -> f32 {
         match self.layout(name, portrait) {
-            Ok(l) if l.animated() => 20.0,
+            Ok(l) => {
+                let flow: f32 = if l.animated() && opts().bar_animation { 20.0 } else { 0.0 };
+                let cozy = &opts().cozy;
+                let moves = if l.cozy_moves(|o| cozy.moves(o)) { cozy.fps as f32 } else { 0.0 };
+                flow.max(moves)
+            }
             _ => 0.0,
         }
     }

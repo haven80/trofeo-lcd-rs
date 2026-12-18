@@ -60,10 +60,13 @@ pub enum Kind {
     Weather,
     /// The next days of weather (3.8.0): weekday, icon, high and low, in a row or a column.
     Forecast,
+    /// A cosy object (3.10.0): a fire, falling snow or a string of lights, drawn from shapes and
+    /// moving a little when `cozy_animation` allows it.
+    Cozy,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 9] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum, Kind::Calendar, Kind::Weather, Kind::Forecast];
+    pub const ALL: [Kind; 10] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum, Kind::Calendar, Kind::Weather, Kind::Forecast, Kind::Cozy];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -76,6 +79,7 @@ impl Kind {
             Kind::Calendar => "calendar",
             Kind::Weather => "weather",
             Kind::Forecast => "forecast",
+            Kind::Cozy => "cozy",
         }
     }
 
@@ -204,6 +208,34 @@ name_enum! {
     SpecShape { Row = "row", Column = "column", Circle = "circle" }
 }
 name_enum! {
+    /// What a `cozy` element draws.
+    CozyObject { Fire = "fire", Snow = "snow", Lights = "lights", Train = "train", Smoke = "smoke", Fireflies = "fireflies", Traffic = "traffic", Waves = "waves", Aurora = "aurora", Bubbles = "bubbles", Fish = "fish", Pine = "pine", Tree = "tree", House = "house", Mountain = "mountain", Cloud = "cloud", Lamp = "lamp", Moon = "moon", Sun = "sun" }
+}
+impl CozyObject {
+    /// The still pieces of scenery (a pine, a house...): drawn the same way every frame, they
+    /// have no switch and never move.
+    pub fn is_scenery(self) -> bool {
+        matches!(self, CozyObject::Pine | CozyObject::Tree | CozyObject::House | CozyObject::Mountain | CozyObject::Cloud | CozyObject::Lamp | CozyObject::Moon | CozyObject::Sun)
+    }
+
+    /// The pieces of scenery, in the order of the builder's menu.
+    pub const SCENERY: [CozyObject; 8] = [CozyObject::Pine, CozyObject::Tree, CozyObject::House, CozyObject::Mountain, CozyObject::Cloud, CozyObject::Lamp, CozyObject::Moon, CozyObject::Sun];
+
+    /// A good first size (in percent of the screen) for a new piece of scenery.
+    pub fn scenery_size(self) -> (f32, f32) {
+        match self {
+            CozyObject::Pine => (7.0, 32.0),
+            CozyObject::Tree => (8.0, 36.0),
+            CozyObject::House => (15.0, 38.0),
+            CozyObject::Mountain => (25.0, 55.0),
+            CozyObject::Cloud => (12.0, 14.0),
+            CozyObject::Lamp => (3.0, 40.0),
+            CozyObject::Moon | CozyObject::Sun => (6.0, 24.0),
+            _ => (16.0, 30.0),
+        }
+    }
+}
+name_enum! {
     /// Which sound: both channels mixed, or only the left or right one.
     SpecChannel { Mix = "mix", Left = "left", Right = "right" }
 }
@@ -280,6 +312,14 @@ pub struct Element {
     pub from: u32,
     /// Weather and forecast: the icons for a light page (darker clouds).
     pub light: bool,
+    /// Cozy: what is drawn.
+    pub object: CozyObject,
+    /// Cozy: may move (when `cozy_animation` and the switch of its object allow it).
+    pub anim: bool,
+    /// Cozy fire: the flames follow the CPU load.
+    pub react: bool,
+    /// Cozy: how many flakes / bulbs (0 = by the size).
+    pub count: u32,
 }
 
 impl Element {
@@ -294,6 +334,7 @@ impl Element {
             Kind::Calendar => (36.0, 70.0),
             Kind::Weather => (12.0, 24.0),
             Kind::Forecast => (48.0, 22.0),
+            Kind::Cozy => (16.0, 30.0),
         };
         Element {
             kind,
@@ -332,6 +373,10 @@ impl Element {
             days: 5,
             from: 0,
             light: false,
+            object: CozyObject::Fire,
+            anim: true,
+            react: true,
+            count: 0,
         }
     }
 }
@@ -345,6 +390,11 @@ impl Free {
     /// Does something in it move (a bar or ring with a flowing gradient)?
     pub fn animated(&self) -> bool {
         self.elements.iter().any(|e| matches!(e.kind, Kind::Bar | Kind::Ring) && e.flow > 0.0)
+    }
+
+    /// Is there a cosy object in it that moves with these settings?
+    pub fn cozy_moves(&self, moves: impl Fn(CozyObject) -> bool) -> bool {
+        self.elements.iter().any(|e| e.kind == Kind::Cozy && e.anim && !e.object.is_scenery() && moves(e.object))
     }
 
     /// Is there a spectrum in it (the screen then follows the music)?
@@ -448,7 +498,7 @@ fn color(key: &str, v: &str) -> Result<Rgb, String> {
 fn parse_line(line: &str) -> Result<Element, String> {
     let w = words(line)?;
     let kind_word = w.first().map(|s| s.to_ascii_lowercase()).unwrap_or_default();
-    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum, calendar, weather, forecast)"))?;
+    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum, calendar, weather, forecast, cozy)"))?;
     let mut e = Element::new(kind);
     if kind == Kind::Text {
         e.text.clear();
@@ -499,6 +549,10 @@ fn parse_line(line: &str) -> Result<Element, String> {
             "days" => e.days = number(&k, v, 1.0, 7.0)? as u32,
             "from" => e.from = number(&k, v, 0.0, 6.0)? as u32,
             "light" => e.light = boolean(&k, v)?,
+            "object" => e.object = CozyObject::parse(&v.to_ascii_lowercase()).ok_or_else(|| format!("object: '{v}' is not one of {}", CozyObject::NAMES.trim_end_matches(" | ")))?,
+            "anim" => e.anim = boolean(&k, v)?,
+            "react" => e.react = boolean(&k, v)?,
+            "count" => e.count = number(&k, v, 0.0, 200.0)? as u32,
             "font" => {
                 e.font = Some(match v.to_ascii_lowercase().as_str() {
                     "pixel" => crate::TextFont::Pixel,
@@ -656,6 +710,21 @@ pub fn render_element(e: &Element) -> String {
             s.push_str(&format!(" hot_color={}", fmt_color(e.hot_color)));
         }
     }
+    if e.kind == Kind::Cozy {
+        s.push_str(&format!(" object={}", e.object.name()));
+        if !e.anim {
+            s.push_str(" anim=false");
+        }
+        if e.object == CozyObject::Fire && !e.react {
+            s.push_str(" react=false");
+        }
+        if e.count != 0 {
+            s.push_str(&format!(" count={}", e.count));
+        }
+        if let Some(c) = e.color2 {
+            s.push_str(&format!(" color2={}", fmt_color(c)));
+        }
+    }
     if e.kind == Kind::Ring && e.thick != d.thick {
         s.push_str(&format!(" thick={}", fmt_num(e.thick)));
     }
@@ -722,6 +791,13 @@ pub const BUILTIN: &[(&str, &str, &str, &str)] = &[
     ("peach", "Peach: a warm light page with three gradient rings", "Peach: pagina chiara e calda con tre anelli sfumati", include_str!("free_builtin/peach.layout")),
     ("calendar", "Calendar: the month with today marked and the holidays, the clock, the weather and the next days", "Calendario: il mese con oggi evidenziato e le festività, l'orologio, il meteo e i prossimi giorni", include_str!("free_builtin/calendar.layout")),
     ("week", "Week: the weather now and the next seven days, with modern icons", "Settimana: il meteo di adesso e dei prossimi sette giorni, con icone moderne", include_str!("free_builtin/week.layout")),
+    ("cozy-winter", "Cozy winter: a living room with a fireplace, a snowy window and a Christmas tree, the readings placed in the room", "Inverno cozy: un salotto con camino, finestra con la neve e albero di Natale, con i sensori sparsi nella stanza", include_str!("free_builtin/cozy-winter.layout")),
+    ("cozy-village", "Cozy village: a snowy Christmas village at night with a little train; the readings are on the signs of the houses", "Villaggio cozy: un villaggio natalizio innevato di notte con un trenino, i sensori sui cartelli delle casette", include_str!("free_builtin/cozy-village.layout")),
+    ("cozy-treehouse", "Cozy tree house: a tree house in a big tree at dusk, with fireflies, lanterns and a rope ladder; the readings hang from the branches", "Casa sull'albero cozy: una casa su un grande albero al tramonto, con lucciole, lanterne e scala di corda, i sensori appesi ai rami", include_str!("free_builtin/cozy-treehouse.layout")),
+    ("cozy-city", "Cozy city: a futuristic city at night with neon billboards that carry the readings and flying cars", "Città cozy: una città futuristica di notte con insegne al neon che portano i sensori e auto volanti", include_str!("free_builtin/cozy-city.layout")),
+    ("cozy-stilts", "Cozy stilt house: a house on stilts over a calm sea at sunset, with a pier, a lantern, a buoy and a boat; the readings hang from the planks", "Casa su palafitte cozy: una casa su palafitte sul mare calmo al tramonto, con molo, lanterna, boa e barchetta, i sensori appesi alle assi", include_str!("free_builtin/cozy-stilts.layout")),
+    ("cozy-lodge", "Cozy mountain lodge: a log lodge under the northern lights, with snow, pines and a signpost that carries the readings", "Rifugio di montagna cozy: un rifugio di tronchi sotto l'aurora boreale, con neve, pini e un cartello stradale che porta i sensori", include_str!("free_builtin/cozy-lodge.layout")),
+    ("cozy-deep", "Cozy undersea house: a glass-dome house on the sea floor, with a yellow submarine, a treasure chest, fish and bubbles; the readings sit on the plates and hulls", "Casa sott'acqua cozy: una casa a cupola di vetro sul fondo del mare, con sottomarino giallo, forziere, pesci e bolle, i sensori sulle targhe e sullo scafo", include_str!("free_builtin/cozy-deep.layout")),
     ("winter", "Winter: a snowy night with a Christmas tree, lights and gifts", "Inverno: una notte di neve con albero di Natale, luci e regali", include_str!("free_builtin/winter.layout")),
     ("autumn", "Autumn: a warm sunset with pumpkins and falling leaves", "Autunno: un tramonto caldo con zucche e foglie che cadono", include_str!("free_builtin/autumn.layout")),
     ("spring", "Spring: a bright sky, green hills, clouds and daisies", "Primavera: cielo luminoso, colline verdi, nuvole e margherite", include_str!("free_builtin/spring.layout")),
@@ -744,6 +820,13 @@ pub const BUILTIN_PORTRAIT: &[(&str, &str)] = &[
     ("halo", include_str!("free_builtin/halo.portrait.layout")),
     ("calendar", include_str!("free_builtin/calendar.portrait.layout")),
     ("week", include_str!("free_builtin/week.portrait.layout")),
+    ("cozy-winter", include_str!("free_builtin/cozy-winter.portrait.layout")),
+    ("cozy-village", include_str!("free_builtin/cozy-village.portrait.layout")),
+    ("cozy-treehouse", include_str!("free_builtin/cozy-treehouse.portrait.layout")),
+    ("cozy-city", include_str!("free_builtin/cozy-city.portrait.layout")),
+    ("cozy-stilts", include_str!("free_builtin/cozy-stilts.portrait.layout")),
+    ("cozy-lodge", include_str!("free_builtin/cozy-lodge.portrait.layout")),
+    ("cozy-deep", include_str!("free_builtin/cozy-deep.portrait.layout")),
     ("winter", include_str!("free_builtin/winter.portrait.layout")),
     ("autumn", include_str!("free_builtin/autumn.portrait.layout")),
     ("spring", include_str!("free_builtin/spring.portrait.layout")),
@@ -874,8 +957,40 @@ mod tests {
     }
 
     #[test]
+    fn cosy_objects_round_trip_and_say_when_they_move() {
+        let text = "cozy x=10 y=20 w=16 h=30 object=snow anim=false count=40\ncozy x=1 y=2 w=3 h=4 object=fire react=false color=#FF5A14\ncozy x=5 y=5 w=40 h=8 object=lights\n";
+        let f = parse(text).unwrap();
+        assert_eq!(f.elements.len(), 3);
+        assert_eq!((f.elements[0].object, f.elements[0].anim, f.elements[0].count), (CozyObject::Snow, false, 40));
+        assert_eq!((f.elements[1].object, f.elements[1].react), (CozyObject::Fire, false));
+        assert_eq!(parse(&render("t", &f)).unwrap(), f);
+        // the snow is still, the fire and the lights may move
+        assert!(f.cozy_moves(|o| o == CozyObject::Fire));
+        assert!(!f.cozy_moves(|o| o == CozyObject::Snow));
+        assert!(!f.cozy_moves(|_| false));
+        assert!(parse("cozy x=1 y=1 object=dragon").is_err());
+        assert!(parse("cozy x=1 y=1 count=500").is_err());
+    }
+
+    #[test]
+    fn cozy_scenery_round_trips_and_never_moves() {
+        let mut text = String::new();
+        for o in CozyObject::SCENERY {
+            assert!(o.is_scenery());
+            let (w, h) = o.scenery_size();
+            text.push_str(&format!("cozy x=5 y=5 w={w} h={h} object={}\n", o.name()));
+        }
+        text.push_str("cozy x=1 y=1 w=7 h=30 object=pine count=6 color=#14502B color2=#FFFFFF\n");
+        let f = parse(&text).unwrap();
+        assert_eq!(f.elements.len(), 9);
+        assert_eq!(parse(&render("t", &f)).unwrap(), f);
+        assert!(!f.cozy_moves(|_| true));
+        assert!(!CozyObject::Fire.is_scenery());
+    }
+
+    #[test]
     fn the_built_in_screens_of_the_calendar_and_the_week_are_there_in_both_shapes() {
-        for name in ["calendar", "week", "winter", "autumn", "spring", "summer"] {
+        for name in ["calendar", "week", "winter", "autumn", "spring", "summer", "cozy-winter", "cozy-village", "cozy-treehouse", "cozy-city", "cozy-stilts", "cozy-lodge", "cozy-deep"] {
             assert!(builtin(name).is_some(), "{name}");
             for portrait in [false, true] {
                 let f = load_builtin_for(name, portrait).unwrap();

@@ -48,6 +48,7 @@ mod weather;
 mod weather_icon;
 mod weather_art;
 mod calendar_view;
+mod cozy;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -261,6 +262,8 @@ struct Config {
     night: Night,
     /// FPS via ETW (admin), for any GPU.
     fps_monitor: bool,
+    /// `perf_log`: once a minute, a line about where the time went (see `perflog`).
+    perf_log: bool,
     /// Explicit config file (`--config`), for hot reloading.
     config_explicit: Option<std::path::PathBuf>,
     /// City name for the weather module (`--weather-city` / `weather_city = ...`).
@@ -820,6 +823,7 @@ fn parse_args() -> anyhow::Result<Config> {
         deepcool_enabled = deepcool_enabled && v;
     }
     let fps_monitor = file.get_bool("fps_monitor").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(true);
+    let perf_log = file.get_bool("perf_log").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(false);
     let ranged = |key: &str, lo: u32, hi: u32| -> anyhow::Result<Option<u32>> {
         match file.get_u32(key).map_err(|e| anyhow::anyhow!(e))? {
             Some(v) if !(lo..=hi).contains(&v) => anyhow::bail!("{key}: must be between {lo} and {hi} (got {v})"),
@@ -989,6 +993,7 @@ fn parse_args() -> anyhow::Result<Config> {
         brightness: brightness as u8,
         night,
         fps_monitor,
+        perf_log,
         bg_layout,
         ui,
         preview: preview_path
@@ -1008,7 +1013,7 @@ const OVERRIDE_KEYS: &[&str] = &[
     "show", "hide", "text_color", "clock_color", "status_position", "clock_position",
     "spectrum_position", "spectrum_width", "spectrum_height", "status_style",
     "background_color", "background_fit", "background_position", "background_offset_x", "background_offset_y",
-    "brightness", "deepcool", "fps_monitor", "layout", "layout_spectrum",
+    "brightness", "deepcool", "fps_monitor", "perf_log", "layout", "layout_spectrum",
     "layout_hold_on_music", "layout_interval", "bar_animation", "spectrum_gain", "spectrum_compress", "spectrum_auto_gain", "panel_opacity", "text_backdrop",
     "spectrum_style", "spectrum_style_interval", "spectrum_palette",
     "spectrum_palette_interval", "spectrum_gradient", "spectrum_rainbow_speed",
@@ -1105,7 +1110,7 @@ fn item_key(key: &str) -> Option<(usize, &str)> {
 }
 
 fn is_override_key(key: &str) -> bool {
-    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key.starts_with("calendar_") || key == "weather_bar" || key.starts_with("weather_bar_") || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
+    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key.starts_with("calendar_") || key == "weather_bar" || key.starts_with("cozy_") || key.starts_with("weather_bar_") || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
 }
 
 /// Style for a single item of the info block.
@@ -1418,6 +1423,7 @@ fn parse_ui_options(file: &ConfigFile) -> anyhow::Result<UiOptions> {
         deepcool: deepcool::parse(file)?,
         dash: tiles::dash::parse(file)?,
         weather_bar: tiles::strip::parse(file)?,
+        cozy: cozy::parse(file)?,
         game: tiles::game::parse(file)?,
         music: tiles::music::parse(file)?,
         steam: tiles::steam_flow::parse(file)?,
@@ -1957,6 +1963,27 @@ fn build_display_with(config: &Config, reuse: Option<&mut Option<Background>>) -
 
 /// With the console hidden, errors aren't visible: they're written to `trofeo-errors.txt`
 /// next to the program (empty string = delete the file).
+/// `perf_log`: starts or stops the minute-by-minute log of where the time goes, in
+/// `trofeo-perf.txt` next to the program (`trofeo-perf-N.txt` for the screen N after the first).
+fn configure_perf_log(config: &Config) {
+    if !config.perf_log {
+        trofeo_lcd::perflog::configure(None);
+        return;
+    }
+    let name = if config.lcd_index == 0 { "trofeo-perf.txt".to_string() } else { format!("trofeo-perf-{}.txt", config.lcd_index) };
+    let path = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(&name))).unwrap_or_else(|| std::path::PathBuf::from(&name));
+    let header = format!(
+        "trofeo_lcd {}, screen {}, fps_monitor {}, sensor interval {} ms, layouts {}.",
+        env!("CARGO_PKG_VERSION"),
+        config.lcd_index,
+        config.fps_monitor,
+        config.performance_sensor_interval.as_millis(),
+        config.ui.layouts.iter().map(|(d, _)| d.name).collect::<Vec<_>>().join(", "),
+    );
+    println!("perf_log: writing a line a minute to {}", path.display());
+    trofeo_lcd::perflog::configure(Some((path, header)));
+}
+
 fn report_config_error(msg: &str) {
     let path = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join("trofeo-errors.txt")));
     if msg.is_empty() {
@@ -2459,6 +2486,7 @@ fn main() -> anyhow::Result<()> {
             Err(e) => eprintln!("FPS: monitor not active ({e}). Run the program as administrator."),
         }
     }
+    configure_perf_log(&config);
     let mut latest_gpu_data = gpu_amd::GpuAmdData::default();
     let mut driver_fps_filter = fps_etw::DriverFps::default();
 
@@ -2677,7 +2705,11 @@ fn main() -> anyhow::Result<()> {
                                 if restart_needed {
                                     println!("(deepcool, fps_monitor, lcd_index, start_other_screens, openrgb, hide_console, start_in_tray, screenshot_key, weather_city, ticker_source, ticker_refresh_min and the update_* keys require a restart)");
                                 }
+                                let perf_changed = new_cfg.perf_log != config.perf_log;
                                 config = new_cfg;
+                                if perf_changed {
+                                    configure_perf_log(&config);
+                                }
                             }
                             Err(e) => report_config_error(&format!("Configuration not applied: {e}")),
                         }
@@ -2737,6 +2769,7 @@ fn main() -> anyhow::Result<()> {
             }
         }
 
+        let pt_audio = trofeo_lcd::perflog::start();
         // 1) Grab the latest audio window, check whether it's silent, & compute the spectrum.
         let samples = audio::take_latest(&audio_ring, FFT_SIZE);
         if !is_silent(&samples, config.silence_threshold) {
@@ -2858,8 +2891,8 @@ fn main() -> anyhow::Result<()> {
         // A free layout with a flowing gradient on a bar or ring (`bar_animation`).
         let free_name = active_def.filter(|_| is_idle && !(gaming_now && ui_show.dashboard)).and_then(|d| d.name.strip_prefix(layouts::FREE_PREFIX));
         let target_fps = match free_name {
-            Some(name) if opts().bar_animation => target_fps.max(free_screen.wanted_fps(name, fb.height() > fb.width())),
-            _ => target_fps,
+            Some(name) => target_fps.max(free_screen.wanted_fps(name, fb.height() > fb.width())),
+            None => target_fps,
         };
         let target_fps = match game_style {
             Some(_) => target_fps.max(tiles::game::GameScreen::wanted_fps(&opts().game, config.ui.effect.fps as f32, config.active_fps)),
@@ -2936,6 +2969,8 @@ fn main() -> anyhow::Result<()> {
             }
         }
 
+        trofeo_lcd::perflog::stop(trofeo_lcd::perflog::Slot::Audio, pt_audio);
+        let pt_sensors = trofeo_lcd::perflog::start();
         // 2) Refresh system info only as often as needed (not every frame).
         // Note: `System::uptime()` does NOT follow this rule — it's a
         // static call that only reads an OS counter (not an expensive
@@ -3032,6 +3067,7 @@ fn main() -> anyhow::Result<()> {
             latest_gpu_data.fps = fps_etw::pick_fps(config.fps_source, driver_fps, etw_fps);
             FPS_NOW.store(latest_gpu_data.fps.unwrap_or(0).max(0) as u32, std::sync::atomic::Ordering::Relaxed);
         }
+        trofeo_lcd::perflog::stop(trofeo_lcd::perflog::Slot::Sensors, pt_sensors);
         // "Gaming" mode detection (`gaming_active`: GPU usage above `gaming_gpu_percent`). Used for two things:
         // swap the "NOW PLAYING" content for the foreground exe name, AND replace the
         // EQ bar/clock area with the performance dashboard (see draw_game_dashboard).
@@ -3048,6 +3084,7 @@ fn main() -> anyhow::Result<()> {
             now_playing.lock().ok().and_then(|g| g.clone())
         };
 
+        let pt_draw = trofeo_lcd::perflog::start();
         // 3) Draw (reuse the same framebuffer, just `clear()`-ed).
         // While idle, drawing the EQ bar flat is pointless
         // (its content is zero/decaying towards zero) — instead of wasting a blank
@@ -3314,7 +3351,9 @@ fn main() -> anyhow::Result<()> {
             }
         }
 
+        trofeo_lcd::perflog::stop(trofeo_lcd::perflog::Slot::Draw, pt_draw);
         // 4) Send to the screen.
+        let pt_send = trofeo_lcd::perflog::start();
         match lcd.send_framebuffer(&hs, &fb, 75) {
             Ok(()) => {
                 send_failures = 0;
@@ -3338,6 +3377,18 @@ fn main() -> anyhow::Result<()> {
                     }
                 }
             }
+        }
+
+        trofeo_lcd::perflog::stop(trofeo_lcd::perflog::Slot::Send, pt_send);
+        if trofeo_lcd::perflog::enabled() {
+            let label = if music_screen_on {
+                "music".to_string()
+            } else if gaming_now && ui_show.dashboard {
+                "gaming".to_string()
+            } else {
+                active_def.map_or_else(|| "default".to_string(), |d| d.name.to_string())
+            };
+            trofeo_lcd::perflog::tick(&label, target_fps.round() as u32);
         }
 
         // 5) Adjust the pace to approach the current `target_fps` (idle or
@@ -4031,6 +4082,7 @@ struct UiOptions {
     /// The `deck`, `cards` and `orbit` screens (see `tiles/dash.rs`).
     dash: tiles::dash::Settings,
     weather_bar: tiles::strip::Settings,
+    cozy: cozy::Settings,
     /// The gaming screens (see `tiles/game.rs`).
     game: tiles::game::Settings,
     /// The designs of the music screen (see `tiles/music.rs`).
@@ -4108,6 +4160,7 @@ impl Default for UiOptions {
             deepcool: deepcool::Settings::default(),
             dash: tiles::dash::Settings::default(),
             weather_bar: tiles::strip::Settings::default(),
+            cozy: cozy::Settings::default(),
             game: tiles::game::Settings::default(),
             music: tiles::music::Settings::default(),
             steam: tiles::steam_flow::Settings::default(),
@@ -5173,7 +5226,7 @@ mod layout_tests {
     fn the_calendar_and_week_screens_cost_little_to_draw() {
         let (wd, _, _) = preview_data();
         let mut screen = free_draw::FreeScreen::new();
-        for name in ["calendar", "week", "winter", "autumn", "spring", "summer"] {
+        for name in ["calendar", "week", "winter", "autumn", "spring", "summer", "cozy-winter", "cozy-village", "cozy-treehouse", "cozy-city", "cozy-stilts", "cozy-lodge", "cozy-deep"] {
             for (w, h) in [(1920u32, 462u32), (462, 1920)] {
                 let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(w, h));
                 screen.draw(&mut fb, (0, 0, w, h), name, &wd, ColorMode::Default); // the first frame draws the icons

@@ -239,6 +239,13 @@ pub const LAYOUT_NAMES: &[(&str, &str, &str)] = &[
     ("peach", "Peach: a warm light page with three gradient rings", "Peach: pagina chiara e calda con tre anelli sfumati"),
     ("calendar", "Calendar: the month with today marked and the holidays, the clock, the weather and the next days", "Calendario: il mese con oggi evidenziato e le festività, l'orologio, il meteo e i prossimi giorni"),
     ("week", "Week: the weather now and the next seven days, with modern icons", "Settimana: il meteo di adesso e dei prossimi sette giorni, con icone moderne"),
+    ("cozy-winter", "Cozy winter: a living room with a fireplace, a snowy window and a Christmas tree, the readings placed in the room", "Inverno cozy: un salotto con camino, finestra con la neve e albero di Natale, con i sensori sparsi nella stanza"),
+    ("cozy-village", "Cozy village: a snowy Christmas village at night with a little train; the readings are on the signs of the houses", "Villaggio cozy: un villaggio natalizio innevato di notte con un trenino, i sensori sui cartelli delle casette"),
+    ("cozy-treehouse", "Cozy tree house: a tree house in a big tree at dusk, with fireflies, lanterns and a rope ladder; the readings hang from the branches", "Casa sull'albero cozy: una casa su un grande albero al tramonto, con lucciole, lanterne e scala di corda, i sensori appesi ai rami"),
+    ("cozy-city", "Cozy city: a futuristic city at night with neon billboards that carry the readings and flying cars", "Città cozy: una città futuristica di notte con insegne al neon che portano i sensori e auto volanti"),
+    ("cozy-stilts", "Cozy stilt house: a house on stilts over a calm sea at sunset, with a pier, a lantern, a buoy and a boat; the readings hang from the planks", "Casa su palafitte cozy: una casa su palafitte sul mare calmo al tramonto, con molo, lanterna, boa e barchetta, i sensori appesi alle assi"),
+    ("cozy-lodge", "Cozy mountain lodge: a log lodge under the northern lights, with snow, pines and a signpost that carries the readings", "Rifugio di montagna cozy: un rifugio di tronchi sotto l'aurora boreale, con neve, pini e un cartello stradale che porta i sensori"),
+    ("cozy-deep", "Cozy undersea house: a glass-dome house on the sea floor, with a yellow submarine, a treasure chest, fish and bubbles; the readings sit on the plates and hulls", "Casa sott'acqua cozy: una casa a cupola di vetro sul fondo del mare, con sottomarino giallo, forziere, pesci e bolle, i sensori sulle targhe e sullo scafo"),
     ("winter", "Winter: a snowy night with a Christmas tree, lights and gifts", "Inverno: una notte di neve con albero di Natale, luci e regali"),
     ("autumn", "Autumn: a warm sunset with pumpkins and falling leaves", "Autunno: un tramonto caldo con zucche e foglie che cadono"),
     ("spring", "Spring: a bright sky, green hills, clouds and daisies", "Primavera: cielo luminoso, colline verdi, nuvole e margherite"),
@@ -1099,6 +1106,24 @@ pub fn fields() -> Vec<Field> {
     add(bar(Field::new("weather_bar_color", "online", "Background color", "Colore dello sfondo", Color).help("Empty = dark for white text, white for black text", "Vuoto = scuro per il testo bianco, bianco per il testo nero")));
     add(bar(Field::new("weather_bar_size", "online", "Height (% of the short side)", "Altezza (% del lato corto)", int(5, 25)).def("11")));
     add(bar(Field::new("weather_bar_font", "online", "Font", "Font", Choice(&["smooth", "pixel"])).def("smooth")));
+    add(Field::new("cozy_animation", "layouts", "Cozy: moving objects", "Cozy: oggetti che si muovono", Bool)
+        .def("true")
+        .group("cozy")
+        .help("false = every cozy scene is a still picture (the lightest)", "false = ogni scena cozy è un'immagine ferma (la più leggera)"));
+    let cozy = |f: Field| f.group("cozy").when("cozy_animation", &["true"]);
+    add(cozy(Field::new("cozy_fire", "layouts", "Fire", "Fuoco", Bool).def("true")));
+    add(cozy(Field::new("cozy_lights", "layouts", "String lights", "Lucine", Bool).def("true")));
+    add(cozy(Field::new("cozy_smoke", "layouts", "Smoke from the chimneys", "Fumo dai camini", Bool).def("false")));
+    add(cozy(Field::new("cozy_fireflies", "layouts", "Fireflies glow and wander", "Le lucciole brillano e vagano", Bool).def("false")));
+    add(cozy(Field::new("cozy_traffic", "layouts", "Flying cars", "Auto volanti", Bool).def("false")));
+    add(cozy(Field::new("cozy_waves", "layouts", "The sea ripples", "Il mare ondeggia", Bool).def("false")));
+    add(cozy(Field::new("cozy_aurora", "layouts", "The northern lights sway", "L'aurora boreale ondeggia", Bool).def("false")));
+    add(cozy(Field::new("cozy_bubbles", "layouts", "Bubbles rise", "Le bolle salgono", Bool).def("false")));
+    add(cozy(Field::new("cozy_fish", "layouts", "Fish swim", "I pesci nuotano", Bool).def("false")));
+    add(cozy(Field::new("cozy_train", "layouts", "The little train runs", "Il trenino corre", Bool).def("false")));
+    add(cozy(Field::new("cozy_snow", "layouts", "Falling snow", "Neve che cade", Bool).def("false")));
+    add(cozy(Field::new("cozy_reactive", "layouts", "The fire follows the CPU load", "Il fuoco segue il carico della CPU", Bool).def("true")));
+    add(cozy(Field::new("cozy_fps", "layouts", "Frames a second while something moves", "Fotogrammi al secondo quando qualcosa si muove", int(2, 15)).def("8")));
     add(Field::new("ticker_source", "online", "Sources", "Fonti", Text)
         .restart()
         .group("news")
@@ -1224,6 +1249,12 @@ pub fn fields() -> Vec<Field> {
         .def("true")
         .restart()
         .help("Needs the program started as administrator", "Richiede il programma avviato come amministratore"));
+    add(Field::new("perf_log", "system", "Write a performance log", "Scrivi un registro delle prestazioni", Bool)
+        .def("false")
+        .help(
+            "Once a minute, a line in trofeo-perf.txt (next to the program) with where the time went: audio, sensors, drawing, USB, FPS events, and the processor and memory of the program. Off = nothing is measured. To find out what makes the processor busy",
+            "Una volta al minuto, una riga in trofeo-perf.txt (accanto al programma) con dove e andato il tempo: audio, sensori, disegno, USB, eventi FPS, e processore e memoria del programma. Spento = non si misura niente. Per capire cosa impegna il processore",
+        ));
     add(Field::new("fps_source", "system", "FPS from", "FPS da", Choice(&["auto", "etw", "driver"]))
         .def("auto")
         .when("fps_monitor", &["true"])
@@ -1309,6 +1340,7 @@ pub fn group_title(group: &str) -> (&str, &str) {
         "weather" => ("Weather", "Meteo"),
         "calendar" => ("Calendar", "Calendario"),
         "weather_bar" => ("Weather bar", "Barra del meteo"),
+        "cozy" => ("Cozy scenes", "Scene cozy"),
         "news" => ("News ticker", "Notizie scorrevoli"),
         "palette" => ("Colors from the presets", "Colori dai preset"),
         "look" => ("Look", "Aspetto"),
