@@ -213,6 +213,13 @@ language = en
 # deepcool_fan = cpu             # cpu | case | pump | gpu | both (= CPU fan and case fans in turn)
 # deepcool_alternate = 6         # seconds before it switches (2-120), also between CPU and GPU
 
+# --- Performance log -----------------------------------------------------------
+# To find out what keeps the processor busy (and to send it when you report a high CPU use).
+# perf_log = false              # true: once a minute, a line in trofeo-perf.txt (next to the program) with
+#                               # where the time went (audio, sensors, drawing, USB, the FPS events) and the
+#                               # processor and memory of the program. To find out what keeps the processor busy.
+#                               # Off = nothing is measured. Send the file if you report a high CPU use.
+
 # --- In-game FPS -------------------------------------------------------------
 # Measures the FPS of any DirectX 9-12 game (NVIDIA/AMD/Intel) via ETW.
 # Requires starting the program AS ADMINISTRATOR.
@@ -589,6 +596,24 @@ language = en
 # name to override it (requires a restart, like deepcool/fps_monitor/screenshot_key):
 # weather_city = Milano
 # weather_unit = c        # c (default) or f
+
+# --- Cozy scenes (3.10.0) ---------------------------------------------------
+# The objects of the cosy screens (layout = cozy-winter) can move a little. Each switch
+# applies to every cosy object of that kind; false everywhere = a still picture (the lightest).
+# cozy_animation = true        # the master switch
+# cozy_fire = true             # the flames of a fireplace
+# cozy_lights = true           # string lights that twinkle
+# cozy_snow = false            # falling snow
+# cozy_smoke = false           # smoke from the chimneys
+# cozy_fireflies = false       # fireflies glow and wander
+# cozy_traffic = false         # flying cars cross the sky
+# cozy_waves = false           # the sea ripples
+# cozy_aurora = false          # the northern lights sway
+# cozy_bubbles = false         # bubbles rise
+# cozy_fish = false            # fish swim
+# cozy_train = false           # the little train runs along its track
+# cozy_reactive = true         # the fire grows with the CPU load
+# cozy_fps = 8                 # frames a second while something moves, 2-15
 
 # --- Weather bar (3.8.0) ----------------------------------------------------
 # A thin strip at the top or the bottom of tiles, deck, orbit, cards, console, blueprint,

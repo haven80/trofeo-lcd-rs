@@ -488,7 +488,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
-**3.9.0 — four seasons.** Screens `winter` (with a Christmas tree), `autumn`, `spring` and `summer`, and the temperature of Intel Core processors on Linux.<br>
+**3.10.0 — cozy scenes and four seasons.** Cozy scenes where the readings live in the scenery (`cozy-winter`, `cozy-village` with a little train, `cozy-treehouse` with fireflies, `cozy-city` with flying cars, `cozy-stilts` on the sea, `cozy-lodge` in the mountains, `cozy-deep` under the sea), the `cozy` element for your own layouts, screens `winter`, `autumn`, `spring` and `summer`, and the temperature of Intel Core processors on Linux.<br>
 **3.8.0 — a calendar, a week of weather, rounded cards.** Screens `calendar` and `week`, modern weather icons, the elements `calendar`, `weather` and `forecast` for your own layouts, a `calendar` tile and the holidays of eight countries. Light on CPU: icons drawn once, nothing from the network.<br>
 **3.7.2 — two screens, one at a time on the USB.** The copies share a lock so they never write to the USB at the same moment, start 3 seconds apart, and the program closes without cutting a picture in half (shutdown, tray Exit).<br>
 **3.7.1 — screens that recover by themselves.** A USB error no longer ends the program (it connects to the screen again by itself), saving the settings no longer loads an unchanged background again, and the first copy restarts the others if they end.<br>

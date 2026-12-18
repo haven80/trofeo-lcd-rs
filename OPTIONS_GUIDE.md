@@ -985,6 +985,7 @@ deepcool_alternate = 8
 | Key | CLI | Values | Default |
 |---|---|---|---|
 | `fps_monitor` | `--fps-monitor` | `true`/`false` | `true` |
+| `perf_log` | `--perf-log` | `true`/`false`: once a minute, a line in `trofeo-perf.txt` (`trofeo-perf-N.txt` for the screen N) next to the program with where the time went (audio, sensors, drawing, USB write, the FPS events), the screens shown, the frames a second, and the processor and memory of the program; a busy minute (5% or more of the PC) is marked. Off = nothing is measured; the file is renamed `.old` past 1 MB. Applies without a restart | `false` |
 | `fps_driver_divisor` | config file only, applies live | `1`-`10`: divides only the Radeon driver's FPS (see below) | `1` |
 | `fps_source` | config file only, applies live | `auto` (the frames counted through ETW, else the Radeon driver's figure), `etw` (only the first), `driver` (only the Radeon driver's: exclusive-fullscreen games) | `auto` |
 
@@ -1361,6 +1362,7 @@ ring  x=80 y=62 w=30 h=70 anchor=c value=gpu text="{gpu}"
 - `ring`: like `bar` (`w`, `h` give the size, the ring is a circle in it), plus `thick` (% of the radius) and `text` (shown in the middle, sized to fit).
 - `rect`: `w`, `h`, `color`, `opacity` (0-100) and `radius` (rounded corners, 0-50, a % of the shorter side; 50 is a pill).
 - `calendar`, `weather`, `forecast`: the month, the weather now and the next days. See [Calendar and weather](#calendar-and-weather).
+- `cozy`: a fire, falling snow, a string of lights, smoke, fireflies, flying cars, sea waves, the northern lights, bubbles, fish or a little train. See [Cozy scenes](#cozy-scenes).
 - `spectrum`: the music spectrum, as a row, a column or a circle, with its own colours, the left or the right channel, or only the bass, the mids or the highs. See [The spectrum in a layout](#the-spectrum-in-a-layout).
 - `image`: `file="C:\Pictures\logo.png"` (a path, or relative to the folder of the configuration file), `w`, `h` (the picture is fitted in), `opacity`. PNG, JPEG, GIF (first frame), BMP, WebP.
 - A mistake is written on the screen with its line number (and in the console), and the rest of your settings keep working. The file is looked at again once a second, so what you save appears at once without a restart.
@@ -1394,6 +1396,57 @@ forecast x=66 y=6 w=31 h=88 shape=column from=1 days=5 light=true
 | `calendar_extra` | your own days, `MM-DD` separated by commas: `12-24, 08-15` | none |
 
 `auto` takes the country of the place the weather is for, and without it the country that goes with the language of the screen (`en` has none: set `calendar_country`). The same calendar is the **`calendar` tile** of the tiles layout (`tiles = calendar, weather, clock | cpu, gpu, ram`), which also shows the new icons in its weather tile.
+
+### Cozy scenes
+
+A cozy scene is a picture of a place (a living room, a village, a tree house...) where the readings are part of the scenery, with a few small things that move. There are seven so far. **`layout = cozy-deep`** is a glass-dome house on the sea floor: the time and date are on the wall inside the dome, the CPU and GPU on two plates at its foot, the memory on a treasure chest, the network on the hull of a yellow submarine, and the weather and the next days in a panel; the fish swim and the bubbles rise when `cozy_fish` and `cozy_bubbles` are on. **`layout = cozy-lodge`** is a log lodge in the mountains under the northern lights: the time and date are on the wall, the CPU, GPU, memory and network on the planks of a signpost, and the weather and the next days in the corner; the snow falls, smoke rises from the chimney and the aurora sways when `cozy_snow`, `cozy_smoke` and `cozy_aurora` are on. **`layout = cozy-stilts`** is a house on stilts over a calm sea at sunset: the time and date are on the wall, the CPU, GPU and network on signs hung from the planks, the memory on a buoy, the weather and the next days in the sky, with a pier, a lantern and a boat; the sea ripples when `cozy_waves` is on. **`layout = cozy-city`** is a futuristic city at night: neon billboards on the towers carry the CPU, GPU, memory and network, the time is on the tall tower with the antenna, the weather and the next days are in a glass panel, and flying cars cross the sky when `cozy_traffic` is on. **`layout = cozy-treehouse`** is a tree house in a big tree at dusk: the time is on the clock inside, the CPU on a hanging sign, the GPU on a lantern, the memory on a crate and the network on a sign on a second tree, with the weather in the sky and a rope ladder; the fireflies glow and wander when `cozy_fireflies` is on. **`layout = cozy-village`** is a snowy Christmas village at night: the CPU, GPU, memory and network are on the signs of four little houses, the time is on the station tower, the weather and the next days are in the corner, and a little train runs along the track at the bottom (when `cozy_train` is on). **`layout = cozy-winter`** is a living room with a fireplace, a snowy window and a Christmas tree. The CPU is on the sign over the fire (and **the flames grow with the CPU load**), the GPU is on the lamp, the memory on the log basket, the weather is outside the window and the next days are on the board. There is a version for a portrait screen (three rooms, one over the other).
+
+The scene is an ordinary free layout, so you can copy it in the layout editor and change it. The things that move are the **`cozy` element**, with `object=` one of:
+
+```text
+cozy x=37 y=54 w=11 h=29 object=fire
+cozy x=17 y=11 w=15 h=57 object=snow count=40
+cozy x=31 y=24 w=25 h=6 object=lights count=14
+cozy x=10 y=11 w=4 h=15 object=smoke
+cozy x=0 y=76 w=100 h=12 object=train count=3
+cozy x=40 y=40 w=15 h=38 object=house count=3 color=#8A5A36 color2=#7A2E2E
+cozy x=60 y=46 w=7 h=34 object=pine
+```
+
+- `fire`: five flames, logs and sparks, from the bottom of the box. `react=false` keeps the size still instead of following the CPU load; `color` and `color2` change the outer and the middle colour of the flames.
+- `snow`: flakes falling through the box (`count` = how many, `0` = by the size; `color` = the flakes).
+- `lights`: a string of bulbs in a gentle curve across the box that twinkle (`count` = bulbs).
+- `smoke`: puffs rising from the bottom of the box, growing and fading (`count` = puffs, `0` = 5; `color`).
+- `fireflies`: small warm dots that drift in the box and glow on and off (`count` = how many, `0` = by the size; `color`).
+- `traffic`: small flying cars crossing the box in three lanes, some each way, at different speeds (`count` = how many, `0` = by the width; `color` = one colour for all, otherwise cyan, pink, amber and white).
+- `waves`: rows of soft ripples on the sea, longer and faster near the bottom of the box, alternate rows going opposite ways (`count` = rows, `0` = by the height; `color`).
+- `aurora`: northern lights, soft curtains green on one side and violet on the other, swaying and changing height (`count` = curtains, `0` = by the width; `color` and `color2` = the two ends).
+- `bubbles`: bubbles rising through the box, swaying a little (`count` = how many, `0` = by the size; `color`).
+- `fish`: small fish swimming across the box, some each way, with a little up and down (`count` = how many, `0` = by the width; `color` = one colour for all, otherwise orange, yellow, blue and pink).
+- `train`: a little steam train with `count` cars (`0` = 3), running left to right along the bottom of the box and starting again; still, it stands parked in the middle. Put it over a track you draw.
+- **Still scenery**, one element each however many shapes it is made of (so it costs one of the 200 elements of a layout, and nothing to draw twice): `pine` (`count` = tiers, `0` = 4; `color` the needles, `color2` the snow), `tree` (`color` the leaves, `color2` the lighter top), `house` (`count` = windows, `0` = 2; `color` the walls, `color2` the roof), `mountain` (`count` = layers, `0` = 14; `color` the rock, `color2` the snow), `cloud`, `lamp` (a lamp post, `color` the glow), `moon` (`color2` the sky behind it, which hides the bite) and `sun`. They never move and have no switch. In the visual builder they are under **Cozy scenery** next to the *Add* buttons.
+- `anim=false` keeps that one object still, whatever the switches below say.
+
+Nothing moves unless the options allow it, and a scene with nothing moving is a still picture drawn at the idle rate, the lightest there is. **Animation is for a few things only, and each one has its switch:**
+
+| Key | Values | Default |
+|---|---|---|
+| `cozy_animation` | `true`/`false`: the master switch (false = every cozy scene is still) | `true` |
+| `cozy_fire` | the flames move | `true` |
+| `cozy_lights` | the string lights twinkle | `true` |
+| `cozy_snow` | the snow falls | `false` |
+| `cozy_smoke` | the smoke rises from the chimneys | `false` |
+| `cozy_fireflies` | the fireflies glow and wander | `false` |
+| `cozy_traffic` | the flying cars move | `false` |
+| `cozy_waves` | the sea ripples | `false` |
+| `cozy_aurora` | the northern lights sway | `false` |
+| `cozy_bubbles` | the bubbles rise | `false` |
+| `cozy_fish` | the fish swim | `false` |
+| `cozy_train` | the little train runs | `false` |
+| `cozy_reactive` | the fire follows the CPU load | `true` |
+| `cozy_fps` | frames a second while something moves, `2`-`15` | `8` |
+
+The scene is drawn in about 6 ms, so with the fire and the lights it costs about 8 frames a second of drawing, JPEG and USB; with `cozy_animation = false` it is drawn at the idle 2 frames a second. The editor has them in *Screens* > *Cozy scenes*, and the layout builder can add a *Cozy object* anywhere.
 
 ### The weather bar
 
