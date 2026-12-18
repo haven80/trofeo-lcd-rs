@@ -433,6 +433,19 @@ impl Builder {
         self.sel = Some(self.free.elements.len() - 1);
     }
 
+    fn scenery_name(l: Lang, o: free::CozyObject) -> &'static str {
+        match o {
+            free::CozyObject::Pine => tr(l, "Pine", "Pino"),
+            free::CozyObject::Tree => tr(l, "Tree", "Albero"),
+            free::CozyObject::House => tr(l, "House", "Casetta"),
+            free::CozyObject::Mountain => tr(l, "Mountain", "Montagna"),
+            free::CozyObject::Cloud => tr(l, "Cloud", "Nuvola"),
+            free::CozyObject::Lamp => tr(l, "Lamp post", "Lampione"),
+            free::CozyObject::Moon => tr(l, "Moon", "Luna"),
+            _ => tr(l, "Sun", "Sole"),
+        }
+    }
+
     fn add_buttons(&mut self, ui: &mut egui::Ui, l: Lang) {
         ui.horizontal_wrapped(|ui| {
             ui.label(tr(l, "Add:", "Aggiungi:"));
@@ -447,6 +460,7 @@ impl Builder {
                     Kind::Calendar => tr(l, "Calendar", "Calendario"),
                     Kind::Weather => tr(l, "Weather icon", "Icona meteo"),
                     Kind::Forecast => tr(l, "Forecast", "Previsioni"),
+                    Kind::Cozy => tr(l, "Cozy object", "Oggetto cozy"),
                 };
                 if ui.button(label).clicked() {
                     let mut e = Element::new(k);
@@ -459,6 +473,22 @@ impl Builder {
                     self.sel = Some(self.free.elements.len() - 1);
                 }
             }
+            ui.menu_button(tr(l, "Cozy scenery", "Scenario cozy"), |ui| {
+                for o in free::CozyObject::SCENERY {
+                    if ui.button(Self::scenery_name(l, o)).clicked() {
+                        let mut e = Element::new(Kind::Cozy);
+                        e.object = o;
+                        (e.w, e.h) = o.scenery_size();
+                        let n = self.free.elements.len() as f32;
+                        e.x = 10.0 + (n * 3.0) % 40.0;
+                        e.y = 10.0 + (n * 4.0) % 30.0;
+                        self.free.elements.push(e);
+                        self.locked.push(false);
+                        self.sel = Some(self.free.elements.len() - 1);
+                        ui.close_menu();
+                    }
+                }
+            });
             ui.separator();
             if ui.add_enabled(!self.undo.is_empty(), egui::Button::new(tr(l, "Undo", "Annulla"))).on_hover_text("Ctrl+Z").clicked() {
                 if let Some(prev) = self.undo.pop() {
@@ -602,6 +632,7 @@ impl Builder {
                     Kind::Calendar => "calendar".to_string(),
                     Kind::Weather => "weather icon".to_string(),
                     Kind::Forecast => format!("forecast  {} days", e.days),
+                    Kind::Cozy => format!("cozy  {}", e.object.name()),
                 };
                 let lock = if self.locked.get(i).copied().unwrap_or(false) { "\u{1F512} " } else { "" };
                 if ui.selectable_label(self.sel == Some(i), format!("{lock}{summary}")).clicked() {
@@ -870,6 +901,94 @@ impl Builder {
                         ui.label(tr(l, "Rounded corners", "Angoli arrotondati"));
                         ui.add(egui::Slider::new(&mut e.radius, 0.0..=50.0).suffix("%"));
                         ui.end_row();
+                    }
+                    if e.kind == Kind::Cozy {
+                        ui.label(tr(l, "Object", "Oggetto"));
+                        egui::ComboBox::from_id_salt("builder_cozy")
+                            .selected_text(match e.object {
+                                free::CozyObject::Fire => tr(l, "fire", "fuoco"),
+                                free::CozyObject::Snow => tr(l, "snow", "neve"),
+                                free::CozyObject::Lights => tr(l, "string of lights", "lucine"),
+                                free::CozyObject::Train => tr(l, "little train", "trenino"),
+                                free::CozyObject::Smoke => tr(l, "smoke", "fumo"),
+                                free::CozyObject::Fireflies => tr(l, "fireflies", "lucciole"),
+                                free::CozyObject::Traffic => tr(l, "flying cars", "auto volanti"),
+                                free::CozyObject::Waves => tr(l, "sea waves", "onde del mare"),
+                                free::CozyObject::Aurora => tr(l, "northern lights", "aurora boreale"),
+                                free::CozyObject::Bubbles => tr(l, "bubbles", "bolle"),
+                                free::CozyObject::Fish => tr(l, "fish", "pesci"),
+                                o => Self::scenery_name(l, o),
+                            })
+                            .width(190.0)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut e.object, free::CozyObject::Fire, tr(l, "fire", "fuoco"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Snow, tr(l, "snow", "neve"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Lights, tr(l, "string of lights", "lucine"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Train, tr(l, "little train", "trenino"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Smoke, tr(l, "smoke", "fumo"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Fireflies, tr(l, "fireflies", "lucciole"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Traffic, tr(l, "flying cars", "auto volanti"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Waves, tr(l, "sea waves", "onde del mare"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Aurora, tr(l, "northern lights", "aurora boreale"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Bubbles, tr(l, "bubbles", "bolle"));
+                                ui.selectable_value(&mut e.object, free::CozyObject::Fish, tr(l, "fish", "pesci"));
+                                ui.separator();
+                                for o in free::CozyObject::SCENERY {
+                                    ui.selectable_value(&mut e.object, o, Self::scenery_name(l, o));
+                                }
+                            });
+                        ui.end_row();
+                        if !e.object.is_scenery() {
+                            ui.label(tr(l, "May move", "Si muove"));
+                            ui.checkbox(&mut e.anim, "").on_hover_text(tr(l, "Still moves only if Cozy animation allows it for this object", "Si muove solo se l'animazione Cozy lo permette per questo oggetto"));
+                            ui.end_row();
+                        }
+                        let second = match e.object {
+                            free::CozyObject::Pine => Some(tr(l, "Snow", "Neve")),
+                            free::CozyObject::Tree => Some(tr(l, "Light leaves", "Foglie chiare")),
+                            free::CozyObject::House => Some(tr(l, "Roof", "Tetto")),
+                            free::CozyObject::Mountain => Some(tr(l, "Snow", "Neve")),
+                            free::CozyObject::Moon => Some(tr(l, "Sky behind", "Cielo dietro")),
+                            free::CozyObject::Aurora => Some(tr(l, "Second color", "Secondo colore")),
+                            _ => None,
+                        };
+                        if let Some(name) = second {
+                            ui.label(name);
+                            ui.horizontal(|ui| {
+                                let mut on = e.color2.is_some();
+                                if ui.checkbox(&mut on, tr(l, "own", "mio")).changed() {
+                                    e.color2 = on.then(|| e.color.unwrap_or((0xEA, 0xF1, 0xFA)));
+                                }
+                                if let Some(c) = e.color2.as_mut() {
+                                    color_button(ui, c);
+                                }
+                            });
+                            ui.end_row();
+                        }
+                        if matches!(e.object, free::CozyObject::Tree | free::CozyObject::Cloud | free::CozyObject::Lamp | free::CozyObject::Moon | free::CozyObject::Sun) {
+                        } else if e.object == free::CozyObject::Fire {
+                            ui.label(tr(l, "Follows the CPU", "Segue la CPU"));
+                            ui.checkbox(&mut e.react, "").on_hover_text(tr(l, "The flames grow with the CPU load", "Le fiamme crescono con il carico della CPU"));
+                            ui.end_row();
+                        } else {
+                            ui.label(match e.object {
+                                free::CozyObject::Snow => tr(l, "Flakes (0 = by size)", "Fiocchi (0 = dalla dimensione)"),
+                                free::CozyObject::Train => tr(l, "Cars (0 = 3)", "Vagoni (0 = 3)"),
+                                free::CozyObject::Smoke => tr(l, "Puffs (0 = 5)", "Sbuffi (0 = 5)"),
+                                free::CozyObject::Fireflies => tr(l, "Fireflies (0 = by size)", "Lucciole (0 = dalla dimensione)"),
+                                free::CozyObject::Traffic => tr(l, "Cars (0 = by size)", "Auto (0 = dalla dimensione)"),
+                                free::CozyObject::Waves => tr(l, "Rows (0 = by size)", "File (0 = dalla dimensione)"),
+                                free::CozyObject::Aurora => tr(l, "Curtains (0 = by width)", "Tende (0 = dalla larghezza)"),
+                                free::CozyObject::Bubbles => tr(l, "Bubbles (0 = by size)", "Bolle (0 = dalla dimensione)"),
+                                free::CozyObject::Fish => tr(l, "Fish (0 = by width)", "Pesci (0 = dalla larghezza)"),
+                                free::CozyObject::Pine => tr(l, "Tiers (0 = 4)", "Piani (0 = 4)"),
+                                free::CozyObject::House => tr(l, "Windows (0 = 2)", "Finestre (0 = 2)"),
+                                free::CozyObject::Mountain => tr(l, "Layers (0 = 14)", "Strati (0 = 14)"),
+                                _ => tr(l, "Bulbs (0 = by size)", "Lampadine (0 = dalla dimensione)"),
+                            });
+                            ui.add(egui::Slider::new(&mut e.count, 0..=120));
+                            ui.end_row();
+                        }
                     }
                     if e.kind == Kind::Forecast {
                         ui.label(tr(l, "Layout", "Disposizione"));
