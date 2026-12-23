@@ -156,7 +156,7 @@ margin_top = 30       # push everything down 30px (e.g. to clear a bezel)
 
 | Key | CLI | Values | Default |
 |---|---|---|---|
-| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt`, `ua` | `en` |
+| `language` | `--language` | `en`, `it`, `de`, `es`, `fr`, `pt`, `ua`, `ru` | `en` |
 
 Only the on-screen text (weekday/month names, labels like "NOW PLAYING",
 weather conditions) follows this. Console/log output is always in English.
@@ -165,7 +165,7 @@ language. Since the bitmap font has no accented letters, each translation is
 written accent-free: German spells out umlauts (`AE`/`OE`/`UE`) and `ß` as
 `SS`; Italian, Spanish, French and Portuguese simply drop the accent (Italian
 keeps its existing apostrophe-for-accent day names, e.g. `Lunedi'`).
-Ukrainian (`ua`, or its ISO code `uk`) is written in Cyrillic, which both fonts draw.
+Ukrainian (`ua`, or its ISO code `uk`) and Russian (`ru`) are written in Cyrillic, which both fonts draw.
 
 ```ini
 language = it
@@ -174,6 +174,7 @@ language = it
 # language = fr   # French
 # language = pt   # Portuguese
 # language = ua   # Ukrainian
+# language = ru   # Russian
 ```
 
 ## Background
@@ -985,7 +986,7 @@ deepcool_alternate = 8
 | Key | CLI | Values | Default |
 |---|---|---|---|
 | `fps_monitor` | `--fps-monitor` | `true`/`false` | `true` |
-| `perf_log` | `--perf-log` | `true`/`false`: once a minute, a line in `trofeo-perf.txt` (`trofeo-perf-N.txt` for the screen N) next to the program with where the time went (audio, sensors, drawing, USB write, the FPS events), the screens shown, the frames a second, and the processor and memory of the program; a busy minute (5% or more of the PC) is marked. Off = nothing is measured; the file is renamed `.old` past 1 MB. Applies without a restart | `false` |
+| `perf_log` | `--perf-log` | `true`/`false`: once a minute, a line in `trofeo-perf.txt` (`trofeo-perf-N.txt` for the screen N) next to the program with where the time went (audio, sensors, drawing, USB write, the FPS events), the screens shown, the frames a second, and the processor and memory of the program, plus the threads of the program that used at least 2% of a core in that minute, by name; a busy minute (5% or more of the PC) is marked. Off = nothing is measured; the file is renamed `.old` past 1 MB. Applies without a restart | `false` |
 | `fps_driver_divisor` | config file only, applies live | `1`-`10`: divides only the Radeon driver's FPS (see below) | `1` |
 | `fps_source` | config file only, applies live | `auto` (the frames counted through ETW, else the Radeon driver's figure), `etw` (only the first), `driver` (only the Radeon driver's: exclusive-fullscreen games) | `auto` |
 
@@ -1391,7 +1392,7 @@ forecast x=66 y=6 w=31 h=88 shape=column from=1 days=5 light=true
 
 | Key | Values | Default |
 |---|---|---|
-| `calendar_country` | `auto`, `none`, or `IT` `US` `GB` `DE` `FR` `ES` `PT` `UA` | `auto` |
+| `calendar_country` | `auto`, `none`, or `IT` `US` `GB` `DE` `FR` `ES` `PT` `UA` `RU` | `auto` |
 | `calendar_week_start` | `auto` (Sunday for the US, Monday elsewhere), `monday`, `sunday` | `auto` |
 | `calendar_extra` | your own days, `MM-DD` separated by commas: `12-24, 08-15` | none |
 
