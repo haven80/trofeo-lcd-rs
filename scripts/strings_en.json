@@ -1,0 +1,3924 @@
+{
+ "tr": [
+  {
+   "file": "config_editor.rs",
+   "en": "Screen test (Trofeo Vision 6.86 and the other 0416:5302 screens)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Close the vendor program (TRCC) and the main program first. The test shows numbered pictures on the screen; click the number of the one that is upright (readable text, TOP LEFT in the top left corner). The mounting is filled in for you: then press Save."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Starting the test..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Look at the screen. The picture changes every 4 seconds; its number is written on it."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The upright one is:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Done: the values are filled in above. Press Save."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Stop the test"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Start the screen test"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "trofeo_lcd was not found next to this program."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "none"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Names"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove this color"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ color"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "your own"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "own duration"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Move up"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ add a screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "This arrangement uses names the editor does not know: edit it as text."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Row"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "ring"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "A ring instead of a bar"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "tall"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Spans two rows (first tile only)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove this tile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ tile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "remove row"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ row"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "ring"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "A ring instead of a bar"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove this tile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "no tiles: this side is left to the pictures"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ stacked"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "remove column"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ column"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "background picture:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": " (drag it into the page too)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "background not included:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "needs a restart of the program"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Back to the default (the line is commented out)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "(not set)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "automatic (the program decides)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "automatic (by level)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Show"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "quotes are not allowed here"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Browse..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "the character # is not allowed in a path"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Browse..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "type the path of the folder"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "the character # is not allowed in a path"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Opened"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "New file: it starts from the example, nothing is saved until you press Save."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cannot read the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Saved"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cannot save"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "New"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "New file from the example (not saved yet)."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open a configuration"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save as..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Reload"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Read the file from the disk again (drops unsaved changes)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "● unsaved changes"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Preview"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Show or hide the picture of the screen (hide it on a small display to have more room)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "File:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open this path"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Screens:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ Add a screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "A new file for one more screen, starting from the settings of this one"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove this screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The file is renamed (.removed), not deleted"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Which is which?"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Lists the screens that are plugged in and their numbers (lcd_index)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "trofeo_lcd was not found next to the editor."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "this file drives the connected screen no."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "0 is the first"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Screens"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "and"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "have the same"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "only one of them can open that screen. Change the number of one."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "No answer."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "That is the most screens a set can have."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cannot create the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "the new screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "created from the settings of screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "change what you like and save; restart trofeo_lcd to start it."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove this screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "is renamed with .removed at the end (nothing is deleted); trofeo_lcd stops using it after a restart."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Remove"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cancel"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "a screen was removed"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cannot remove the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Preview"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Nothing playing"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Music playing (spectrum)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Music card"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Game running"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Nothing playing"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Music playing (spectrum)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Music card"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Game running"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "turn on \"Music card\" in the Music section"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Animate"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Redraws the preview over and over, so animated backgrounds move"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Refresh"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The preview needs trofeo_lcd.exe in the same folder as this program."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The program says"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Search settings..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Clear the search"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Settings I changed"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Only the settings that are written in the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Raw file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "* needs a restart of trofeo_lcd"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "(n) = settings you changed"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "go to the section"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Used only when"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Search"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Nothing found. Try another word (for example a color, a size, or the name of a screen)."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "settings found, the first 60 are shown: add a word to narrow it down."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "settings found. You can change them here."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Nothing is set yet: everything is at its default."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The settings written in your file. The x puts one back to its default."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Settings I changed"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Share your design"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Show your screen in the project's gallery on GitHub (you need a GitHub account). Take a picture of what is on the screen now, check it, copy the settings that make up the look, and drop both in the page that opens. Nothing is sent from here: you are the one who posts it."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The picture is public. Look at it before posting: the title of the song playing, the name of a game, the city of the weather or other names may be on the screen. The preview of this editor uses made-up values instead."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Done. Look at the picture below."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The program did not answer. trofeo_lcd must be running with this same configuration file (and be version 2.17 or newer)."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Take a picture of my screen"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Use the preview instead"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Made-up values: nothing personal on it"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Done. Look at the picture below."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "waiting for the program..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Settings of the look"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Only what you changed in the look of the screens. No files, folders, city, sensors or system settings."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "(everything is at its default)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Copy the settings"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Copied. Paste them (Ctrl+V) in the page."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save my look as a theme file to attach"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Writes name.theme.txt next to the picture, and name.background.jpg when the look has a background picture; drag them into the page too (name taken from the box in Your themes, below)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Theme file saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the folder with the picture"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the GitHub page"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "In the page: drag the picture file into the box for the picture, paste the settings in the box for the settings (or drag the theme file into the box for it, and the background picture into its own box), then send. A background picture is public too: use one you may show."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "See the gallery of the other users"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Import a design"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Paste the settings of a design from the gallery. Only the look is taken: files, folders, the weather city, the sensors and the system settings are never imported, and your own are left as they are. Nothing is saved until you press Save (Reload drops the changes)."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Import"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "settings imported"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Left out"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Clear"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Import a theme file..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Theme file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": " If the post has a background picture, put it in the same folder as the theme file (name.background.jpg) and import the theme again, or use \"Background picture...\" on the theme below."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Theme saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "settings; use it with  theme = name"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The file name cannot be a theme name: rename the file, or paste its text and give a name."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "or save it as a theme named"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Import as a theme"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Theme saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Use it with  theme = name  (Theme setting, Colors and text)."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Your profiles"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "A profile is a few settings that are laid over this file while it is in use, for example another layout and brightness for gaming. It is a text file in the profiles folder next to this file. Only settings that apply live can be in it. Choosing one here is saved in the profiles folder, not in this file, and trofeo_lcd follows within a second."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Chosen by hand:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "(nothing: the file decides)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "No profile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "No profile."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Let the file decide"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Use"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "In use:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Edit"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Name"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Fill with the settings I changed"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save the profile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the profiles folder"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Your themes"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save the look you have made as a theme: a small text file in the themes folder next to your configuration file. Then `theme = name` brings it back, and the file (or its text) can be given to anyone, who saves it in the same folder. Only the look is in it: no files, folders, city, sensors or system settings."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Name"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save my look as a theme"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "(no theme of your own yet)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "+ background"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Use"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Copy the text"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Copied. Paste it in a message; the other person pastes it in Import a design, with a name."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the file"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Background picture..."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Pick a picture to be the background of this theme (made smaller, kept next to the theme file as name.background.jpg)"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Background picture"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Background saved:"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "No background"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The background picture of the theme was removed."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Open the themes folder"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "The file as text. Edit freely; the changes apply as you type."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "This screen is not in your list of screens, so the program does not show it yet."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Add it to the screens"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Unsaved changes"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "You have changes that are not saved."
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Save"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Discard"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Cancel"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "Saved. These settings apply only after trofeo_lcd is restarted:"
+  },
+  {
+   "file": "builder.rs",
+   "en": "A layout with that name exists already."
+  },
+  {
+   "file": "builder.rs",
+   "en": "A layout with that name exists already."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Layout builder"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Design a screen of your own: texts with live values, bars, rings, rectangles and pictures, placed anywhere. Drag the boxes, drag the corner to resize, and set the details on the right. Every change is saved at once in the layouts folder; add the layout to your screens and the program shows it (and follows your changes as you make them)."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Layout:"
+  },
+  {
+   "file": "builder.rs",
+   "en": "(choose)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "New layout"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Copy a built-in design"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Open the folder"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Choose a layout, or give a name and press New layout."
+  },
+  {
+   "file": "builder.rs",
+   "en": "This layout is not in your list of screens, so the program does not show it yet."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Add it to the screens"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Saved."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Pine"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Tree"
+  },
+  {
+   "file": "builder.rs",
+   "en": "House"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Mountain"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Cloud"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Lamp post"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Moon"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Sun"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Add:"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Text"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Bar"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Ring"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Rectangle"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Picture"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Spectrum"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Calendar"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Weather icon"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Forecast"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Cozy object"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Cozy scenery"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Undo"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Redo"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Arrows nudge the selected element, Delete removes it, Ctrl+D copies it, Alt while dragging turns the snapping off."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Elements (the last one is on top)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Click an element to edit it."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Details"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Position"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Anchor"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Size"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Text size"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Max width"
+  },
+  {
+   "file": "builder.rs",
+   "en": "0 = no limit; a longer text is made smaller"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Font"
+  },
+  {
+   "file": "builder.rs",
+   "en": "as configured"
+  },
+  {
+   "file": "builder.rs",
+   "en": "auto"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Text"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Text inside"
+  },
+  {
+   "file": "builder.rs",
+   "en": "insert a value..."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Shows"
+  },
+  {
+   "file": "builder.rs",
+   "en": "From / to"
+  },
+  {
+   "file": "builder.rs",
+   "en": "back to the usual maximum"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Turns hot at"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Track color"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Gradient to"
+  },
+  {
+   "file": "builder.rs",
+   "en": "The filled part runs from the color to this one"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Flow (s per loop)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Shape"
+  },
+  {
+   "file": "builder.rs",
+   "en": "row"
+  },
+  {
+   "file": "builder.rs",
+   "en": "column"
+  },
+  {
+   "file": "builder.rs",
+   "en": "circle"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Sound"
+  },
+  {
+   "file": "builder.rs",
+   "en": "L + R"
+  },
+  {
+   "file": "builder.rs",
+   "en": "left"
+  },
+  {
+   "file": "builder.rs",
+   "en": "right"
+  },
+  {
+   "file": "builder.rs",
+   "en": "all"
+  },
+  {
+   "file": "builder.rs",
+   "en": "bass"
+  },
+  {
+   "file": "builder.rs",
+   "en": "mid"
+  },
+  {
+   "file": "builder.rs",
+   "en": "treble"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Bars"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Space between"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Mirrored"
+  },
+  {
+   "file": "builder.rs",
+   "en": "both halves"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Low sounds in the middle, high ones at the edges"
+  },
+  {
+   "file": "builder.rs",
+   "en": "other way"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Down, to the left or inwards"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Hole in the middle"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Start at"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Turns hot at"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Gradient to"
+  },
+  {
+   "file": "builder.rs",
+   "en": "From the first bar's color to this one along the spectrum"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Flow (s per loop)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Thickness"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Opacity"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Rounded corners"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Object"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fire"
+  },
+  {
+   "file": "builder.rs",
+   "en": "snow"
+  },
+  {
+   "file": "builder.rs",
+   "en": "string of lights"
+  },
+  {
+   "file": "builder.rs",
+   "en": "little train"
+  },
+  {
+   "file": "builder.rs",
+   "en": "smoke"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fireflies"
+  },
+  {
+   "file": "builder.rs",
+   "en": "flying cars"
+  },
+  {
+   "file": "builder.rs",
+   "en": "sea waves"
+  },
+  {
+   "file": "builder.rs",
+   "en": "northern lights"
+  },
+  {
+   "file": "builder.rs",
+   "en": "bubbles"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fish"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fire"
+  },
+  {
+   "file": "builder.rs",
+   "en": "snow"
+  },
+  {
+   "file": "builder.rs",
+   "en": "string of lights"
+  },
+  {
+   "file": "builder.rs",
+   "en": "little train"
+  },
+  {
+   "file": "builder.rs",
+   "en": "smoke"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fireflies"
+  },
+  {
+   "file": "builder.rs",
+   "en": "flying cars"
+  },
+  {
+   "file": "builder.rs",
+   "en": "sea waves"
+  },
+  {
+   "file": "builder.rs",
+   "en": "northern lights"
+  },
+  {
+   "file": "builder.rs",
+   "en": "bubbles"
+  },
+  {
+   "file": "builder.rs",
+   "en": "fish"
+  },
+  {
+   "file": "builder.rs",
+   "en": "May move"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Still moves only if Cozy animation allows it for this object"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Snow"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Light leaves"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Roof"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Snow"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Sky behind"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Second color"
+  },
+  {
+   "file": "builder.rs",
+   "en": "own"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Follows the CPU"
+  },
+  {
+   "file": "builder.rs",
+   "en": "The flames grow with the CPU load"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Flakes (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Cars (0 = 3)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Puffs (0 = 5)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Fireflies (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Cars (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Rows (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Curtains (0 = by width)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Bubbles (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Fish (0 = by width)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Tiers (0 = 4)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Windows (0 = 2)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Layers (0 = 14)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Bulbs (0 = by size)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Layout"
+  },
+  {
+   "file": "builder.rs",
+   "en": "column (one line a day)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "row (one column a day)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "row (one column a day)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "column (one line a day)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Days"
+  },
+  {
+   "file": "builder.rs",
+   "en": "First day"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Light page"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Darker clouds, for a light background"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Today"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Lines"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Holidays"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Font"
+  },
+  {
+   "file": "builder.rs",
+   "en": "as configured"
+  },
+  {
+   "file": "builder.rs",
+   "en": "File"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Choose a file..."
+  },
+  {
+   "file": "builder.rs",
+   "en": "Picture"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Color"
+  },
+  {
+   "file": "builder.rs",
+   "en": "own"
+  },
+  {
+   "file": "builder.rs",
+   "en": "(the text color)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "(dark)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "(by level)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Lock (the mouse does not move it)"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Copy"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Forward"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Backward"
+  },
+  {
+   "file": "builder.rs",
+   "en": "Delete"
+  }
+ ],
+ "fields": [
+  {
+   "key": "orientation",
+   "section": "screen",
+   "en": "Orientation",
+   "it": "Orientamento",
+   "help_en": "landscape = horizontal; portrait = the display is mounted vertically",
+   "help_it": "landscape = orizzontale; portrait = display montato in verticale"
+  },
+  {
+   "key": "flip",
+   "section": "screen",
+   "en": "Rotate 180°",
+   "it": "Ruota di 180°",
+   "help_en": "If the picture comes out upside down",
+   "help_it": "Se l'immagine esce capovolta"
+  },
+  {
+   "key": "panel",
+   "section": "screen",
+   "en": "Display model",
+   "it": "Modello di display",
+   "help_en": "Unset = recognised automatically when the display is connected",
+   "help_it": "Non impostato = riconosciuto in automatico quando il display è collegato"
+  },
+  {
+   "key": "panel_size",
+   "section": "screen",
+   "en": "Own picture size",
+   "it": "Dimensione immagine personalizzata",
+   "help_en": "Only for unusual panels, e.g. 1920x462",
+   "help_it": "Solo per pannelli particolari, es. 1920x462"
+  },
+  {
+   "key": "hid_mount",
+   "section": "screen",
+   "en": "Mounting of the 6.86 screen",
+   "it": "Montaggio dello schermo 6.86",
+   "help_en": "Trofeo Vision 6.86 (USB 0416:5302): turns the picture by this many degrees for the way the panel is mounted. Use the screen test below (or trofeo_lcd --lcd-test) to find the right value",
+   "help_it": "Trofeo Vision 6.86 (USB 0416:5302): ruota l'immagine di questi gradi in base al montaggio del pannello. Usa il test dello schermo qui sotto (o trofeo_lcd --lcd-test) per trovare il valore giusto"
+  },
+  {
+   "key": "hid_header",
+   "section": "screen",
+   "en": "Size written for the 6.86",
+   "it": "Dimensione scritta per il 6.86",
+   "help_en": "JPEG screens of the 0416:5302 family (Trofeo Vision 6.86): the size in the frame header is that of the picture sent (raster) or the panel's own (panel). Changed only if --lcd-test shows a partial picture",
+   "help_it": "Schermi JPEG della famiglia 0416:5302 (Trofeo Vision 6.86): la dimensione nell'intestazione è quella dell'immagine inviata (raster) o quella del pannello (panel). Da cambiare solo se --lcd-test mostra un'immagine parziale"
+  },
+  {
+   "key": "hid_resend_ms",
+   "section": "screen",
+   "en": "Repeat the picture every (ms, 0 = off)",
+   "it": "Ripeti l'immagine ogni (ms, 0 = spento)",
+   "help_en": "Screens of the 0416:5302 family: if the whole screen blinks, dims or goes blank between pictures, keep sending the last picture every this many milliseconds, also while the next one is being drawn (try 1). 0 = off",
+   "help_it": "Schermi della famiglia 0416:5302: se tutto lo schermo lampeggia, si abbassa di luminosità o si spegne tra un'immagine e l'altra, continua a inviare l'ultima immagine ogni tot millisecondi, anche mentre disegna la prossima (prova 1). 0 = spento"
+  },
+  {
+   "key": "hid_rgb565",
+   "section": "screen",
+   "en": "Pixel order of the small screens",
+   "it": "Ordine dei pixel degli schermi piccoli",
+   "help_en": "Only the small 320x240 screens of the 0416:5302 family (RGB565 pictures; not verified on hardware): the byte order of the pixels. Use the screen test to find it",
+   "help_it": "Solo gli schermi piccoli 320x240 della famiglia 0416:5302 (immagini RGB565; non verificati su hardware): l'ordine dei byte dei pixel. Usa il test dello schermo per trovarlo"
+  },
+  {
+   "key": "brightness",
+   "section": "screen",
+   "en": "Brightness",
+   "it": "Luminosità",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "night_mode",
+   "section": "screen",
+   "en": "Dim the screen at night",
+   "it": "Abbassa la luminosità di notte",
+   "help_en": "Between the two times below the picture is dimmed to the night brightness",
+   "help_it": "Tra i due orari qui sotto l'immagine viene abbassata alla luminosità notturna"
+  },
+  {
+   "key": "night_start",
+   "section": "screen",
+   "en": "Night starts at (HH:MM)",
+   "it": "La notte inizia alle (HH:MM)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "night_end",
+   "section": "screen",
+   "en": "Night ends at (HH:MM)",
+   "it": "La notte finisce alle (HH:MM)",
+   "help_en": "The night may cross midnight (23:00 to 07:00)",
+   "help_it": "La notte può passare la mezzanotte (dalle 23:00 alle 07:00)"
+  },
+  {
+   "key": "night_brightness",
+   "section": "screen",
+   "en": "Night brightness",
+   "it": "Luminosità notturna",
+   "help_en": "Never brighter than the normal brightness",
+   "help_it": "Mai più alta della luminosità normale"
+  },
+  {
+   "key": "alert_delay",
+   "section": "screen",
+   "en": "Alert: seconds above the limit before it shows",
+   "it": "Avviso: secondi sopra il limite prima di mostrarlo",
+   "help_en": "A short spike does not trigger it",
+   "help_it": "Un picco breve non lo fa scattare"
+  },
+  {
+   "key": "alert_color",
+   "section": "screen",
+   "en": "Alert color",
+   "it": "Colore dell'avviso",
+   "help_en": "Default red",
+   "help_it": "Predefinito rosso"
+  },
+  {
+   "key": "profile",
+   "section": "profiles",
+   "en": "Profile in use",
+   "it": "Profilo in uso",
+   "help_en": "The name of a profile (see below). What the profile says wins over this file. The tray menu, the hotkey and the rules below can change it without touching the file",
+   "help_it": "Il nome di un profilo (vedi sotto). Quello che dice il profilo prevale su questo file. Il menu della tray, il tasto rapido e le regole qui sotto lo cambiano senza toccare il file"
+  },
+  {
+   "key": "profile_key",
+   "section": "profiles",
+   "en": "Hotkey to go round the profiles",
+   "it": "Tasto rapido per scorrere i profili",
+   "help_en": "For example ctrl+alt+p or shift+f9. Empty = none. Needs a restart of trofeo_lcd (Windows)",
+   "help_it": "Per esempio ctrl+alt+p oppure shift+f9. Vuoto = nessuno. Serve riavviare trofeo_lcd (Windows)"
+  },
+  {
+   "key": "profile_rules",
+   "section": "profiles",
+   "en": "Switch by program",
+   "it": "Cambia in base al programma",
+   "help_en": "program=profile, comma separated: mygame.exe=gaming, code.exe=work. While that program is in the foreground the profile is used; it goes back 5 seconds after leaving it (Windows)",
+   "help_it": "programma=profilo, separati da virgola: mygame.exe=gaming, code.exe=work. Finché quel programma è in primo piano si usa il profilo; si torna indietro 5 secondi dopo averlo lasciato (Windows)"
+  },
+  {
+   "key": "language",
+   "section": "screen",
+   "en": "Language of the display",
+   "it": "Lingua del display",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "background",
+   "section": "background",
+   "en": "Picture, GIF or video",
+   "it": "Immagine, GIF o video",
+   "help_en": "jpg, png, bmp, gif or a video (needs ffmpeg)",
+   "help_it": "jpg, png, bmp, gif o un video (serve ffmpeg)"
+  },
+  {
+   "key": "background_color",
+   "section": "background",
+   "en": "Solid color",
+   "it": "Colore solido",
+   "help_en": "Used when there is no picture and no animated background",
+   "help_it": "Usato se non ci sono né immagine né sfondo animato"
+  },
+  {
+   "key": "background_dim",
+   "section": "background",
+   "en": "Darken the picture",
+   "it": "Scurisci l'immagine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "background_fit",
+   "section": "background",
+   "en": "Fit",
+   "it": "Adattamento",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "background_position",
+   "section": "background",
+   "en": "Position",
+   "it": "Posizione",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "background_offset_x",
+   "section": "background",
+   "en": "Shift right (px)",
+   "it": "Sposta a destra (px)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "background_offset_y",
+   "section": "background",
+   "en": "Shift down (px)",
+   "it": "Sposta in basso (px)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ffmpeg",
+   "section": "background",
+   "en": "Path of ffmpeg",
+   "it": "Percorso di ffmpeg",
+   "help_en": "Only if ffmpeg.exe is not next to the program",
+   "help_it": "Solo se ffmpeg.exe non è accanto al programma"
+  },
+  {
+   "key": "background_effect",
+   "section": "effect",
+   "en": "Effect",
+   "it": "Effetto",
+   "help_en": "It replaces the picture while on",
+   "help_it": "Sostituisce l'immagine finché è attivo"
+  },
+  {
+   "key": "effect_theme",
+   "section": "effect",
+   "en": "Dark or light",
+   "it": "Scuro o chiaro",
+   "help_en": "light = a white background (matrix, rain, aquarium, sea, ink, network, globe)",
+   "help_it": "light = sfondo bianco (matrix, rain, acquario, mare, inchiostro, network, globe)"
+  },
+  {
+   "key": "effect_level",
+   "section": "effect",
+   "en": "Water level / number of nodes",
+   "it": "Livello dell'acqua / numero di nodi",
+   "help_en": "Aquarium and sea: how much of the panel is water. Veil: how many specks of light. Network and globe: how many nodes",
+   "help_it": "Acquario e mare: quanta parte del pannello è acqua. Veil: quanti puntini di luce. Network e globe: quanti nodi"
+  },
+  {
+   "key": "effect_level_source",
+   "section": "effect",
+   "en": "Water level follows",
+   "it": "Il livello segue",
+   "help_en": "The water rises and falls with the load of the CPU, the graphics card or the RAM (the level above is then not used)",
+   "help_it": "L'acqua sale e scende con il carico di CPU, scheda video o RAM (il livello sopra non viene usato)"
+  },
+  {
+   "key": "effect_reactive",
+   "section": "effect",
+   "en": "Moves with the music",
+   "it": "Si muove con la musica",
+   "help_en": "Taller waves, more light and more ink with the bass (the frame rate goes up to 15)",
+   "help_it": "Onde più alte, più luce e più inchiostro con i bassi (i fotogrammi salgono a 15)"
+  },
+  {
+   "key": "effect_flip",
+   "section": "effect",
+   "en": "Upside down",
+   "it": "Sottosopra",
+   "help_en": "The water hangs from the top of the panel; the light and the bubbles go the other way",
+   "help_it": "L'acqua è appesa in alto; la luce e le bolle vanno nel verso opposto"
+  },
+  {
+   "key": "effect_palette",
+   "section": "effect",
+   "en": "Colors",
+   "it": "Colori",
+   "help_en": "Several = they rotate. matrix/amber/violet/crimson/snow are for matrix and rain; lagoon/deep/tropical for the aquarium and the sea; network and globe use ice unless you choose",
+   "help_it": "Più di uno = ruotano. matrix/amber/violet/crimson/snow per matrix e rain; lagoon/deep/tropical per l'acquario; network e globe usano ice se non scegli"
+  },
+  {
+   "key": "effect_colors",
+   "section": "effect",
+   "en": "Own colors",
+   "it": "Colori personalizzati",
+   "help_en": "2 or more colors; used when no palette is chosen, or add \"custom\" to the palettes",
+   "help_it": "2 o più colori; usati se non scegli una palette, oppure aggiungi \"custom\" alle palette"
+  },
+  {
+   "key": "effect_speed",
+   "section": "effect",
+   "en": "Speed",
+   "it": "Velocità",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "effect_scale",
+   "section": "effect",
+   "en": "Size of the shapes (%)",
+   "it": "Dimensione delle forme (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "effect_brightness",
+   "section": "effect",
+   "en": "Brightness",
+   "it": "Luminosità",
+   "help_en": "Lower = text easier to read. Unset: 65 for the aquarium and the light variants, 70 for network and globe",
+   "help_it": "Più basso = testo più leggibile. Non impostato: 65 per l'acquario e le varianti chiare, 70 per network e globe"
+  },
+  {
+   "key": "effect_fps",
+   "section": "effect",
+   "en": "Frames per second",
+   "it": "Fotogrammi al secondo",
+   "help_en": "Lower = lighter on the CPU",
+   "help_it": "Più basso = più leggero per la CPU"
+  },
+  {
+   "key": "effect_palette_interval",
+   "section": "effect",
+   "en": "Seconds per palette",
+   "it": "Secondi per palette",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "layout",
+   "section": "layouts",
+   "en": "Screens",
+   "it": "Schermate",
+   "help_en": "One screen, or several that take turns (each can have its own duration)",
+   "help_it": "Una schermata, oppure più schermate a rotazione (ognuna con la sua durata)"
+  },
+  {
+   "key": "layout_interval",
+   "section": "layouts",
+   "en": "Seconds per screen",
+   "it": "Secondi per schermata",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "layout_spectrum",
+   "section": "layouts",
+   "en": "Spectrum over the panels",
+   "it": "Spettro sopra i pannelli",
+   "help_en": "Show the audio spectrum on top of a panel while music plays",
+   "help_it": "Mostra lo spettro sopra un pannello mentre suona la musica"
+  },
+  {
+   "key": "bar_animation",
+   "section": "layouts",
+   "en": "Moving gradients on the bars and rings of free layouts",
+   "it": "Gradienti in movimento su barre e anelli dei layout liberi",
+   "help_en": "Some screens (free layouts) have bars whose gradient flows; false keeps them still",
+   "help_it": "Alcune schermate (layout liberi) hanno barre con gradiente che scorre; false le tiene ferme"
+  },
+  {
+   "key": "layout_hold_on_music",
+   "section": "layouts",
+   "en": "Stay on the first screen while music plays",
+   "it": "Resta sulla prima schermata mentre suona la musica",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_screen",
+   "section": "gaming",
+   "en": "Switch to the gaming screen by itself",
+   "it": "Passa da solo alla schermata gaming",
+   "help_en": "When the GPU stays busy the screen changes to the in-game dashboard (FPS, GPU, CPU). Turn it off to keep your own screen (for example a Tiles layout with the FPS) while gaming",
+   "help_it": "Quando la GPU resta impegnata lo schermo passa al pannello di gioco (FPS, GPU, CPU). Disattivalo per tenere la tua schermata (per esempio un layout Tiles con gli FPS) mentre giochi"
+  },
+  {
+   "key": "gaming_gpu_percent",
+   "section": "gaming",
+   "en": "GPU usage that counts as gaming (%)",
+   "it": "Uso della GPU che conta come gioco (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_delay",
+   "section": "gaming",
+   "en": "Seconds above it before switching",
+   "it": "Secondi sopra la soglia prima di passare",
+   "help_en": "A short spike on the desktop (a video, a browser) no longer flashes the gaming screen; 0 = at once",
+   "help_it": "Un picco breve sul desktop (un video, il browser) non fa più comparire la schermata gaming; 0 = subito"
+  },
+  {
+   "key": "gaming_hold",
+   "section": "gaming",
+   "en": "Seconds to stay after the GPU drops",
+   "it": "Secondi di permanenza dopo il calo della GPU",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_layout",
+   "section": "gaming",
+   "en": "Design of the in-game screen",
+   "it": "Grafica della schermata in gioco",
+   "help_en": "arena = elegant cards with a big FPS; zen = minimal; cockpit = racing dials; tactical = HUD with brackets; neon = synthwave; telemetry = engineer's charts; quest = RPG panels; arcade = pixel retro; classic = the old big squares",
+   "help_it": "arena = card eleganti con FPS grandi; zen = minimale; cockpit = quadranti da corsa; tactical = HUD con riquadri; neon = synthwave; telemetry = grafici da ingegnere; quest = pannelli RPG; arcade = retro a pixel; classic = i vecchi quadrati grandi"
+  },
+  {
+   "key": "gaming_items",
+   "section": "gaming",
+   "en": "Readings shown",
+   "it": "Letture mostrate",
+   "help_en": "Up to four, the first one gets the most room",
+   "help_it": "Fino a quattro, la prima ha più spazio"
+  },
+  {
+   "key": "gaming_hero",
+   "section": "gaming",
+   "en": "Big number of CPU and GPU",
+   "it": "Numero grande di CPU e GPU",
+   "help_en": "load = the usage in big and the temperature small; temp = the opposite",
+   "help_it": "load = in grande il carico e piccola la temperatura; temp = il contrario"
+  },
+  {
+   "key": "gaming_graph",
+   "section": "gaming",
+   "en": "Graph of the FPS",
+   "it": "Grafico degli FPS",
+   "help_en": "In the designs that have one",
+   "help_it": "Nei design che lo prevedono"
+  },
+  {
+   "key": "gaming_history",
+   "section": "gaming",
+   "en": "Seconds of history",
+   "it": "Secondi di storico",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_fps_max",
+   "section": "gaming",
+   "en": "FPS at the end of the gauges",
+   "it": "FPS a fondo scala dei quadranti",
+   "help_en": "Set it to the refresh rate of your monitor",
+   "help_it": "Imposta la frequenza del tuo monitor"
+  },
+  {
+   "key": "gaming_warn_temp",
+   "section": "gaming",
+   "en": "Temperature that turns red (°C)",
+   "it": "Temperatura che diventa rossa (°C)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_glow",
+   "section": "gaming",
+   "en": "Glow around numbers and lines (%)",
+   "it": "Alone attorno a numeri e linee (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_info",
+   "section": "gaming",
+   "en": "Show the game",
+   "it": "Mostra il gioco",
+   "help_en": "The name of the game, found from the program in the foreground and, for Steam games, from your library",
+   "help_it": "Il nome del gioco, ricavato dal programma in primo piano e, per i giochi Steam, dalla tua libreria"
+  },
+  {
+   "key": "gaming_details",
+   "section": "gaming",
+   "en": "Facts about the game",
+   "it": "Informazioni sul gioco",
+   "help_en": "session = time since it started; total = hours played (Steam); resolution = size of the game window; memory = RAM used by the game; store = Steam, Epic, GOG, Xbox",
+   "help_it": "session = tempo dall'avvio; total = ore giocate (Steam); resolution = dimensione della finestra; memory = RAM usata dal gioco; store = Steam, Epic, GOG, Xbox"
+  },
+  {
+   "key": "gaming_cover",
+   "section": "gaming",
+   "en": "Show the cover (Steam)",
+   "it": "Mostra la copertina (Steam)",
+   "help_en": "Where the design has room for it, for games found in your Steam library",
+   "help_it": "Dove il design ha spazio, per i giochi trovati nella tua libreria Steam"
+  },
+  {
+   "key": "gaming_clock",
+   "section": "gaming",
+   "en": "Clock",
+   "it": "Orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_palette",
+   "section": "gaming",
+   "en": "Colors from a preset",
+   "it": "Colori da un preset",
+   "help_en": "default = the colors of the design",
+   "help_it": "default = i colori del design"
+  },
+  {
+   "key": "gaming_colors",
+   "section": "gaming",
+   "en": "Own colors",
+   "it": "Colori propri",
+   "help_en": "One or more colors, used instead of the design's own",
+   "help_it": "Uno o più colori, usati al posto di quelli del design"
+  },
+  {
+   "key": "gaming_font",
+   "section": "gaming",
+   "en": "Font",
+   "it": "Font",
+   "help_en": "auto = the font of the design (pixel for arcade)",
+   "help_it": "auto = il font del design (pixel per arcade)"
+  },
+  {
+   "key": "gaming_text_color",
+   "section": "gaming",
+   "en": "Text color",
+   "it": "Colore del testo",
+   "help_en": "Empty = the design's own",
+   "help_it": "Vuoto = quello del design"
+  },
+  {
+   "key": "gaming_bg",
+   "section": "gaming",
+   "en": "Background",
+   "it": "Sfondo",
+   "help_en": "design = the gradient of the design; global = the normal background of the program",
+   "help_it": "design = il gradiente del design; global = lo sfondo normale del programma"
+  },
+  {
+   "key": "gaming_bg_color",
+   "section": "gaming",
+   "en": "Color(s)",
+   "it": "Colore/i",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_bg_image",
+   "section": "gaming",
+   "en": "Picture",
+   "it": "Immagine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "gaming_bg_dim",
+   "section": "gaming",
+   "en": "Darken",
+   "it": "Scurisci",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_path",
+   "section": "steam",
+   "en": "Steam folder",
+   "it": "Cartella di Steam",
+   "help_en": "Empty = found by itself (the Windows registry, then the usual folders). Set it if Steam is somewhere else",
+   "help_it": "Vuoto = trovata da sola (registro di Windows, poi le cartelle solite). Impostala se Steam è altrove"
+  },
+  {
+   "key": "steam_order",
+   "section": "steam",
+   "en": "Order of the games",
+   "it": "Ordine dei giochi",
+   "help_en": "recent = the last played first",
+   "help_it": "recent = prima gli ultimi giocati"
+  },
+  {
+   "key": "steam_only_covers",
+   "section": "steam",
+   "en": "Only games with a cover",
+   "it": "Solo giochi con copertina",
+   "help_en": "Steam keeps the covers of the games it has shown in its library; the others get a generated card",
+   "help_it": "Steam conserva le copertine dei giochi mostrati nella sua libreria; gli altri ricevono una card generata"
+  },
+  {
+   "key": "steam_interval",
+   "section": "steam",
+   "en": "Seconds per game",
+   "it": "Secondi per gioco",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_speed",
+   "section": "steam",
+   "en": "Duration of the slide (ms)",
+   "it": "Durata dello scorrimento (ms)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_side",
+   "section": "steam",
+   "en": "Covers on each side",
+   "it": "Copertine per lato",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_tilt",
+   "section": "steam",
+   "en": "Tilt of the side covers (degrees)",
+   "it": "Inclinazione delle copertine laterali (gradi)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_reflection",
+   "section": "steam",
+   "en": "Reflection (%)",
+   "it": "Riflesso (%)",
+   "help_en": "0 = none",
+   "help_it": "0 = nessuno"
+  },
+  {
+   "key": "steam_title",
+   "section": "steam",
+   "en": "Name of the game",
+   "it": "Nome del gioco",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_details",
+   "section": "steam",
+   "en": "Hours played and last time",
+   "it": "Ore giocate e ultima volta",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_clock",
+   "section": "steam",
+   "en": "Clock",
+   "it": "Orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_bg",
+   "section": "steam",
+   "en": "Background",
+   "it": "Sfondo",
+   "help_en": "blur = the cover in the middle, blurred and darkened; global = the normal background of the program (also an animated one)",
+   "help_it": "blur = la copertina al centro, sfocata e scurita; global = lo sfondo normale del programma (anche animato)"
+  },
+  {
+   "key": "steam_bg_color",
+   "section": "steam",
+   "en": "Color(s)",
+   "it": "Colore/i",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_bg_image",
+   "section": "steam",
+   "en": "Picture",
+   "it": "Immagine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "steam_bg_dim",
+   "section": "steam",
+   "en": "Darken",
+   "it": "Scurisci",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "panel_opacity",
+   "section": "layouts",
+   "en": "Panel opacity",
+   "it": "Opacità dei pannelli",
+   "help_en": "100 = solid, 0 = see-through (only the border)",
+   "help_it": "100 = pieno, 0 = trasparente (resta il bordo)"
+  },
+  {
+   "key": "tiles",
+   "section": "tiles",
+   "en": "Tiles to show",
+   "it": "Tiles da mostrare",
+   "help_en": "Used by the \"tiles\" screen",
+   "help_it": "Usato dalla schermata \"tiles\""
+  },
+  {
+   "key": "tiles_font",
+   "section": "tiles",
+   "en": "Font",
+   "it": "Font",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_theme",
+   "section": "tiles",
+   "en": "Theme",
+   "it": "Tema",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_color",
+   "section": "tiles",
+   "en": "Tile color",
+   "it": "Colore dei tile",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_text_color",
+   "section": "tiles",
+   "en": "Text color",
+   "it": "Colore del testo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_opacity",
+   "section": "tiles",
+   "en": "Opacity",
+   "it": "Opacità",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_radius",
+   "section": "tiles",
+   "en": "Corner radius",
+   "it": "Raggio degli angoli",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_gap",
+   "section": "tiles",
+   "en": "Gap between tiles",
+   "it": "Spazio tra i tile",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_clock_seconds",
+   "section": "tiles",
+   "en": "Seconds on the clock",
+   "it": "Secondi sull'orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_cpu_watt_max",
+   "section": "tiles",
+   "en": "CPU power at 100% (W)",
+   "it": "Consumo CPU al 100% (W)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_gpu_watt_max",
+   "section": "tiles",
+   "en": "GPU power at 100% (W)",
+   "it": "Consumo GPU al 100% (W)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_fps_max",
+   "section": "tiles",
+   "en": "FPS at 100%",
+   "it": "FPS al 100%",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_rpm",
+   "section": "tiles",
+   "en": "Fan speeds on the CPU tiles",
+   "it": "Giri delle ventole sui tile CPU",
+   "help_en": "Adds a line like \"CPU 1240 / CASE 780 RPM\" to the CPU tiles (needs LibreHardwareMonitor)",
+   "help_it": "Aggiunge ai tile CPU una riga tipo \"CPU 1240 / CASE 780 RPM\" (serve LibreHardwareMonitor)"
+  },
+  {
+   "key": "tiles_fan_max",
+   "section": "tiles",
+   "en": "Fan speed at 100% (RPM)",
+   "it": "Giri della ventola al 100% (RPM)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_bg",
+   "section": "tiles",
+   "en": "Background behind the tiles",
+   "it": "Sfondo dietro i tile",
+   "help_en": "global = the normal background of the program",
+   "help_it": "global = lo sfondo normale del programma"
+  },
+  {
+   "key": "tiles_bg_color",
+   "section": "tiles",
+   "en": "Color(s)",
+   "it": "Colore/i",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_bg_image",
+   "section": "tiles",
+   "en": "Picture",
+   "it": "Immagine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_bg_dim",
+   "section": "tiles",
+   "en": "Darken",
+   "it": "Scurisci",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "tiles_palette",
+   "section": "tiles",
+   "en": "Tile colors from the color presets",
+   "it": "Colori dei tile dai preset",
+   "help_en": "Every tile gets its own color from these presets, and the colors drift and fade from preset to preset (pick several, or \"all\"). Empty = every tile has the same color",
+   "help_it": "Ogni tile prende un suo colore da questi preset, e i colori scorrono e sfumano da un preset all'altro (scegline più di uno, o \"all\"). Vuoto = tutti i tile dello stesso colore"
+  },
+  {
+   "key": "tiles_colors",
+   "section": "tiles",
+   "en": "Own colors (for \"custom\")",
+   "it": "Colori propri (per \"custom\")",
+   "help_en": "Two or more colors, used when \"custom\" is chosen above",
+   "help_it": "Due o più colori, usati quando sopra si sceglie \"custom\""
+  },
+  {
+   "key": "tiles_palette_interval",
+   "section": "tiles",
+   "en": "Seconds per preset",
+   "it": "Secondi per preset",
+   "help_en": "How long a preset stays before the next one fades in",
+   "help_it": "Quanto resta un preset prima che sfumi il successivo"
+  },
+  {
+   "key": "tiles_palette_stagger",
+   "section": "tiles",
+   "en": "Tiles change at different times (%)",
+   "it": "I tile cambiano in momenti diversi (%)",
+   "help_en": "0 = all tiles change preset together; 100 = spread over the whole interval",
+   "help_it": "0 = tutti i tile cambiano preset insieme; 100 = distribuiti su tutto l'intervallo"
+  },
+  {
+   "key": "tiles_bar_color",
+   "section": "tiles",
+   "en": "All bars",
+   "it": "Tutte le barre",
+   "help_en": "auto = by level; one color, or two or more for a gradient",
+   "help_it": "auto = in base al livello; un colore, o due o più per un gradiente"
+  },
+  {
+   "key": "tiles_flow",
+   "section": "tiles",
+   "en": "Moving gradient (seconds per loop)",
+   "it": "Gradiente in movimento (secondi a giro)",
+   "help_en": "0 = still. Above 0 the colour of the bars and rings travels along them (needs \"Moving gradients\" on in Screens)",
+   "help_it": "0 = fermo. Sopra 0 il colore di barre e anelli scorre lungo di loro (serve \"Gradienti in movimento\" acceso in Schermate)"
+  },
+  {
+   "key": "deck",
+   "section": "dash",
+   "en": "Columns",
+   "it": "Colonne",
+   "help_en": "Layout \"deck\": instrument columns with a live gauge, a big value, a graph and four readings",
+   "help_it": "Layout \"deck\": colonne strumento con un indicatore, un valore grande, un grafico e quattro letture"
+  },
+  {
+   "key": "deck_gauge",
+   "section": "dash",
+   "en": "Gauge line on top of each column",
+   "it": "Linea indicatore sopra ogni colonna",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cards",
+   "section": "dash",
+   "en": "Cards",
+   "it": "Card",
+   "help_en": "Layout \"cards\": every group is a column, cards in the same group are stacked",
+   "help_it": "Layout \"cards\": ogni gruppo è una colonna, le card dello stesso gruppo sono impilate"
+  },
+  {
+   "key": "cards_radius",
+   "section": "dash",
+   "en": "Corner radius",
+   "it": "Raggio degli angoli",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cards_opacity",
+   "section": "dash",
+   "en": "Card opacity (%)",
+   "it": "Opacità delle card (%)",
+   "help_en": "Lower it to see the background through the cards",
+   "help_it": "Abbassala per vedere lo sfondo attraverso le card"
+  },
+  {
+   "key": "cards_fan",
+   "section": "dash",
+   "en": "Fan speed in the card",
+   "it": "Giri ventola nella card",
+   "help_en": "The fan RPM at the top right of the CPU and GPU cards (needs LibreHardwareMonitor)",
+   "help_it": "I giri della ventola in alto a destra nelle card CPU e GPU (serve LibreHardwareMonitor)"
+  },
+  {
+   "key": "cards_gap",
+   "section": "dash",
+   "en": "Gap between cards",
+   "it": "Spazio tra le card",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cards_cpu_threads",
+   "section": "dash",
+   "en": "CPU card: one bar per thread",
+   "it": "Card CPU: una barra per thread",
+   "help_en": "The load of each logical processor next to the CPU value, with the number of cores and threads below",
+   "help_it": "Il carico di ogni processore logico accanto al valore della CPU, con il numero di core e thread sotto"
+  },
+  {
+   "key": "cards_history_contrast",
+   "section": "dash",
+   "en": "History graph contrast (%)",
+   "it": "Contrasto del grafico storico (%)",
+   "help_en": "How visible the history graph behind each card is: 0 = hidden, 100 = standard, 400 = strongest",
+   "help_it": "Quanto si vede il grafico storico dietro ogni card: 0 = nascosto, 100 = normale, 400 = il più marcato"
+  },
+  {
+   "key": "orbit",
+   "section": "dash",
+   "en": "Devices",
+   "it": "Dispositivi",
+   "help_en": "Layout \"orbit\": a cluster of concentric rings for each (up to 4)",
+   "help_it": "Layout \"orbit\": un gruppo di anelli concentrici per ognuno (fino a 4)"
+  },
+  {
+   "key": "orbit_clock",
+   "section": "dash",
+   "en": "Clock block on the right",
+   "it": "Blocco orologio a destra",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "orbit_legend",
+   "section": "dash",
+   "en": "Legend under the rings",
+   "it": "Legenda sotto gli anelli",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "console",
+   "section": "dash",
+   "en": "Tiles",
+   "it": "Tile",
+   "help_en": "Layout \"console\": a row of tiles (up to 7); the one in focus grows and shows the details",
+   "help_it": "Layout \"console\": una fila di tile (fino a 7); quello in primo piano si ingrandisce e mostra i dettagli"
+  },
+  {
+   "key": "console_focus",
+   "section": "dash",
+   "en": "Focus",
+   "it": "Primo piano",
+   "help_en": "rotate = the tiles take turns; load = the busiest one (CPU, GPU, RAM, network, disk); none = no focus, all tiles show their details; or the name of a tile (cpu, gpu, ...) = that one is always in focus",
+   "help_it": "rotate = i tile si alternano; load = quello più impegnato (CPU, GPU, RAM, rete, disco); none = nessun primo piano, tutti i tile mostrano i dettagli; oppure il nome di un tile (cpu, gpu, ...) = quello è sempre in primo piano"
+  },
+  {
+   "key": "console_interval",
+   "section": "dash",
+   "en": "Seconds per tile",
+   "it": "Secondi per tile",
+   "help_en": "How long each tile stays in focus",
+   "help_it": "Quanto resta in primo piano ogni tile"
+  },
+  {
+   "key": "console_bar",
+   "section": "dash",
+   "en": "Bar with names and clock",
+   "it": "Barra con nomi e orologio",
+   "help_en": "The strip on top: the names of the tiles (the one in focus underlined) and the clock",
+   "help_it": "La striscia in alto: i nomi dei tile (quello in primo piano sottolineato) e l'orologio"
+  },
+  {
+   "key": "blueprint",
+   "section": "dash",
+   "en": "Panels",
+   "it": "Pannelli",
+   "help_en": "Layout \"blueprint\": a technical drawing, one framed panel for each (up to 5)",
+   "help_it": "Layout \"blueprint\": un disegno tecnico, un pannello con cornice per ognuno (fino a 5)"
+  },
+  {
+   "key": "blueprint_frame",
+   "section": "dash",
+   "en": "Frame",
+   "it": "Cornice",
+   "help_en": "corners = four marks in the corners; box = a thin box; none = no frame",
+   "help_it": "corners = quattro segni agli angoli; box = un riquadro sottile; none = nessuna cornice"
+  },
+  {
+   "key": "blueprint_grid",
+   "section": "dash",
+   "en": "Dot grid",
+   "it": "Griglia di punti",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "blueprint_ticks",
+   "section": "dash",
+   "en": "Scale under the graph",
+   "it": "Scala sotto il grafico",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dots",
+   "section": "dash",
+   "en": "Panels",
+   "it": "Pannelli",
+   "help_en": "Layout \"dots\": a big value and the history as a histogram of dots (up to 5)",
+   "help_it": "Layout \"dots\": un valore grande e la storia come istogramma di puntini (fino a 5)"
+  },
+  {
+   "key": "dots_rows",
+   "section": "dash",
+   "en": "Rows of dots",
+   "it": "Righe di puntini",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dots_shape",
+   "section": "dash",
+   "en": "Shape of the dots",
+   "it": "Forma dei puntini",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dots_size",
+   "section": "dash",
+   "en": "Size of a dot (%)",
+   "it": "Dimensione di un puntino (%)",
+   "help_en": "How much of its space a dot fills: small = airy, 100 = the dots touch",
+   "help_it": "Quanto del suo spazio riempie un puntino: piccolo = arioso, 100 = si toccano"
+  },
+  {
+   "key": "lanes",
+   "section": "dash",
+   "en": "Lanes",
+   "it": "Corsie",
+   "help_en": "Layout \"lanes\": one lane for each, one under the other (up to 5)",
+   "help_it": "Layout \"lanes\": una corsia per ognuno, una sotto l'altra (fino a 5)"
+  },
+  {
+   "key": "lanes_graph",
+   "section": "dash",
+   "en": "Graph",
+   "it": "Grafico",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lanes_stats",
+   "section": "dash",
+   "en": "Readings on the right",
+   "it": "Letture a destra",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lanes_divider",
+   "section": "dash",
+   "en": "Line between the lanes",
+   "it": "Linea tra le corsie",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pillars",
+   "section": "dash",
+   "en": "Panels",
+   "it": "Pannelli",
+   "help_en": "Layout \"pillars\": a tall capsule for each, filled to its load (up to 5)",
+   "help_it": "Layout \"pillars\": una capsula alta per ognuno, riempita col suo carico (fino a 5)"
+  },
+  {
+   "key": "pillars_width",
+   "section": "dash",
+   "en": "Thickness of the capsule (%)",
+   "it": "Spessore della capsula (%)",
+   "help_en": "Of the width of its panel",
+   "help_it": "Della larghezza del suo pannello"
+  },
+  {
+   "key": "pillars_ticks",
+   "section": "dash",
+   "en": "Scale marks",
+   "it": "Tacche della scala",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pillars_graph",
+   "section": "dash",
+   "en": "Graph beside the value",
+   "it": "Grafico accanto al valore",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_palette",
+   "section": "dash",
+   "en": "Colors from a preset",
+   "it": "Colori da un preset",
+   "help_en": "The accent colors of the rings, cards, tiles and graphs (the same presets as the animated backgrounds)",
+   "help_it": "I colori di anelli, card e grafici (gli stessi preset degli sfondi animati)"
+  },
+  {
+   "key": "dash_colors",
+   "section": "dash",
+   "en": "Own colors",
+   "it": "Colori propri",
+   "help_en": "One or more colors, used instead of the preset",
+   "help_it": "Uno o più colori, usati al posto del preset"
+  },
+  {
+   "key": "dash_hero",
+   "section": "dash",
+   "en": "Big number of CPU and GPU",
+   "it": "Numero grande di CPU e GPU",
+   "help_en": "temp = the temperature in big, the load becomes a small reading; load = the opposite (all these layouts)",
+   "help_it": "temp = in grande la temperatura, il carico diventa una lettura piccola; load = il contrario (tutti questi layout)"
+  },
+  {
+   "key": "dash_font",
+   "section": "dash",
+   "en": "Font",
+   "it": "Font",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_theme",
+   "section": "dash",
+   "en": "Theme",
+   "it": "Tema",
+   "help_en": "light = a white plate, dark text and pastel cards",
+   "help_it": "light = fondo bianco, testo scuro e card pastello"
+  },
+  {
+   "key": "dash_text_color",
+   "section": "dash",
+   "en": "Text color",
+   "it": "Colore del testo",
+   "help_en": "Empty = by theme",
+   "help_it": "Vuoto = in base al tema"
+  },
+  {
+   "key": "dash_plate_color",
+   "section": "dash",
+   "en": "Plate color (all but cards)",
+   "it": "Colore del fondo (tutti tranne cards)",
+   "help_en": "The panel behind the screen (not behind the cards). Empty = by theme (black, or white)",
+   "help_it": "Il pannello dietro lo schermo (non dietro le card). Vuoto = in base al tema (nero, o bianco)"
+  },
+  {
+   "key": "dash_plate",
+   "section": "dash",
+   "en": "Plate opacity (%)",
+   "it": "Opacità del fondo (%)",
+   "help_en": "50 on the dark theme, 85 on the light one. Lower it to see the animated background through the plate; 0 = no plate",
+   "help_it": "50 col tema scuro, 85 con quello chiaro. Abbassala per vedere lo sfondo animato attraverso il pannello; 0 = nessun pannello"
+  },
+  {
+   "key": "dash_flow",
+   "section": "dash",
+   "en": "Moving gradient (seconds per loop)",
+   "it": "Gradiente in movimento (secondi a giro)",
+   "help_en": "0 = still. Above 0 the rings of orbit, the gauges of deck, the bars of console and the colour of the cards flow (needs \"Moving gradients\" on in Screens)",
+   "help_it": "0 = fermo. Sopra 0 scorrono gli anelli di orbit, gli indicatori di deck, le barre di console e il colore delle card (serve \"Gradienti in movimento\" acceso in Schermate)"
+  },
+  {
+   "key": "dash_graph",
+   "section": "dash",
+   "en": "Graphs of the last minutes",
+   "it": "Grafici degli ultimi minuti",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_history",
+   "section": "dash",
+   "en": "Seconds of history",
+   "it": "Secondi di storico",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_net_max",
+   "section": "dash",
+   "en": "Network speed at 100% (MB/s)",
+   "it": "Velocità di rete al 100% (MB/s)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_bg",
+   "section": "dash",
+   "en": "Background",
+   "it": "Sfondo",
+   "help_en": "global = the normal background of the program",
+   "help_it": "global = lo sfondo normale del programma"
+  },
+  {
+   "key": "dash_bg_color",
+   "section": "dash",
+   "en": "Color(s)",
+   "it": "Colore/i",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_bg_image",
+   "section": "dash",
+   "en": "Picture",
+   "it": "Immagine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "dash_bg_dim",
+   "section": "dash",
+   "en": "Darken",
+   "it": "Scurisci",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lhm",
+   "section": "lhm",
+   "en": "Read fans and sensors from LibreHardwareMonitor",
+   "it": "Leggi ventole e sensori da LibreHardwareMonitor",
+   "help_en": "Start LibreHardwareMonitor (as administrator), then Options > Remote Web Server > Run. Nothing happens if it is not running",
+   "help_it": "Avvia LibreHardwareMonitor (come amministratore), poi Options > Remote Web Server > Run. Se non è in esecuzione non succede nulla"
+  },
+  {
+   "key": "lhm_url",
+   "section": "lhm",
+   "en": "Address",
+   "it": "Indirizzo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lhm_interval",
+   "section": "lhm",
+   "en": "Seconds between readings",
+   "it": "Secondi tra una lettura e l'altra",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lhm_cpu_fan",
+   "section": "lhm",
+   "en": "CPU fan: part of its name",
+   "it": "Ventola CPU: parte del nome",
+   "help_en": "Empty = automatic. Run trofeo_lcd --lhm-list to see the names",
+   "help_it": "Vuoto = automatico. Esegui trofeo_lcd --lhm-list per vedere i nomi"
+  },
+  {
+   "key": "lhm_case_fan",
+   "section": "lhm",
+   "en": "Case fans: part of their name",
+   "it": "Ventole del case: parte del nome",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lhm_pump",
+   "section": "lhm",
+   "en": "Pump: part of its name",
+   "it": "Pompa: parte del nome",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "lhm_mb_temp",
+   "section": "lhm",
+   "en": "Motherboard temperature: part of its name",
+   "it": "Temperatura scheda madre: parte del nome",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_folder",
+   "section": "frame",
+   "en": "Folder with the pictures",
+   "it": "Cartella con le immagini",
+   "help_en": "JPG, PNG, WebP, BMP, GIF. Used by the \"frame\" screen",
+   "help_it": "JPG, PNG, WebP, BMP, GIF. Usata dalla schermata \"frame\""
+  },
+  {
+   "key": "frame_style",
+   "section": "frame",
+   "en": "Style",
+   "it": "Stile",
+   "help_en": "mosaic = a tidy collage; polaroid = scattered prints with a white border",
+   "help_it": "mosaic = un collage ordinato; polaroid = stampe sparse con il bordo bianco"
+  },
+  {
+   "key": "frame_photos",
+   "section": "frame",
+   "en": "Pictures on screen",
+   "it": "Immagini sullo schermo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_interval",
+   "section": "frame",
+   "en": "Seconds between changes",
+   "it": "Secondi tra un cambio e l'altro",
+   "help_en": "Every time ONE picture is replaced",
+   "help_it": "Ogni volta viene sostituita UNA sola immagine"
+  },
+  {
+   "key": "frame_order",
+   "section": "frame",
+   "en": "Order",
+   "it": "Ordine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_transition",
+   "section": "frame",
+   "en": "Transition",
+   "it": "Transizione",
+   "help_en": "slide = a wipe (mosaic) or a print dropping in (polaroid)",
+   "help_it": "slide = una tendina (mosaico) o una stampa che cade (polaroid)"
+  },
+  {
+   "key": "frame_recursive",
+   "section": "frame",
+   "en": "Include subfolders",
+   "it": "Includi le sottocartelle",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_refresh",
+   "section": "frame",
+   "en": "Look for new pictures every (s)",
+   "it": "Cerca nuove immagini ogni (s)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_bg",
+   "section": "frame",
+   "en": "Background",
+   "it": "Sfondo",
+   "help_en": "blur = the current picture, blurred and dark; global = the normal background of the program",
+   "help_it": "blur = l'immagine corrente, sfocata e scura; global = lo sfondo normale del programma"
+  },
+  {
+   "key": "frame_dim",
+   "section": "frame",
+   "en": "Darken the blurred background (%)",
+   "it": "Scurisci lo sfondo sfocato (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_gap",
+   "section": "frame",
+   "en": "Gap between pictures",
+   "it": "Spazio tra le immagini",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_radius",
+   "section": "frame",
+   "en": "Corner radius",
+   "it": "Raggio degli angoli",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "frame_left",
+   "section": "frame",
+   "en": "Left side",
+   "it": "Lato sinistro",
+   "help_en": "The tiles in the left column (top strip on a portrait screen)",
+   "help_it": "I tile nella colonna di sinistra (striscia in alto con lo schermo verticale)"
+  },
+  {
+   "key": "frame_right",
+   "section": "frame",
+   "en": "Right side",
+   "it": "Lato destro",
+   "help_en": "The tiles in the right column (bottom strip on a portrait screen)",
+   "help_it": "I tile nella colonna di destra (striscia in basso con lo schermo verticale)"
+  },
+  {
+   "key": "frame_side_width",
+   "section": "frame",
+   "en": "Width of the sides (%)",
+   "it": "Larghezza dei lati (%)",
+   "help_en": "Their look comes from the Tiles section (theme, colors, font)",
+   "help_it": "L'aspetto viene dalla sezione Tiles (tema, colori, font)"
+  },
+  {
+   "key": "show",
+   "section": "show",
+   "en": "Show only these",
+   "it": "Mostra solo queste",
+   "help_en": "Empty = everything is shown",
+   "help_it": "Vuoto = si mostra tutto"
+  },
+  {
+   "key": "hide",
+   "section": "show",
+   "en": "Hide these",
+   "it": "Nascondi queste",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "show_cpu_name",
+   "section": "show",
+   "en": "Show the name of the processor",
+   "it": "Mostra il nome del processore",
+   "help_en": "Adds the model (for example Ryzen 7 9800X3D) to the CPU label of tiles, deck, cards, orbit, console and the classic screens; `{cpu_name}` gives it to your own layouts",
+   "help_it": "Aggiunge il modello (per esempio Ryzen 7 9800X3D) all'etichetta CPU di tiles, deck, cards, orbit, console e delle schermate classiche; `{cpu_name}` lo dà ai tuoi layout"
+  },
+  {
+   "key": "show_gpu_name",
+   "section": "show",
+   "en": "Show the name of the graphics card",
+   "it": "Mostra il nome della scheda video",
+   "help_en": "Adds the model (for example RTX 5070 Ti) to the GPU label; `{gpu_name}` gives it to your own layouts",
+   "help_it": "Aggiunge il modello (per esempio RTX 5070 Ti) all'etichetta GPU; `{gpu_name}` lo dà ai tuoi layout"
+  },
+  {
+   "key": "device_name_style",
+   "section": "show",
+   "en": "Style of the names",
+   "it": "Stile dei nomi",
+   "help_en": "short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (for narrow places)",
+   "help_it": "short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (per i punti stretti)"
+  },
+  {
+   "key": "status_style",
+   "section": "show",
+   "en": "Style of the info block",
+   "it": "Stile del blocco info",
+   "help_en": "lines = three long lines; list = a vertical list",
+   "help_it": "lines = tre righe lunghe; list = elenco verticale"
+  },
+  {
+   "key": "status_position",
+   "section": "show",
+   "en": "Info block position",
+   "it": "Posizione del blocco info",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "clock_position",
+   "section": "show",
+   "en": "Clock position",
+   "it": "Posizione dell'orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_position",
+   "section": "show",
+   "en": "Spectrum position",
+   "it": "Posizione dello spettro",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_width",
+   "section": "show",
+   "en": "Spectrum width (%)",
+   "it": "Larghezza dello spettro (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_height",
+   "section": "show",
+   "en": "Spectrum height (%)",
+   "it": "Altezza dello spettro (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "color",
+   "section": "look",
+   "en": "Spectrum bars",
+   "it": "Barre dello spettro",
+   "help_en": "default = green to red by level",
+   "help_it": "default = dal verde al rosso in base al livello"
+  },
+  {
+   "key": "font",
+   "section": "look",
+   "en": "Font of all the text",
+   "it": "Font di tutti i testi",
+   "help_en": "pixel = the blocky 5x7 font; smooth = anti-aliased Poppins, in every screen",
+   "help_it": "pixel = il font a blocchi 5x7; smooth = Poppins morbido, in ogni schermata"
+  },
+  {
+   "key": "font_weight",
+   "section": "look",
+   "en": "Weight of the smooth font",
+   "it": "Spessore del font morbido",
+   "help_en": "auto = bolder for small text, lighter for big text",
+   "help_it": "auto = più marcato per il testo piccolo, più leggero per quello grande"
+  },
+  {
+   "key": "theme",
+   "section": "look",
+   "en": "Theme",
+   "it": "Tema",
+   "help_en": "A whole look in one line (background, colors, panel opacity). It only gives defaults: whatever you set yourself wins over the theme",
+   "help_it": "Un aspetto completo in una riga (sfondo, colori, opacità dei pannelli). Dà solo valori predefiniti: quello che imposti tu ha la precedenza sul tema"
+  },
+  {
+   "key": "text_color",
+   "section": "look",
+   "en": "Info text",
+   "it": "Testo informativo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "clock_color",
+   "section": "look",
+   "en": "Big clock",
+   "it": "Orologio grande",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "text_backdrop",
+   "section": "look",
+   "en": "Panel behind the text",
+   "it": "Pannello dietro il testo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "clock_backdrop",
+   "section": "look",
+   "en": "Panel behind the clock",
+   "it": "Pannello dietro l'orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "clock_format",
+   "section": "look",
+   "en": "Time format",
+   "it": "Formato dell'ora",
+   "help_en": "12h = 2:05 PM instead of 14:05, on every clock of the program",
+   "help_it": "12h = 2:05 PM invece di 14:05, su tutti gli orologi del programma"
+  },
+  {
+   "key": "clock_ampm",
+   "section": "look",
+   "en": "Show AM / PM",
+   "it": "Mostra AM / PM",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "screen_fade_ms",
+   "section": "look",
+   "en": "Fade between screens (ms, 0 = off)",
+   "it": "Dissolvenza tra le schermate (ms, 0 = spenta)",
+   "help_en": "when the screen changes (layout rotation, music, gaming) the old picture melts into the new one; 0 = a plain cut, which costs nothing",
+   "help_it": "quando la schermata cambia (rotazione dei layout, musica, gaming) la vecchia immagine sfuma nella nuova; 0 = stacco netto, che non costa nulla"
+  },
+  {
+   "key": "screen_fade_style",
+   "section": "look",
+   "en": "Fade style",
+   "it": "Stile della dissolvenza",
+   "help_en": "cross = the pictures dissolve into each other; black = fade out to black, then fade in",
+   "help_it": "cross = le immagini si dissolvono l'una nell'altra; black = sfuma al nero e poi riappare"
+  },
+  {
+   "key": "clock_time_size",
+   "section": "look",
+   "en": "Clock size",
+   "it": "Dimensione dell'orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "clock_date_size",
+   "section": "look",
+   "en": "Date size",
+   "it": "Dimensione della data",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "net_unit",
+   "section": "look",
+   "en": "Network unit",
+   "it": "Unità della rete",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "mem_unit",
+   "section": "look",
+   "en": "RAM unit",
+   "it": "Unità della RAM",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "percent_decimals",
+   "section": "look",
+   "en": "Decimals in percentages",
+   "it": "Decimali nelle percentuali",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_style",
+   "section": "spectrum",
+   "en": "Style",
+   "it": "Stile",
+   "help_en": "Several = they rotate",
+   "help_it": "Più di uno = ruotano"
+  },
+  {
+   "key": "spectrum_style_interval",
+   "section": "spectrum",
+   "en": "Seconds per style",
+   "it": "Secondi per stile",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_palette",
+   "section": "spectrum",
+   "en": "Colors",
+   "it": "Colori",
+   "help_en": "Unset = the color of \"Spectrum bars\"",
+   "help_it": "Non impostato = il colore di \"Barre dello spettro\""
+  },
+  {
+   "key": "spectrum_palette_interval",
+   "section": "spectrum",
+   "en": "Seconds per palette",
+   "it": "Secondi per palette",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_gradient",
+   "section": "spectrum",
+   "en": "Own gradient",
+   "it": "Gradiente personalizzato",
+   "help_en": "2 or more colors, quiet to loud",
+   "help_it": "2 o più colori, dal piano al forte"
+  },
+  {
+   "key": "spectrum_rainbow_speed",
+   "section": "spectrum",
+   "en": "Rainbow speed (°/s)",
+   "it": "Velocità arcobaleno (°/s)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "spectrum_gain",
+   "section": "spectrum",
+   "en": "Gain (dB)",
+   "it": "Guadagno (dB)",
+   "help_en": "Makes every spectrum (the main one, the music screens and the free layouts) taller or shorter",
+   "help_it": "Rende ogni spettro (principale, schermate musica e layout liberi) più alto o più basso"
+  },
+  {
+   "key": "spectrum_compress",
+   "section": "spectrum",
+   "en": "Compressor",
+   "it": "Compressore",
+   "help_en": "0 = off. Higher lifts the quiet parts towards the loud ones, so the bars move less between soft and loud",
+   "help_it": "0 = spento. Più alto solleva le parti piano verso quelle forti, così le barre variano meno tra piano e forte"
+  },
+  {
+   "key": "spectrum_auto_gain",
+   "section": "spectrum",
+   "en": "Follow the volume",
+   "it": "Segui il volume",
+   "help_en": "On: the bars always use the whole height, however low the volume. Off: they are as loud as the music is (then the gain matters)",
+   "help_it": "Acceso: le barre usano sempre tutta l'altezza, qualunque sia il volume. Spento: sono alte quanto è forte la musica (allora conta il guadagno)"
+  },
+  {
+   "key": "fps_item",
+   "section": "items",
+   "en": "Show the FPS",
+   "it": "Mostra gli FPS",
+   "help_en": "Adds \"FPS 144\" to the info block of the standard screens (default, default2) while a game gives FPS; nothing shows when no game runs. With the automatic gaming screen on, the screen changes while you play (gaming_screen = false keeps yours)",
+   "help_it": "Aggiunge \"FPS 144\" al blocco informazioni delle schermate standard (default, default2) mentre un gioco fornisce gli FPS; senza giochi non compare nulla. Con la schermata gaming automatica attiva, lo schermo cambia mentre giochi (gaming_screen = false mantiene la tua)"
+  },
+  {
+   "key": "nowplaying_label",
+   "section": "items",
+   "en": "Show the \"NOW PLAYING\" label",
+   "it": "Mostra la scritta \"NOW PLAYING\"",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "nowplaying_width",
+   "section": "items",
+   "en": "Width of the track (%)",
+   "it": "Larghezza del brano (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_screen",
+   "section": "music",
+   "en": "Music card",
+   "it": "Scheda musica",
+   "help_en": "While a track plays: cover, title, progress bar and spectrum",
+   "help_it": "Mentre suona un brano: copertina, titolo, barra di avanzamento e spettro"
+  },
+  {
+   "key": "music_layout",
+   "section": "music",
+   "en": "Design of the music screen",
+   "it": "Grafica della schermata musica",
+   "help_en": "classic = the card with cover, text and spectrum; vinyl = a spinning record and tonearm; poster = huge title; minimal = only the title; radial = rays around the cover; equalizer = LED bars; wave = soft waves; cassette = a tape with turning reels; vu = analogue meters",
+   "help_it": "classic = la scheda con copertina, testo e spettro; vinyl = disco che gira con braccio; poster = titolo enorme; minimal = solo il titolo; radial = raggi attorno alla copertina; equalizer = barre a LED; wave = onde morbide; cassette = una cassetta con bobine che girano; vu = strumenti analogici"
+  },
+  {
+   "key": "music_bg",
+   "section": "music",
+   "en": "Background",
+   "it": "Sfondo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_bg_brightness",
+   "section": "music",
+   "en": "Background brightness",
+   "it": "Luminosità dello sfondo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_bg_blur",
+   "section": "music",
+   "en": "Blur",
+   "it": "Sfocatura",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_bg_fit",
+   "section": "music",
+   "en": "Blurred cover fit",
+   "it": "Adattamento copertina sfocata",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_bg_color",
+   "section": "music",
+   "en": "Solid color",
+   "it": "Colore solido",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_progress",
+   "section": "music",
+   "en": "Progress bar and times",
+   "it": "Barra di avanzamento e tempi",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_spectrum_color",
+   "section": "music",
+   "en": "Spectrum color",
+   "it": "Colore dello spettro",
+   "help_en": "Classic card only. cover, main, a color, several colors, or palette names",
+   "help_it": "Solo scheda classic. cover, main, un colore, più colori o nomi di palette"
+  },
+  {
+   "key": "music_stats",
+   "section": "music",
+   "en": "Small info at the bottom",
+   "it": "Info in basso",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_clock",
+   "section": "music",
+   "en": "Clock",
+   "it": "Orologio",
+   "help_en": "In the new designs (not classic)",
+   "help_it": "Nei nuovi design (non classic)"
+  },
+  {
+   "key": "music_album",
+   "section": "music",
+   "en": "Album name",
+   "it": "Nome dell'album",
+   "help_en": "Under the artist, in the new designs",
+   "help_it": "Sotto l'artista, nei nuovi design"
+  },
+  {
+   "key": "music_glow",
+   "section": "music",
+   "en": "Glow around the cover and the title (%)",
+   "it": "Alone attorno a copertina e titolo (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_colors",
+   "section": "music",
+   "en": "Own colors",
+   "it": "Colori propri",
+   "help_en": "Used by the new designs instead of the colors taken from the cover (equalizer, vu and cassette have colors of their own)",
+   "help_it": "Usati dai nuovi design al posto dei colori ricavati dalla copertina (equalizer, vu e cassette hanno colori propri)"
+  },
+  {
+   "key": "music_font",
+   "section": "music",
+   "en": "Font",
+   "it": "Font",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "music_text_color",
+   "section": "music",
+   "en": "Text color",
+   "it": "Colore del testo",
+   "help_en": "Empty = white",
+   "help_it": "Vuoto = bianco"
+  },
+  {
+   "key": "pixel_game",
+   "section": "game",
+   "en": "Pixel game under the clock",
+   "it": "Mini gioco sotto l'orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pixel_game_hero",
+   "section": "game",
+   "en": "Hero",
+   "it": "Eroe",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pixel_game_height",
+   "section": "game",
+   "en": "Height (%)",
+   "it": "Altezza (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pixel_game_hud",
+   "section": "game",
+   "en": "Coin counter",
+   "it": "Contatore di monete",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_city",
+   "section": "online",
+   "en": "City",
+   "it": "Città",
+   "help_en": "Empty = found from the internet address",
+   "help_it": "Vuoto = trovata dall'indirizzo internet"
+  },
+  {
+   "key": "weather_unit",
+   "section": "online",
+   "en": "Unit",
+   "it": "Unità",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "calendar_country",
+   "section": "online",
+   "en": "Holidays of",
+   "it": "Festività di",
+   "help_en": "auto = the country of the weather place, else the one of the screen language",
+   "help_it": "auto = il paese del luogo del meteo, altrimenti quello della lingua dello schermo"
+  },
+  {
+   "key": "calendar_week_start",
+   "section": "online",
+   "en": "Week begins on",
+   "it": "La settimana inizia di",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "calendar_extra",
+   "section": "online",
+   "en": "Own days (MM-DD, ...)",
+   "it": "Giorni tuoi (MM-GG, ...)",
+   "help_en": "Marked like holidays, every year: 12-24, 08-15",
+   "help_it": "Segnati come festivi, ogni anno: 12-24, 08-15"
+  },
+  {
+   "key": "weather_bar",
+   "section": "online",
+   "en": "Weather bar",
+   "it": "Barra del meteo",
+   "help_en": "A thin strip with the weather, the next days, the date and the clock on tiles, deck, orbit, cards and the other screens",
+   "help_it": "Una striscia sottile con il meteo, i prossimi giorni, la data e l'orologio su tiles, deck, orbit, cards e le altre schermate"
+  },
+  {
+   "key": "weather_bar_clock",
+   "section": "online",
+   "en": "Clock",
+   "it": "Orologio",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_bar_date",
+   "section": "online",
+   "en": "Date",
+   "it": "Data",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_bar_days",
+   "section": "online",
+   "en": "Next days",
+   "it": "Prossimi giorni",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_bar_opacity",
+   "section": "online",
+   "en": "Opacity of the background (%)",
+   "it": "Opacità dello sfondo (%)",
+   "help_en": "0 = see-through",
+   "help_it": "0 = trasparente"
+  },
+  {
+   "key": "weather_bar_text",
+   "section": "online",
+   "en": "Text",
+   "it": "Testo",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_bar_color",
+   "section": "online",
+   "en": "Background color",
+   "it": "Colore dello sfondo",
+   "help_en": "Empty = dark for white text, white for black text",
+   "help_it": "Vuoto = scuro per il testo bianco, bianco per il testo nero"
+  },
+  {
+   "key": "weather_bar_size",
+   "section": "online",
+   "en": "Height (% of the short side)",
+   "it": "Altezza (% del lato corto)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "weather_bar_font",
+   "section": "online",
+   "en": "Font",
+   "it": "Font",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_animation",
+   "section": "layouts",
+   "en": "Cozy: moving objects",
+   "it": "Cozy: oggetti che si muovono",
+   "help_en": "false = every cozy scene is a still picture (the lightest)",
+   "help_it": "false = ogni scena cozy è un'immagine ferma (la più leggera)"
+  },
+  {
+   "key": "cozy_fire",
+   "section": "layouts",
+   "en": "Fire",
+   "it": "Fuoco",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_lights",
+   "section": "layouts",
+   "en": "String lights",
+   "it": "Lucine",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_smoke",
+   "section": "layouts",
+   "en": "Smoke from the chimneys",
+   "it": "Fumo dai camini",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_fireflies",
+   "section": "layouts",
+   "en": "Fireflies glow and wander",
+   "it": "Le lucciole brillano e vagano",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_traffic",
+   "section": "layouts",
+   "en": "Flying cars",
+   "it": "Auto volanti",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_waves",
+   "section": "layouts",
+   "en": "The sea ripples",
+   "it": "Il mare ondeggia",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_aurora",
+   "section": "layouts",
+   "en": "The northern lights sway",
+   "it": "L'aurora boreale ondeggia",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_bubbles",
+   "section": "layouts",
+   "en": "Bubbles rise",
+   "it": "Le bolle salgono",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_fish",
+   "section": "layouts",
+   "en": "Fish swim",
+   "it": "I pesci nuotano",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_train",
+   "section": "layouts",
+   "en": "The little train runs",
+   "it": "Il trenino corre",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_snow",
+   "section": "layouts",
+   "en": "Falling snow",
+   "it": "Neve che cade",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_reactive",
+   "section": "layouts",
+   "en": "The fire follows the CPU load",
+   "it": "Il fuoco segue il carico della CPU",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "cozy_fps",
+   "section": "layouts",
+   "en": "Frames a second while something moves",
+   "it": "Fotogrammi al secondo quando qualcosa si muove",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_source",
+   "section": "online",
+   "en": "Sources",
+   "it": "Fonti",
+   "help_en": "RSS/Atom addresses, text addresses or files, comma-separated",
+   "help_it": "Indirizzi RSS/Atom, indirizzi di testo o file, separati da virgola"
+  },
+  {
+   "key": "ticker_refresh_min",
+   "section": "online",
+   "en": "Refresh every (minutes)",
+   "it": "Aggiorna ogni (minuti)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_position",
+   "section": "online",
+   "en": "Position",
+   "it": "Posizione",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_size",
+   "section": "online",
+   "en": "Size",
+   "it": "Dimensione",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_color",
+   "section": "online",
+   "en": "Color",
+   "it": "Colore",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_backdrop",
+   "section": "online",
+   "en": "Panel behind",
+   "it": "Pannello dietro",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "ticker_width",
+   "section": "online",
+   "en": "Width (%)",
+   "it": "Larghezza (%)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "pihole_url",
+   "section": "pihole",
+   "en": "Address of Pi-hole",
+   "it": "Indirizzo di Pi-hole",
+   "help_en": "For example http://192.168.1.2:8080 (the address you open in the browser, without /admin). Empty = no Pi-hole. Needs Pi-hole version 6. Then use layout = pihole, or a pihole panel or tile, or {pihole_...} in your own layouts",
+   "help_it": "Per esempio http://192.168.1.2:8080 (l'indirizzo che apri nel browser, senza /admin). Vuoto = nessun Pi-hole. Serve Pi-hole versione 6. Poi usa layout = pihole, un pannello o un tile pihole, oppure {pihole_...} nei tuoi layout"
+  },
+  {
+   "key": "pihole_password",
+   "section": "pihole",
+   "en": "Password (app password)",
+   "it": "Password (app password)",
+   "help_en": "Pi-hole: Settings > Web interface / API > Configure app password. Empty = Pi-hole has no password. It stays in this file in clear text",
+   "help_it": "Pi-hole: Settings > Web interface / API > Configure app password. Vuoto = Pi-hole non ha una password. Resta in chiaro in questo file"
+  },
+  {
+   "key": "pihole_interval",
+   "section": "pihole",
+   "en": "Refresh every (seconds)",
+   "it": "Aggiorna ogni (secondi)",
+   "help_en": "The session of the login is kept and used again; the program logs in again only when Pi-hole says it has expired",
+   "help_it": "La sessione del login viene mantenuta e riusata; il programma rifà il login solo quando Pi-hole dice che è scaduta"
+  },
+  {
+   "key": "pihole_timeout",
+   "section": "pihole",
+   "en": "Wait for an answer (seconds)",
+   "it": "Attesa della risposta (secondi)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "silence_threshold",
+   "section": "system",
+   "en": "Silence threshold",
+   "it": "Soglia di silenzio",
+   "help_en": "Lower = the spectrum reacts to quieter sound",
+   "help_it": "Più basso = lo spettro reagisce a suoni più bassi"
+  },
+  {
+   "key": "audio_device",
+   "section": "system",
+   "en": "Sound to listen to",
+   "it": "Suono da ascoltare",
+   "help_en": "Empty = what the computer plays (the default output). Windows: part of the name of an output or of an input (a microphone, a line in), as in the sound settings. Linux: the name of a PulseAudio/PipeWire source (pactl list short sources)",
+   "help_it": "Vuoto = ciò che riproduce il computer (l'uscita predefinita). Windows: parte del nome di un'uscita o di un ingresso (microfono, line in), come nelle impostazioni audio. Linux: il nome di una sorgente PulseAudio/PipeWire (pactl list short sources)"
+  },
+  {
+   "key": "silence_timeout_ms",
+   "section": "system",
+   "en": "Quiet time before idle (ms)",
+   "it": "Silenzio prima dello stato di riposo (ms)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "performance_max_fps",
+   "section": "system",
+   "en": "Frame rate cap (0 = none)",
+   "it": "Limite di frame al secondo (0 = nessuno)",
+   "help_en": "Caps the frame rate of every screen and animation. 0 = no cap: the usual adaptive rate.",
+   "help_it": "Limita i frame al secondo di ogni schermata e animazione. 0 = nessun limite: la frequenza adattiva di sempre."
+  },
+  {
+   "key": "performance_sensor_interval_ms",
+   "section": "system",
+   "en": "Sensor refresh interval (ms)",
+   "it": "Intervallo di lettura dei sensori (ms)",
+   "help_en": "How often CPU, memory, GPU, network and disk are read. Higher values use less CPU.",
+   "help_it": "Ogni quanto si leggono CPU, memoria, GPU, rete e disco. Valori più alti usano meno CPU."
+  },
+  {
+   "key": "performance_spectrum_fps",
+   "section": "system",
+   "en": "Spectrum analyses per second (0 = every frame)",
+   "it": "Analisi dello spettro al secondo (0 = ogni frame)",
+   "help_en": "0 = the spectrum is recomputed on every frame (default). 5-60 = at most that many times a second; the audio capture stays continuous.",
+   "help_it": "0 = lo spettro si ricalcola a ogni frame (predefinito). 5-60 = al massimo tante volte al secondo; la cattura audio resta continua."
+  },
+  {
+   "key": "cpu_name",
+   "section": "system",
+   "en": "Name of the processor (empty = found by itself)",
+   "it": "Nome del processore (vuoto = trovato da solo)",
+   "help_en": "Only when the one found is wrong or you want another text; it is used where the name is shown",
+   "help_it": "Solo se quello trovato è sbagliato o vuoi un altro testo; si usa dove il nome viene mostrato"
+  },
+  {
+   "key": "gpu_name",
+   "section": "system",
+   "en": "Name of the graphics card (empty = found by itself)",
+   "it": "Nome della scheda video (vuoto = trovato da solo)",
+   "help_en": "Only when the one found is wrong or you want another text; it is used where the name is shown",
+   "help_it": "Solo se quello trovato è sbagliato o vuoi un altro testo; si usa dove il nome viene mostrato"
+  },
+  {
+   "key": "gpu_usage_source",
+   "section": "system",
+   "en": "GPU usage from",
+   "it": "Carico GPU da",
+   "help_en": "auto = the Radeon driver's own figure (what the Radeon software shows), else the Windows counter; windows = always the Windows counter (3D engines only)",
+   "help_it": "auto = il valore del driver Radeon (quello del software Radeon), altrimenti il contatore di Windows; windows = sempre il contatore di Windows (solo motori 3D)"
+  },
+  {
+   "key": "fps_driver_divisor",
+   "section": "system",
+   "en": "Divide the driver's FPS by",
+   "it": "Dividi gli FPS del driver per",
+   "help_en": "Only for the FPS the Radeon driver reports (games where Windows gives no frame events, such as exclusive-fullscreen DX9 games). Some of them read double: set 2 to halve it. 1 = as the driver says",
+   "help_it": "Solo per gli FPS riportati dal driver Radeon (giochi per cui Windows non da eventi di frame, come i giochi DX9 a schermo intero esclusivo). Alcuni leggono il doppio: imposta 2 per dimezzare. 1 = come dice il driver"
+  },
+  {
+   "key": "start_in_tray",
+   "section": "system",
+   "en": "Start minimised in the tray",
+   "it": "Avvia ridotto nella tray",
+   "help_en": "Windows. When the program starts, the console window goes away and an icon appears in the tray: a click shows or hides the window, the right button opens a menu (show / hide, exit)",
+   "help_it": "Windows. All'avvio la finestra della console scompare e compare un'icona nella tray: un clic mostra o nasconde la finestra, il tasto destro apre un menu (mostra / nascondi, esci)"
+  },
+  {
+   "key": "lcd_index",
+   "section": "system",
+   "en": "Which screen is this one (with two or more)",
+   "it": "Quale schermo è questo (se ce ne sono due o più)",
+   "help_en": "0 = the first screen plugged in. With two or more screens, each has its own configuration file (add them with the Screens bar of this editor, which sets this number for you); `trofeo_lcd --lcd-list` shows the screens and their numbers. If the two screens are the wrong way round, swap the numbers here",
+   "help_it": "0 = il primo schermo collegato. Con due o più schermi, ognuno ha il suo file di configurazione (aggiungili con la barra Schermi di questo editor, che imposta questo numero al posto tuo); `trofeo_lcd --lcd-list` mostra gli schermi e i loro numeri. Se i due schermi sono invertiti, scambia i numeri qui"
+  },
+  {
+   "key": "start_other_screens",
+   "section": "system",
+   "en": "Start the other screens",
+   "it": "Avvia gli altri schermi",
+   "help_en": "In the file of screen 1: this copy of the program starts a copy for every trofeo-screen2.conf, trofeo-screen3.conf ... next to it, and they end together. Nothing happens without those files",
+   "help_it": "Nel file dello schermo 1: questa copia del programma avvia una copia per ogni trofeo-screen2.conf, trofeo-screen3.conf ... accanto, e finiscono insieme. Non succede nulla se quei file non ci sono"
+  },
+  {
+   "key": "update_check",
+   "section": "system",
+   "en": "Tell me when a new version is out",
+   "it": "Avvisami quando esce una nuova versione",
+   "help_en": "Looks on GitHub at start-up (one small request) and shows a banner at the bottom of the screen if a newer version exists. Nothing is downloaded.",
+   "help_it": "Controlla su GitHub all'avvio (una piccola richiesta) e mostra un banner in basso se esiste una versione piu recente. Non scarica nulla."
+  },
+  {
+   "key": "update_notice_secs",
+   "section": "system",
+   "en": "Show the banner for (seconds)",
+   "it": "Mostra il banner per (secondi)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "update_check_hours",
+   "section": "system",
+   "en": "Check again every (hours, 0 = only at start-up)",
+   "it": "Ricontrolla ogni (ore, 0 = solo all'avvio)",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "deepcool",
+   "section": "system",
+   "en": "Drive the DeepCool display",
+   "it": "Pilota il display DeepCool",
+   "help_en": null,
+   "help_it": null
+  },
+  {
+   "key": "deepcool_source",
+   "section": "system",
+   "en": "DeepCool section",
+   "it": "Sezione del display DeepCool",
+   "help_en": "The display has a CPU and a GPU section: show one of them, or both in turn (CH170 / CH270 / CH690 DIGITAL)",
+   "help_it": "Il display ha una sezione CPU e una GPU: mostra una delle due, oppure entrambe a turno (CH170 / CH270 / CH690 DIGITAL)"
+  },
+  {
+   "key": "deepcool_mode",
+   "section": "system",
+   "en": "DeepCool case display shows",
+   "it": "Il display DeepCool del case mostra",
+   "help_en": "CH170 / CH270 / CH690 DIGITAL: the CPU frequency, the fan speed in RPM (needs LibreHardwareMonitor), or both in turn",
+   "help_it": "CH170 / CH270 / CH690 DIGITAL: la frequenza della CPU, i giri della ventola in RPM (serve LibreHardwareMonitor), o le due cose a turno"
+  },
+  {
+   "key": "deepcool_fan",
+   "section": "system",
+   "en": "Fan for the RPM",
+   "it": "Ventola per gli RPM",
+   "help_en": "both = the CPU fan and the case fans in turn",
+   "help_it": "both = ventola CPU e ventole del case a turno"
+  },
+  {
+   "key": "deepcool_alternate",
+   "section": "system",
+   "en": "Seconds before switching",
+   "it": "Secondi prima di cambiare",
+   "help_en": "Also used to switch between the CPU and GPU sections",
+   "help_it": "Usato anche per passare tra sezione CPU e GPU"
+  },
+  {
+   "key": "fps_monitor",
+   "section": "system",
+   "en": "Measure the FPS of games",
+   "it": "Misura gli FPS dei giochi",
+   "help_en": "Needs the program started as administrator",
+   "help_it": "Richiede il programma avviato come amministratore"
+  },
+  {
+   "key": "perf_log",
+   "section": "system",
+   "en": "Write a performance log",
+   "it": "Scrivi un registro delle prestazioni",
+   "help_en": "Once a minute, a line in trofeo-perf.txt (next to the program) with where the time went: audio, sensors, drawing, USB, FPS events, and the processor and memory of the program. Off = nothing is measured. To find out what makes the processor busy",
+   "help_it": "Una volta al minuto, una riga in trofeo-perf.txt (accanto al programma) con dove e andato il tempo: audio, sensori, disegno, USB, eventi FPS, e processore e memoria del programma. Spento = non si misura niente. Per capire cosa impegna il processore"
+  },
+  {
+   "key": "fps_source",
+   "section": "system",
+   "en": "FPS from",
+   "it": "FPS da",
+   "help_en": "auto = the frames counted through Windows events (like PresentMon), else the Radeon driver's figure; etw = only the first; driver = only the Radeon driver's (exclusive fullscreen games). If the number is wrong, run trofeo_lcd.exe --fps-diag as administrator while the game is in front and send the output",
+   "help_it": "auto = i frame contati dagli eventi di Windows (come PresentMon), altrimenti il valore del driver Radeon; etw = solo i primi; driver = solo il driver Radeon (giochi a schermo intero esclusivo). Se il numero e sbagliato, avvia trofeo_lcd.exe --fps-diag come amministratore con il gioco in primo piano e invia il risultato"
+  }
+ ],
+ "raw": [
+  {
+   "file": "config_editor.rs",
+   "en": "+ tile"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "EN"
+  },
+  {
+   "file": "config_editor.rs",
+   "en": "IT"
+  }
+ ]
+}
