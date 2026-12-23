@@ -104,7 +104,7 @@ impl WeatherMonitor {
     pub fn spawn(city_override: Option<String>) -> Self {
         let latest = Arc::new(Mutex::new(None));
         let latest_thread = Arc::clone(&latest);
-        std::thread::spawn(move || loop {
+        trofeo_lcd::perflog::spawn("weather", move || loop {
             let outcome = resolve_location(city_override.as_deref())
                 .and_then(|loc| fetch_current(&loc).map(|snap| (loc, snap)));
             match outcome {

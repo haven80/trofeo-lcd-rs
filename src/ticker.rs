@@ -48,7 +48,7 @@ impl TickerMonitor {
             return TickerMonitor { latest };
         }
         let latest_thread = Arc::clone(&latest);
-        std::thread::spawn(move || loop {
+        trofeo_lcd::perflog::spawn("ticker", move || loop {
             let mut items = Vec::new();
             for src in &sources {
                 match fetch_source(src) {

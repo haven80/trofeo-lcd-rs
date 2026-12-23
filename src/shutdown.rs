@@ -84,7 +84,7 @@ mod windows_impl {
         }
         let parent: Option<u32> = std::env::var(PARENT_ENV).ok().and_then(|v| v.trim().parse().ok());
         if let Some(pid) = parent {
-            std::thread::spawn(move || unsafe {
+            crate::perflog::spawn("watch-first-copy", move || unsafe {
                 let Ok(h) = OpenProcess(PROCESS_SYNCHRONIZE, false, pid) else {
                     // the first copy is already gone
                     request();
@@ -113,7 +113,7 @@ mod tests {
         request();
         assert!(requested());
         let t = Instant::now();
-        std::thread::spawn(|| {
+        crate::perflog::spawn("test-finish", || {
             std::thread::sleep(Duration::from_millis(100));
             finished();
         });

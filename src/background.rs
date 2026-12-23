@@ -242,7 +242,7 @@ impl Background {
         let shared = latest.clone();
         let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let stop_t = stop.clone();
-        std::thread::spawn(move || {
+        crate::perflog::spawn("background-video", move || {
             let mut buf = vec![0u8; n];
             while out.read_exact(&mut buf).is_ok() {
                 if stop_t.load(std::sync::atomic::Ordering::Relaxed) {

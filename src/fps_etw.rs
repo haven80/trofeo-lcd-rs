@@ -476,7 +476,7 @@ mod imp {
         }
 
         let logger = wide(&session_name());
-        std::thread::spawn(move || unsafe {
+        trofeo_lcd::perflog::spawn("fps-etw", move || unsafe {
             let mut logger = logger;
             let mut file: EVENT_TRACE_LOGFILEW = std::mem::zeroed();
             file.LoggerName = PWSTR(logger.as_mut_ptr());

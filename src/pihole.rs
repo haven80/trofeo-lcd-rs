@@ -347,7 +347,7 @@ impl Client {
 pub fn spawn(settings: Option<Settings>) {
     let Some(settings) = settings else { return };
     println!("Pi-hole: {} every {} s", settings.url, settings.interval);
-    std::thread::spawn(move || {
+    crate::perflog::spawn("pihole", move || {
         let interval = Duration::from_secs(settings.interval as u64);
         let mut client = Client::new(settings);
         // what the console said last, so that it speaks only when something changes
@@ -706,7 +706,7 @@ mod tests {
         let url = format!("http://{}", listener.local_addr().unwrap());
         let log = Arc::new(Mutex::new(Vec::new()));
         let log2 = Arc::clone(&log);
-        std::thread::spawn(move || {
+        crate::perflog::spawn("pihole-test", move || {
             for (code, body) in script {
                 let Ok((mut sock, _)) = listener.accept() else { return };
                 let mut buf = Vec::new();

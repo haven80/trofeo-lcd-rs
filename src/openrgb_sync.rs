@@ -45,7 +45,7 @@ pub fn spawn(device_match: String, poll_interval: Duration) -> SharedColor {
     let shared: SharedColor = Arc::new(Mutex::new(None));
     let shared_thread = Arc::clone(&shared);
 
-    std::thread::spawn(move || {
+    trofeo_lcd::perflog::spawn("openrgb", move || {
         let rt = tokio::runtime::Builder::new_current_thread()
             .enable_all()
             .build()

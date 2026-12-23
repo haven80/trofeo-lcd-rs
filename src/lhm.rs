@@ -965,7 +965,7 @@ mod tests {
         let port = listener.local_addr().unwrap().port();
         let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let stop2 = stop.clone();
-        let server = std::thread::spawn(move || {
+        let server = trofeo_lcd::perflog::spawn("lhm-test-server", move || {
             listener.set_nonblocking(true).unwrap();
             while !stop2.load(std::sync::atomic::Ordering::Relaxed) {
                 if let Ok((mut c, _)) = listener.accept() {

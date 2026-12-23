@@ -308,7 +308,7 @@ pub fn start_others_with(exe: &Path, base: &Path, timing: Timing) -> Others {
         }
     }
     let watch = std::sync::Arc::clone(&shared);
-    std::thread::spawn(move || {
+    crate::perflog::spawn("screens-watch", move || {
         while !watch.stop.load(std::sync::atomic::Ordering::Relaxed) {
             std::thread::sleep(timing.tick);
             if watch.stop.load(std::sync::atomic::Ordering::Relaxed) {

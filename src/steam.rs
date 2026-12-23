@@ -447,7 +447,7 @@ pub fn request(custom: Option<&Path>) {
         st.loading = true;
     }
     let custom = custom.map(Path::to_path_buf);
-    std::thread::spawn(move || {
+    trofeo_lcd::perflog::spawn("steam-library", move || {
         let lib = find_steam(custom.as_deref()).map(|r| Arc::new(load(&r)));
         if let Ok(mut st) = state().lock() {
             if lib.is_some() || st.lib.is_none() {

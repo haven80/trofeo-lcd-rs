@@ -76,7 +76,7 @@ impl UpdateMonitor {
     pub fn spawn(every_hours: u32) -> Self {
         let pending = Arc::new(Mutex::new(None));
         let slot = Arc::clone(&pending);
-        std::thread::spawn(move || {
+        trofeo_lcd::perflog::spawn("update-check", move || {
             let mut announced: Option<String> = None;
             let mut tries = 0u32;
             loop {

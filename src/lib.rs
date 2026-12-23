@@ -841,7 +841,7 @@ impl LyLcd {
             return;
         }
         let sh = std::sync::Arc::clone(shared);
-        std::thread::spawn(move || {
+        crate::perflog::spawn("hid-resend", move || {
             while !sh.stop.load(Relaxed) {
                 let ms = sh.resend_ms.load(Relaxed);
                 let frame = sh.last.lock().map(|g| std::sync::Arc::clone(&g)).unwrap_or_default();

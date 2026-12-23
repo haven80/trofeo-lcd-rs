@@ -213,7 +213,7 @@ mod imp {
                     let first = run_smi()?;
                     let shared: Shared = Arc::new(Mutex::new(first));
                     let s2 = shared.clone();
-                    std::thread::spawn(move || loop {
+                    trofeo_lcd::perflog::spawn("nvidia-smi", move || loop {
                         std::thread::sleep(std::time::Duration::from_millis(1500));
                         if let Some(v) = run_smi() {
                             if let Ok(mut g) = s2.lock() {
