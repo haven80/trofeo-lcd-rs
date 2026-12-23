@@ -524,7 +524,7 @@ const TABLE: &[(&str, &str)] = &[
     ("Rows of dots", "Ряды точек"),
     ("Shape of the dots", "Форма точек"),
     ("Size of a dot (%)", "Размер точки (%)"),
-    ("How much of its space a dot fills: small = airy, 100 = the dots touch", "Какую часть своего места занимает точка: мало = воздушнo, 100 = точки касаются"),
+    ("How much of its space a dot fills: small = airy, 100 = the dots touch", "Какую часть своего места занимает точка: мало = просторно, 100 = точки касаются"),
     ("Lanes", "Дорожки"),
     ("Layout \"lanes\": one lane for each, one under the other (up to 5)", "Раскладка \"lanes\": по одной дорожке на устройство, друг под другом (до 5)"),
     ("Graph", "График"),
