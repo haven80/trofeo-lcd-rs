@@ -18,6 +18,7 @@ pub const COUNTRIES: &[(&str, &str)] = &[
     ("ES", "Spain"),
     ("PT", "Portugal"),
     ("UA", "Ukraine"),
+    ("RU", "Russia"),
     ("none", "No holidays"),
 ];
 
@@ -127,6 +128,12 @@ pub fn holidays(country: &str, year: i32) -> Vec<NaiveDate> {
             v.push(orthodox_easter(year));
             v
         }
+        "RU" => {
+            // New Year holidays through 8 January, Defender of the Fatherland Day,
+            // International Women's Day, the May holidays, Russia Day and Unity Day.
+            let mut v = fixed(&[(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (2, 23), (3, 8), (5, 1), (5, 9), (6, 12), (11, 4)]);
+            v
+        }
         _ => Vec::new(),
     };
     v.sort();
@@ -203,6 +210,7 @@ pub fn resolve_country(setting: &str, weather_country: Option<&str>, language: &
             "fr" => Some("FR"),
             "pt" => Some("PT"),
             "ua" | "uk" => Some("UA"),
+            "ru" | "rus" => Some("RU"),
             _ => None,
         }),
         other => find(other),
@@ -282,6 +290,8 @@ mod tests {
         assert_eq!(resolve_country("auto", Some("fr"), "it"), Some("FR"));
         assert_eq!(resolve_country("auto", Some("JP"), "it"), Some("IT"));
         assert_eq!(resolve_country("auto", None, "ua"), Some("UA"));
+    assert_eq!(resolve_country("auto", None, "ru"), Some("RU"));
+    assert_eq!(resolve_country("RU", None, "en"), Some("RU"));
         assert_eq!(resolve_country("auto", None, "en"), None);
         assert_eq!(resolve_country("XX", None, "it"), None);
     }

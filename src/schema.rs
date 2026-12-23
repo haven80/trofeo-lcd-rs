@@ -138,7 +138,7 @@ pub const SECTIONS: &[(&str, &str, &str)] = &[
 pub const THEME_NAMES: &[&str] = &["none", "midnight", "ocean", "sunset", "forest", "ember", "neon", "matrix", "mono"];
 pub const POSITIONS: &[&str] =
     &["top-left", "top", "top-right", "center-left", "center", "center-right", "bottom-left", "bottom", "bottom-right"];
-pub const LANGUAGES: &[&str] = &["en", "it", "de", "es", "fr", "pt", "ua"];
+pub const LANGUAGES: &[&str] = &["en", "it", "de", "es", "fr", "pt", "ua", "ru"];
 pub const EFFECTS: &[&str] = &["none", "plasma", "aurora", "lava", "waves", "matrix", "rain", "aquarium", "sea", "ink", "veil", "network", "globe"];
 pub const EFFECT_PALETTES: &[&str] = &[
     "pastel", "fluo", "neon", "candy", "sunset", "ocean", "aurora", "fire", "forest", "ice", "mono", "rainbow", "matrix", "amber",
@@ -1085,7 +1085,7 @@ pub fn fields() -> Vec<Field> {
         .group("weather")
         .help("Empty = found from the internet address", "Vuoto = trovata dall'indirizzo internet"));
     add(Field::new("weather_unit", "online", "Unit", "Unità", Choice(&["c", "f"])).def("c").group("weather"));
-    add(Field::new("calendar_country", "online", "Holidays of", "Festività di", Choice(&["auto", "none", "IT", "US", "GB", "DE", "FR", "ES", "PT", "UA"]))
+    add(Field::new("calendar_country", "online", "Holidays of", "Festività di", Choice(&["auto", "none", "IT", "US", "GB", "DE", "FR", "ES", "PT", "UA", "RU"]))
         .def("auto")
         .group("calendar")
         .help("auto = the country of the weather place, else the one of the screen language", "auto = il paese del luogo del meteo, altrimenti quello della lingua dello schermo"));
@@ -1286,14 +1286,24 @@ pub fn category_of(section: &str) -> Option<usize> {
 /// The settings that match a search: every word of `query` must be in the label (English or
 /// Italian), the key or the hint. Matches in the label or the key come first.
 pub fn search<'a>(fields: &'a [Field], query: &str) -> Vec<&'a Field> {
+    search_with(fields, query, |s| s)
+}
+
+/// Like [`search`], but every label and hint is translated first (the Russian editor
+/// passes its translation table), so a query typed in the screen's language finds the
+/// settings whose labels are shown in that language.
+pub fn search_with<'a, F>(fields: &'a [Field], query: &str, tr_label: F) -> Vec<&'a Field>
+where
+    F: Fn(&str) -> &str,
+{
     let words: Vec<String> = query.split_whitespace().map(|w| w.to_lowercase()).collect();
     if words.is_empty() {
         return Vec::new();
     }
     let mut hits: Vec<(u8, &Field)> = Vec::new();
     for f in fields {
-        let head = format!("{} {} {}", f.en, f.it, f.key).to_lowercase();
-        let all = format!("{head} {} {}", f.help_en, f.help_it).to_lowercase();
+        let head = format!("{} {} {}", tr_label(&f.en), tr_label(&f.it), f.key).to_lowercase();
+        let all = format!("{head} {} {}", tr_label(&f.help_en), tr_label(&f.help_it)).to_lowercase();
         if !words.iter().all(|w| all.contains(w.as_str())) {
             continue;
         }

@@ -18,6 +18,8 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 #[path = "config_editor/builder.rs"]
 mod builder;
+#[path = "config_editor/ru.rs"]
+mod ru;
 
 use trofeo_lcd::share;
 use trofeo_lcd::conf_edit::ConfDoc;
@@ -222,6 +224,9 @@ fn lcd_test_box(ui: &mut egui::Ui, test: &mut LcdTest, ed: &mut Ed, exe: Option<
 enum Lang {
     It,
     En,
+    /// Russian (`ru`). The editor's own UI strings live in `ru::TABLE`, keyed by
+    /// the English text; the display language of the screens is a separate setting.
+    Ru,
 }
 
 /// The editor remembers the language you pick (IT / EN) in `trofeo_config.ini`, next to the
@@ -256,6 +261,7 @@ fn parse_lang_pref(text: &str) -> Option<Lang> {
                 return match v.trim().to_ascii_lowercase().as_str() {
                     "en" | "english" => Some(Lang::En),
                     "it" | "italiano" => Some(Lang::It),
+                    "ru" | "rus" | "russian" | "русский" => Some(Lang::Ru),
                     _ => None,
                 };
             }
@@ -270,7 +276,12 @@ fn load_lang_pref(dirs: &[PathBuf]) -> Option<Lang> {
 
 /// Writes the choice in the first folder that accepts it; a failure is not worth an error.
 fn save_lang_pref(dirs: &[PathBuf], lang: Lang) {
-    let text = format!("# Language of the settings editor (it | en)\nlanguage = {}\n", if lang == Lang::En { "en" } else { "it" });
+    let code = match lang {
+        Lang::En => "en",
+        Lang::It => "it",
+        Lang::Ru => "ru",
+    };
+    let text = format!("# Language of the settings editor (it | en | ru)\nlanguage = {}\n", code);
     for d in dirs {
         let _ = std::fs::create_dir_all(d);
         if std::fs::write(d.join(PREF_FILE), &text).is_ok() {
@@ -291,10 +302,22 @@ fn initial_lang(saved: Option<Lang>, conf_text: &str, system: Option<&str>) -> L
         k.trim().eq_ignore_ascii_case("language").then(|| v.trim().to_ascii_lowercase())
     });
     if let Some(v) = from_conf {
-        return if v.starts_with("it") { Lang::It } else { Lang::En };
+        return if v.starts_with("it") {
+            Lang::It
+        } else if v.starts_with("ru") {
+            Lang::Ru
+        } else {
+            Lang::En
+        };
     }
-    if system.is_some_and(|v| v.to_ascii_lowercase().starts_with("it")) {
-        return Lang::It;
+    if let Some(v) = system {
+        let v = v.to_ascii_lowercase();
+        if v.starts_with("it") {
+            return Lang::It;
+        }
+        if v.starts_with("ru") {
+            return Lang::Ru;
+        }
     }
     Lang::En
 }
@@ -309,6 +332,7 @@ fn tr<'a>(l: Lang, en: &'a str, it: &'a str) -> &'a str {
     match l {
         Lang::It => it,
         Lang::En => en,
+        Lang::Ru => ru::tr(en),
     }
 }
 
@@ -937,7 +961,7 @@ fn tiles_inner(ui: &mut egui::Ui, ed: &mut Ed, key: &str, l: Lang) {
             ed.set(key, &tiles_to_string(&rows));
         }
     }
-    ui.label(RichText::new(format!("{total} / 16 tiles")).weak().small());
+                ui.label(RichText::new(format!("{total} / {}", tr(l, "16 tiles", "16 piastrelle"))).weak().small());
 }
 
 /// One column of tiles (`frame_left` / `frame_right`): a row of choices, possibly none.
@@ -1096,10 +1120,10 @@ fn pick_file(title: &str, start: Option<&Path>) -> Option<PathBuf> {
     }
 }
 
-fn save_file_dialog(start: &Path) -> Option<PathBuf> {
+fn save_file_dialog(l: Lang, start: &Path) -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        let mut d = rfd::FileDialog::new().set_title("Save").add_filter("trofeo.conf", &["conf", "config"]).set_file_name("trofeo.conf");
+    let mut d = rfd::FileDialog::new().set_title(tr(l, "Save", "Salva")).add_filter("trofeo.conf", &["conf", "config"]).set_file_name("trofeo.conf");
         if let Some(dir) = start.parent() {
             d = d.set_directory(dir);
         }
@@ -1584,7 +1608,7 @@ impl App {
                 self.save();
             }
             if ui.button(tr(l, "Save as...", "Salva con nome...")).clicked() {
-                if let Some(p) = save_file_dialog(&self.path) {
+                if let Some(p) = save_file_dialog(l, &self.path) {
                     self.save_to(&p);
                 }
             }
@@ -1605,6 +1629,10 @@ impl App {
             if ui.selectable_label(self.lang == Lang::It, "IT").clicked() {
                 self.lang = Lang::It;
                 save_lang_pref(&pref_dirs(), Lang::It);
+            }
+            if ui.selectable_label(self.lang == Lang::Ru, "RU").clicked() {
+                self.lang = Lang::Ru;
+                save_lang_pref(&pref_dirs(), Lang::Ru);
             }
             ui.add(egui::Label::new(RichText::new(self.path.display().to_string()).weak()).truncate());
         });
@@ -1982,7 +2010,11 @@ impl App {
 
     fn search_form(&mut self, ui: &mut egui::Ui) {
         let l = self.lang;
-        let mut hits: Vec<Field> = schema::search(&self.fields, &self.query).into_iter().cloned().collect();
+        let mut hits: Vec<Field> = if l == Lang::Ru {
+            schema::search_with(&self.fields, &self.query, |s| ru::tr(s)).into_iter().cloned().collect()
+        } else {
+            schema::search(&self.fields, &self.query).into_iter().cloned().collect()
+        };
         let n = hits.len();
         hits.truncate(60);
         // keep the order of the sections of the editor, within them the best matches first
@@ -2728,7 +2760,18 @@ fn main() -> eframe::Result<()> {
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--lang" => lang = Some(if it.next().is_some_and(|v| v.starts_with("en")) { Lang::En } else { Lang::It }),
+            "--lang" => lang = it.next().and_then(|v| {
+                let v = v.trim().to_ascii_lowercase();
+                if v.starts_with("en") {
+                    Some(Lang::En)
+                } else if v.starts_with("it") {
+                    Some(Lang::It)
+                } else if v.starts_with("ru") {
+                    Some(Lang::Ru)
+                } else {
+                    None
+                }
+            }),
             "--section" => section = it.next().cloned(),
             "--query" => query = it.next().cloned(),
             "--changed" => changed = true,
@@ -2788,9 +2831,15 @@ mod tests {
         assert_eq!(initial_lang(None, "", Some("it_IT.UTF-8")), Lang::It);
         assert_eq!(initial_lang(None, "", Some("en_US.UTF-8")), Lang::En);
         assert_eq!(initial_lang(None, "", None), Lang::En);
+        // Russian: from the configuration, from the system, and the saved choice wins
+        assert_eq!(initial_lang(None, "language = ru\n", None), Lang::Ru);
+        assert_eq!(initial_lang(None, "", Some("ru_RU.UTF-8")), Lang::Ru);
+        assert_eq!(initial_lang(Some(Lang::Ru), "language = en\n", None), Lang::Ru);
         // the preference file
         assert_eq!(parse_lang_pref("# x\nlanguage = en\n"), Some(Lang::En));
         assert_eq!(parse_lang_pref("language=IT"), Some(Lang::It));
+        assert_eq!(parse_lang_pref("language=RU"), Some(Lang::Ru));
+        assert_eq!(parse_lang_pref("language = русский"), Some(Lang::Ru));
         assert_eq!(parse_lang_pref("language = klingon"), None);
         assert_eq!(parse_lang_pref(""), None);
     }

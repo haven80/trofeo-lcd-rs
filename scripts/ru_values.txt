@@ -1,0 +1,874 @@
+Screen test (Trofeo Vision 6.86 and the other 0416:5302 screens) => Тест экрана (Trofeo Vision 6.86 и другие экраны 0416:5302)
+Close the vendor program (TRCC) and the main program first. The test shows numbered pictures on the screen; click the number of the one that is upright (readable text, TOP LEFT in the top left corner). The mounting is filled in for you: then press Save. => Сначала закройте программу производителя (TRCC) и основную программу. Тест показывает на экране пронумерованные картинки; нажмите номер той, что стоит ровно (читаемый текст, TOP LEFT в левом верхнем углу). Крепление заполнится само: затем нажмите «Сохранить».
+Starting the test... => Запуск теста...
+Look at the screen. The picture changes every 4 seconds; its number is written on it. => Смотрите на экран. Картинка меняется каждые 4 секунды; её номер написан на ней.
+The upright one is: => Ровная — это:
+Done: the values are filled in above. Press Save. => Готово: значения заполнены выше. Нажмите «Сохранить».
+Stop the test => Остановить тест
+Start the screen test => Запустить тест экрана
+trofeo_lcd was not found next to this program. => trofeo_lcd не найден рядом с этой программой.
+none => нет
+Names => Имена
+Remove this color => Убрать этот цвет
++ color => + цвет
+your own => свой
+own duration => своя длительность
+Move up => Вверх
+Remove => Убрать
++ add a screen => + добавить экран
+This arrangement uses names the editor does not know: edit it as text. => Эта раскладка использует имена, которые редактор не знает: правьте её как текст.
+Row => Ряд
+ring => кольцо
+A ring instead of a bar => Кольцо вместо полосы
+tall => высокая
+Spans two rows (first tile only) => Занимает два ряда (только первая плитка)
+Remove this tile => Убрать эту плитку
++ tile => + плитка
+remove row => убрать ряд
++ row => + ряд
+no tiles: this side is left to the pictures => нет плиток: эта сторона отдана картинкам
++ stacked => + стопкой
+remove column => убрать колонку
++ column => + колонка
+background picture: => картинка фона:
+ (drag it into the page too) =>  (перетащите её на страницу тоже)
+background not included: => фон не включён:
+needs a restart of the program => нужен перезапуск программы
+Back to the default (the line is commented out) => Вернуть по умолчанию (строка закомментирована)
+(not set) => (не задано)
+automatic (the program decides) => автоматически (решает программа)
+automatic (by level) => автоматически (по уровню)
+Show => Показать
+quotes are not allowed here => кавычки здесь не разрешены
+Browse... => Обзор...
+the character # is not allowed in a path => символ # не разрешён в пути
+type the path of the folder => введите путь к папке
+Opened => Открыто
+New file: it starts from the example, nothing is saved until you press Save. => Новый файл: он начинается с примера, ничего не сохраняется, пока вы не нажмёте «Сохранить».
+Cannot read the file => Не удалось прочитать файл
+Saved => Сохранено
+Cannot save => Не удалось сохранить
+New => Новый
+New file from the example (not saved yet). => Новый файл из примера (ещё не сохранён).
+Open... => Открыть...
+Open a configuration => Открыть конфигурацию
+Save => Сохранить
+Save as... => Сохранить как...
+Reload => Перечитать
+Read the file from the disk again (drops unsaved changes) => Считать файл с диска заново (несохранённые изменения пропадут)
+● unsaved changes => ● несохранённые изменения
+Preview => Предпросмотр
+Show or hide the picture of the screen (hide it on a small display to have more room) => Показать или скрыть картинку экрана (на малом дисплее скройте её, чтобы было больше места)
+File: => Файл:
+Open this path => Открыть этот путь
+Screens: => Экраны:
+Screen => Экран
++ Add a screen => + Добавить экран
+A new file for one more screen, starting from the settings of this one => Новый файл для ещё одного экрана, с настройками этого
+Remove this screen => Убрать этот экран
+The file is renamed (.removed), not deleted => Файл переименован (.removed), а не удалён
+Which is which? => Кто есть кто?
+Lists the screens that are plugged in and their numbers (lcd_index) => Показывает подключённые экраны и их номера (lcd_index)
+trofeo_lcd was not found next to the editor. => trofeo_lcd не найден рядом с редактором.
+this file drives the connected screen no. => этот файл управляет подключённым экраном №
+0 is the first => 0 — первый
+Screens => Экраны
+and => и
+have the same => имеют одинаковый
+only one of them can open that screen. Change the number of one. => только один из них может открыть этот экран. Измените номер у одного.
+No answer. => Нет ответа.
+That is the most screens a set can have. => Это максимум экранов, которые может иметь набор.
+Cannot create the file => Не удалось создать файл
+the new screen => новый экран
+created from the settings of screen => создан из настроек экрана
+change what you like and save; restart trofeo_lcd to start it. => измените что угодно и сохраните; перезапустите trofeo_lcd, чтобы он заработал.
+The file => Файл
+is renamed with .removed at the end (nothing is deleted); trofeo_lcd stops using it after a restart. => переименован с .removed на конце (ничего не удалено); trofeo_lcd перестанет его использовать после перезапуска.
+Cancel => Отмена
+a screen was removed => экран убран
+Cannot remove the file => Не удалось убрать файл
+Nothing playing => Ничего не играет
+Music playing (spectrum) => Музыка играет (спектр)
+Music card => Музыкальная карточка
+Game running => Игра запущена
+turn on \"Music card\" in the Music section => включите «Музыкальная карточка» в разделе «Музыка»
+screen => экран
+Animate => Анимация
+Redraws the preview over and over, so animated backgrounds move => Перерисовывает предпросмотр снова и снова, поэтому анимированные фоны движутся
+Refresh => Обновить
+The preview needs trofeo_lcd.exe in the same folder as this program. => Предпросмотр требует trofeo_lcd.exe в той же папке, что и эта программа.
+The program says => Программа говорит
+Search settings... => Поиск настроек...
+Clear the search => Очистить поиск
+Settings I changed => Настройки, которые я изменил
+Only the settings that are written in the file => Только настройки, записанные в файл
+Raw file => Исходный файл
+* needs a restart of trofeo_lcd => * нужен перезапуск trofeo_lcd
+(n) = settings you changed => (n) = настройки, которые вы изменили
+go to the section => перейти к разделу
+Used only when => Используется только когда
+Search => Поиск
+Nothing found. Try another word (for example a color, a size, or the name of a screen). => Ничего не найдено. Попробуйте другое слово (например, цвет, размер или имя экрана).
+settings found, the first 60 are shown: add a word to narrow it down. => найдено настроек, показаны первые 60: добавьте слово, чтобы сузить.
+settings found. You can change them here. => найдено настроек. Их можно менять здесь.
+Nothing is set yet: everything is at its default. => Ещё ничего не задано: всё по умолчанию.
+The settings written in your file. The x puts one back to its default. => Настройки, записанные в вашем файле. Крестик возвращает одну к значению по умолчанию.
+Share your design => Поделиться своим дизайном
+Show your screen in the project's gallery on GitHub (you need a GitHub account). Take a picture of what is on the screen now, check it, copy the settings that make up the look, and drop both in the page that opens. Nothing is sent from here: you are the one who posts it. => Покажите свой экран в галерее проекта на GitHub (нужна учётная запись GitHub). Снимите то, что сейчас на экране, проверьте его, скопируйте настройки, которые делают этот вид, и перетащите оба в открывшуюся страницу. Отсюда ничего не отправляется: публикуете вы сами.
+The picture is public. Look at it before posting: the title of the song playing, the name of a game, the city of the weather or other names may be on the screen. The preview of this editor uses made-up values instead. => Картинка публична. Посмотрите на неё перед публикацией: на экране могут быть название играющей песни, имя игры, город погоды или другие имена. Предпросмотр этого редактора использует выдуманные значения.
+Done. Look at the picture below. => Готово. Посмотрите на картинку ниже.
+The program did not answer. trofeo_lcd must be running with this same configuration file (and be version 2.17 or newer). => Программа не ответила. trofeo_lcd должен работать с этим же конфигурационным файлом (и быть версии 2.17 или новее).
+Take a picture of my screen => Снять мой экран
+Use the preview instead => Взять предпросмотр
+Made-up values: nothing personal on it => Выдуманные значения: ничего личного на ней нет
+waiting for the program... => ожидание программы...
+Settings of the look => Настройки вида
+Only what you changed in the look of the screens. No files, folders, city, sensors or system settings. => Только то, что вы изменили в виде экранов. Без файлов, папок, города, датчиков и системных настроек.
+(everything is at its default) => (всё по умолчанию)
+Copy the settings => Скопировать настройки
+Copied. Paste them (Ctrl+V) in the page. => Скопировано. Вставьте их (Ctrl+V) на страницу.
+Save my look as a theme file to attach => Сохранить мой вид как файл темы для вложения
+Writes name.theme.txt next to the picture, and name.background.jpg when the look has a background picture; drag them into the page too (name taken from the box in Your themes, below) => Пишет name.theme.txt рядом с картинкой и name.background.jpg, когда у вида есть картинка фона; перетащите их на страницу тоже (имя берётся из поля в «Ваши темы», ниже)
+Theme file saved: => Файл темы сохранён:
+Open the folder with the picture => Открыть папку с картинкой
+Open the GitHub page => Открыть страницу GitHub
+In the page: drag the picture file into the box for the picture, paste the settings in the box for the settings (or drag the theme file into the box for it, and the background picture into its own box), then send. A background picture is public too: use one you may show. => На странице: перетащите файл картинки в поле для картинки, вставьте настройки в поле для них (или перетащите файл темы в своё поле, а картинку фона — в своё), затем отправьте. Картинка фона тоже публична: берите ту, которую можно показать.
+See the gallery of the other users => Посмотреть галерею других пользователей
+Import a design => Импортировать дизайн
+Paste the settings of a design from the gallery. Only the look is taken: files, folders, the weather city, the sensors and the system settings are never imported, and your own are left as they are. Nothing is saved until you press Save (Reload drops the changes). => Вставьте настройки дизайна из галереи. Берётся только вид: файлы, папки, город погоды, датчики и системные настройки никогда не импортируются, ваши остаются как есть. Ничего не сохраняется, пока вы не нажмёте «Сохранить» (Перечитать сбрасывает изменения).
+Import => Импортировать
+settings imported => настроек импортировано
+Left out => Пропущено
+Clear => Очистить
+Import a theme file... => Импортировать файл темы...
+Theme file => Файл темы
+ If the post has a background picture, put it in the same folder as the theme file (name.background.jpg) and import the theme again, or use \"Background picture...\" on the theme below. =>  Если у поста есть картинка фона, положите её в ту же папку, что и файл темы (name.background.jpg), и импортируйте тему снова, или используйте «Картинка фона...» на теме ниже.
+Theme saved: => Тема сохранена:
+settings; use it with  theme = name => настроек; используйте с  theme = имя
+The file name cannot be a theme name: rename the file, or paste its text and give a name. => Имя файла не может быть именем темы: переименуйте файл или вставьте его текст и дайте имя.
+or save it as a theme named => или сохраните её как тему с именем
+Import as a theme => Импортировать как тему
+Use it with  theme = name  (Theme setting, Colors and text). => Используйте её с  theme = имя  (настройка «Тема», «Цвета и текст»).
+Your profiles => Ваши профили
+A profile is a few settings that are laid over this file while it is in use, for example another layout and brightness for gaming. It is a text file in the profiles folder next to this file. Only settings that apply live can be in it. Choosing one here is saved in the profiles folder, not in this file, and trofeo_lcd follows within a second. => Профиль — это несколько настроек, которые накладываются на этот файл, пока он используется, например другая раскладка и яркость для игр. Это текстовый файл в папке profiles рядом с этим файлом. В нём могут быть только настройки, применяемые на лету. Выбор здесь сохраняется в папке profiles, а не в этом файле, и trofeo_lcd подхватывает его за секунду.
+Chosen by hand: => Выбран вручную:
+(nothing: the file decides) => (ничего: решает файл)
+No profile => Без профиля
+No profile. => Без профиля.
+Let the file decide => Пусть решает файл
+Use => Использовать
+In use: => Используется:
+Edit => Править
+Open the file => Открыть файл
+Name => Имя
+Fill with the settings I changed => Заполнить моими изменёнными настройками
+Save the profile => Сохранить профиль
+Saved: => Сохранено:
+Open the profiles folder => Открыть папку профилей
+Your themes => Ваши темы
+Save the look you have made as a theme: a small text file in the themes folder next to your configuration file. Then `theme = name` brings it back, and the file (or its text) can be given to anyone, who saves it in the same folder. Only the look is in it: no files, folders, city, sensors or system settings. => Сохраните сделанный вами вид как тему: небольшой текстовый файл в папке themes рядом с вашим конфигурационным файлом. Затем `theme = имя` возвращает его, и файл (или его текст) можно отдать любому, кто сохранит его в ту же папку. В нём только вид: без файлов, папок, города, датчиков и системных настроек.
+Save my look as a theme => Сохранить мой вид как тему
+(no theme of your own yet) => (своей темы пока нет)
++ background => + фон
+Copy the text => Скопировать текст
+Copied. Paste it in a message; the other person pastes it in Import a design, with a name. => Скопировано. Вставьте его в сообщение; другой человек вставит его в «Импортировать дизайн», с именем.
+Background picture... => Картинка фона...
+Pick a picture to be the background of this theme (made smaller, kept next to the theme file as name.background.jpg) => Выберите картинку фоном этой темы (уменьшится и останется рядом с файлом темы как name.background.jpg)
+Background picture => Картинка фона
+Background saved: => Фон сохранён:
+No background => Без фона
+The background picture of the theme was removed. => Картинка фона темы убрана.
+Open the themes folder => Открыть папку тем
+The file as text. Edit freely; the changes apply as you type. => Файл как текст. Правьте свободно; изменения применяются по мере набора.
+This screen is not in your list of screens, so the program does not show it yet. => Этого экрана нет в вашем списке экранов, поэтому программа пока его не показывает.
+Add it to the screens => Добавить его к экранам
+Unsaved changes => Несохранённые изменения
+You have changes that are not saved. => У вас есть несохранённые изменения.
+Discard => Отбросить
+Saved. These settings apply only after trofeo_lcd is restarted: => Сохранено. Эти настройки применятся только после перезапуска trofeo_lcd:
+A layout with that name exists already. => Раскладка с таким именем уже существует.
+Layout builder => Конструктор раскладок
+Design a screen of your own: texts with live values, bars, rings, rectangles and pictures, placed anywhere. Drag the boxes, drag the corner to resize, and set the details on the right. Every change is saved at once in the layouts folder; add the layout to your screens and the program shows it (and follows your changes as you make them). => Сделайте свой экран: тексты с живыми значениями, полосы, кольца, прямоугольники и картинки в любом месте. Перетаскивайте блоки, тяните за угол, чтобы изменить размер, и задавайте подробности справа. Каждое изменение сразу сохраняется в папке layouts; добавьте раскладку к своим экранам — и программа покажет её (и следит за изменениями на лету).
+Layout: => Раскладка:
+(choose) => (выберите)
+New layout => Новая раскладка
+Copy a built-in design => Скопировать встроенный дизайн
+Open the folder => Открыть папку
+Choose a layout, or give a name and press New layout. => Выберите раскладку или дайте имя и нажмите «Новая раскладка».
+This layout is not in your list of screens, so the program does not show it yet. => Этой раскладки нет в вашем списке экранов, поэтому программа пока её не показывает.
+Saved. => Сохранено.
+Pine => Сосна
+Tree => Дерево
+House => Дом
+Mountain => Гора
+Cloud => Облако
+Lamp post => Фонарь
+Moon => Луна
+Sun => Солнце
+Add: => Добавить:
+Text => Текст
+Bar => Полоса
+Ring => Кольцо
+Rectangle => Прямоугольник
+Picture => Картинка
+Spectrum => Спектр
+Calendar => Календарь
+Weather icon => Значок погоды
+Forecast => Прогноз
+Cozy object => Уютный объект
+Cozy scenery => Уютный пейзаж
+Undo => Отменить
+Redo => Вернуть
+Arrows nudge the selected element, Delete removes it, Ctrl+D copies it, Alt while dragging turns the snapping off. => Стрелки сдвигают выбранный элемент, Delete убирает его, Ctrl+D копирует, Alt при перетаскивании отключает прилипание.
+Elements (the last one is on top) => Элементы (последний — сверху)
+Click an element to edit it. => Нажмите на элемент, чтобы править его.
+Details => Подробности
+Position => Положение
+Anchor => Якорь
+Size => Размер
+Text size => Размер текста
+Max width => Максимальная ширина
+0 = no limit; a longer text is made smaller => 0 = без предела; слишком длинный текст уменьшается
+Font => Шрифт
+as configured => как задано
+auto => авто
+Text inside => Текст внутри
+insert a value... => вставить значение...
+Shows => Показывает
+From / to => От / до
+back to the usual maximum => к обычному максимуму
+Turns hot at => Греется при
+Track color => Цвет дорожки
+Gradient to => Градиент к
+The filled part runs from the color to this one => Заполненная часть идёт от цвета к этому
+Flow (s per loop) => Течение (сек на цикл)
+Shape => Форма
+row => ряд
+column => колонка
+circle => круг
+Sound => Звук
+L + R => Л + П
+left => левый
+right => правый
+all => все
+bass => басы
+mid => середина
+treble => верха
+Bars => Полосы
+Space between => Промежуток
+Mirrored => Зеркально
+both halves => обе половины
+Low sounds in the middle, high ones at the edges => Низкие звуки в середине, высокие — по краям
+other way => наоборот
+Down, to the left or inwards => Вниз, влево или внутрь
+Hole in the middle => Отверстие в середине
+Start at => Начать с
+From the first bar's color to this one along the spectrum => От цвета первой полосы до этого вдоль спектра
+Thickness => Толщина
+Opacity => Непрозрачность
+Rounded corners => Скруглённые углы
+Object => Объект
+fire => огонь
+snow => снег
+string of lights => гирлянда
+little train => паровозик
+smoke => дым
+fireflies => светлячки
+flying cars => летающие машины
+sea waves => морские волны
+northern lights => северное сияние
+bubbles => пузырьки
+fish => рыбы
+May move => Может двигаться
+Still moves only if Cozy animation allows it for this object => Двигается только если «Уютная анимация» разрешает это для объекта
+Snow => Снег
+Light leaves => Светлые листья
+Roof => Крыша
+Sky behind => Небо позади
+Second color => Второй цвет
+own => свой
+Follows the CPU => Следует за ЦП
+The flames grow with the CPU load => Пламя растёт вместе с нагрузкой ЦП
+Flakes (0 = by size) => Хлопья (0 = по размеру)
+Cars (0 = 3) => Машины (0 = 3)
+Puffs (0 = 5) => Облачка (0 = 5)
+Fireflies (0 = by size) => Светлячки (0 = по размеру)
+Cars (0 = by size) => Машины (0 = по размеру)
+Rows (0 = by size) => Ряды (0 = по размеру)
+Curtains (0 = by width) => Занавески (0 = по ширине)
+Bubbles (0 = by size) => Пузырьки (0 = по размеру)
+Fish (0 = by width) => Рыбы (0 = по ширине)
+Tiers (0 = 4) => Ярусы (0 = 4)
+Windows (0 = 2) => Окна (0 = 2)
+Layers (0 = 14) => Слои (0 = 14)
+Bulbs (0 = by size) => Лампочки (0 = по размеру)
+Layout => Раскладка
+column (one line a day) => колонка (по строке на день)
+row (one column a day) => ряд (по колонке на день)
+Days => Дни
+First day => Первый день
+Light page => Светлая страница
+Darker clouds, for a light background => Более тёмные облака для светлого фона
+Today => Сегодня
+Lines => Линии
+Holidays => Праздники
+File => Файл
+Choose a file... => Выбрать файл...
+Color => Цвет
+(the text color) => (цвет текста)
+(dark) => (тёмный)
+(by level) => (по уровню)
+Lock (the mouse does not move it) => Замок (мышь его не двигает)
+Copy => Копировать
+Forward => Вперёд
+Backward => Назад
+Delete => Удалить
+Orientation => Ориентация
+landscape = horizontal; portrait = the display is mounted vertically => landscape = горизонтально; portrait = дисплей установлен вертикально
+Rotate 180° => Поворот на 180°
+If the picture comes out upside down => Если картинка выходит вверх ногами
+Display model => Модель дисплея
+Unset = recognised automatically when the display is connected => Не задано = определяется автоматически при подключении дисплея
+Own picture size => Свой размер картинки
+Only for unusual panels, e.g. 1920x462 => Только для необычных панелей, например 1920x462
+Mounting of the 6.86 screen => Крепление экрана 6.86
+Trofeo Vision 6.86 (USB 0416:5302): turns the picture by this many degrees for the way the panel is mounted. Use the screen test below (or trofeo_lcd --lcd-test) to find the right value => Trofeo Vision 6.86 (USB 0416:5302): поворачивает картинку на это число градусов в зависимости от того, как установлена панель. Используйте тест экрана ниже (или trofeo_lcd --lcd-test), чтобы найти нужное значение
+Size written for the 6.86 => Размер, записываемый для 6.86
+JPEG screens of the 0416:5302 family (Trofeo Vision 6.86): the size in the frame header is that of the picture sent (raster) or the panel's own (panel). Changed only if --lcd-test shows a partial picture => JPEG-экраны семейства 0416:5302 (Trofeo Vision 6.86): размер в заголовке кадра — это размер отправленной картинки (raster) или самой панели (panel). Меняйте только если --lcd-test показывает частичную картинку
+Repeat the picture every (ms, 0 = off) => Повторять картинку каждые (мс, 0 = выкл)
+Screens of the 0416:5302 family: if the whole screen blinks, dims or goes blank between pictures, keep sending the last picture every this many milliseconds, also while the next one is being drawn (try 1). 0 = off => Экраны семейства 0416:5302: если весь экран мигает, тускнеет или гаснет между картинками, посылайте последнюю картинку каждые это число миллисекунд, пока рисуется следующая (попробуйте 1). 0 = выкл
+Pixel order of the small screens => Порядок пикселей малых экранов
+Only the small 320x240 screens of the 0416:5302 family (RGB565 pictures; not verified on hardware): the byte order of the pixels. Use the screen test to find it => Только малые экраны 320x240 семейства 0416:5302 (картинки RGB565; не проверено на железе): порядок байтов пикселей. Найдите его тестом экрана
+Brightness => Яркость
+Dim the screen at night => Приглушать экран ночью
+Between the two times below the picture is dimmed to the night brightness => Между двумя временами ниже картинка приглушается до ночной яркости
+Night starts at (HH:MM) => Ночь начинается в (ЧЧ:ММ)
+Night ends at (HH:MM) => Ночь заканчивается в (ЧЧ:ММ)
+The night may cross midnight (23:00 to 07:00) => Ночь может переходить через полночь (с 23:00 до 07:00)
+Night brightness => Ночная яркость
+Never brighter than the normal brightness => Не ярче обычной яркости
+Alert: seconds above the limit before it shows => Тревога: секунд выше предела, прежде чем она покажется
+A short spike does not trigger it => Короткий всплеск её не вызывает
+Alert color => Цвет тревоги
+Default red => По умолчанию красный
+Profile in use => Используемый профиль
+The name of a profile (see below). What the profile says wins over this file. The tray menu, the hotkey and the rules below can change it without touching the file => Имя профиля (см. ниже). Что говорит профиль, то и побеждает этот файл. Меню в трее, горячая клавиша и правила ниже могут менять его, не трогая файл
+Hotkey to go round the profiles => Горячая клавиша для переключения профилей
+For example ctrl+alt+p or shift+f9. Empty = none. Needs a restart of trofeo_lcd (Windows) => Например ctrl+alt+p или shift+f9. Пусто = нет. Нужен перезапуск trofeo_lcd (Windows)
+Switch by program => Переключение по программе
+program=profile, comma separated: mygame.exe=gaming, code.exe=work. While that program is in the foreground the profile is used; it goes back 5 seconds after leaving it (Windows) => программа=профиль, через запятую: mygame.exe=gaming, code.exe=work. Пока эта программа на переднем плане, используется профиль; через 5 секунд после выхода из неё всё возвращается (Windows)
+Language of the display => Язык дисплея
+Picture, GIF or video => Картинка, GIF или видео
+jpg, png, bmp, gif or a video (needs ffmpeg) => jpg, png, bmp, gif или видео (нужен ffmpeg)
+Solid color => Однотонный цвет
+Used when there is no picture and no animated background => Используется, когда нет картинки и анимированного фона
+Darken the picture => Затемнить картинку
+Fit => Вписать
+Shift right (px) => Сдвиг вправо (пикс)
+Shift down (px) => Сдвиг вниз (пикс)
+Path of ffmpeg => Путь к ffmpeg
+Only if ffmpeg.exe is not next to the program => Только если ffmpeg.exe не рядом с программой
+Effect => Эффект
+It replaces the picture while on => Заменяет картинку, пока включён
+Dark or light => Тёмный или светлый
+light = a white background (matrix, rain, aquarium, sea, ink, network, globe) => light = белый фон (matrix, rain, aquarium, sea, ink, network, globe)
+Water level / number of nodes => Уровень воды / число узлов
+Aquarium and sea: how much of the panel is water. Veil: how many specks of light. Network and globe: how many nodes => Aquarium и sea: какая часть панели занята водой. Veil: сколько искр света. Network и globe: сколько узлов
+Water level follows => Уровень воды следует за
+The water rises and falls with the load of the CPU, the graphics card or the RAM (the level above is then not used) => Вода поднимается и опускается вместе с нагрузкой ЦП, видеокарты или ОЗУ (уровень выше тогда не используется)
+Moves with the music => Движется с музыкой
+Taller waves, more light and more ink with the bass (the frame rate goes up to 15) => Более высокие волны, больше света и чернил с басами (частота кадров растёт до 15)
+Upside down => Вверх ногами
+The water hangs from the top of the panel; the light and the bubbles go the other way => Вода висит сверху панели; свет и пузырьки идут в другую сторону
+Colors => Цвета
+Several = they rotate. matrix/amber/violet/crimson/snow are for matrix and rain; lagoon/deep/tropical for the aquarium and the sea; network and globe use ice unless you choose => Несколько = они чередуются. matrix/amber/violet/crimson/snow — для matrix и rain; lagoon/deep/tropical — для aquarium и sea; network и globe используют ice, если не выбрать иное
+Own colors => Свои цвета
+2 or more colors; used when no palette is chosen, or add \"custom\" to the palettes => 2 или более цвета; используются, когда палитра не выбрана, или добавьте \"custom\" к палитрам
+Speed => Скорость
+Size of the shapes (%) => Размер фигур (%)
+Lower = text easier to read. Unset: 65 for the aquarium and the light variants, 70 for network and globe => Меньше = текст легче читать. Не задано: 65 для aquarium и светлых вариантов, 70 для network и globe
+Frames per second => Кадров в секунду
+Lower = lighter on the CPU => Меньше = легче для ЦП
+Seconds per palette => Секунд на палитру
+One screen, or several that take turns (each can have its own duration) => Один экран или несколько по очереди (у каждого может быть своя длительность)
+Seconds per screen => Секунд на экран
+Spectrum over the panels => Спектр поверх панелей
+Show the audio spectrum on top of a panel while music plays => Показывать аудиоспектр поверх панели, пока играет музыка
+Moving gradients on the bars and rings of free layouts => Движущиеся градиенты на полосах и кольцах свободных раскладок
+Some screens (free layouts) have bars whose gradient flows; false keeps them still => У некоторых экранов (свободные раскладки) полосы с текущим градиентом; false оставляет их неподвижными
+Stay on the first screen while music plays => Оставаться на первом экране, пока играет музыка
+Switch to the gaming screen by itself => Переключаться на игровой экран самому
+When the GPU stays busy the screen changes to the in-game dashboard (FPS, GPU, CPU). Turn it off to keep your own screen (for example a Tiles layout with the FPS) while gaming => Когда GPU долго загружен, экран меняется на игровой бортовой компьютер (FPS, GPU, ЦП). Выключите, чтобы оставить свой экран (например, раскладку Tiles с FPS) во время игр
+GPU usage that counts as gaming (%) => Загрузка GPU, которая считается игрой (%)
+Seconds above it before switching => Секунд выше неё перед переключением
+A short spike on the desktop (a video, a browser) no longer flashes the gaming screen; 0 = at once => Короткий всплеск на рабочем столе (видео, браузер) больше не мигает игровым экраном; 0 = сразу
+Seconds to stay after the GPU drops => Секунд оставания после падения GPU
+Design of the in-game screen => Дизайн игрового экрана
+arena = elegant cards with a big FPS; zen = minimal; cockpit = racing dials; tactical = HUD with brackets; neon = synthwave; telemetry = engineer's charts; quest = RPG panels; arcade = pixel retro; classic = the old big squares => arena = элегантные карточки с большим FPS; zen = минимализм; cockpit = гоночные приборы; tactical = HUD со скобками; neon = synthwave; telemetry = инженерные графики; quest = панели RPG; arcade = пиксельное ретро; classic = старые большие квадраты
+Readings shown => Показываемые показания
+Up to four, the first one gets the most room => До четырёх, первое получает больше всего места
+Big number of CPU and GPU => Большое число ЦП и GPU
+load = the usage in big and the temperature small; temp = the opposite => load = загрузка крупно, температура мелко; temp = наоборот
+Graph of the FPS => График FPS
+In the designs that have one => В дизайнах, где он есть
+Seconds of history => Секунд истории
+FPS at the end of the gauges => FPS в конце шкал
+Set it to the refresh rate of your monitor => Поставьте частоту обновления вашего монитора
+Temperature that turns red (°C) => Температура, при которой краснеет (°C)
+Glow around numbers and lines (%) => Свечение вокруг чисел и линий (%)
+Show the game => Показывать игру
+The name of the game, found from the program in the foreground and, for Steam games, from your library => Имя игры, определяемое по программе на переднем плане и, для игр Steam, по вашей библиотеке
+Facts about the game => Сведения об игре
+session = time since it started; total = hours played (Steam); resolution = size of the game window; memory = RAM used by the game; store = Steam, Epic, GOG, Xbox => session = время с запуска; total = наигранные часы (Steam); resolution = размер окна игры; memory = ОЗУ, которое использует игра; store = Steam, Epic, GOG, Xbox
+Show the cover (Steam) => Показывать обложку (Steam)
+Where the design has room for it, for games found in your Steam library => Там, где в дизайне есть место, для игр из вашей библиотеки Steam
+Clock => Часы
+Colors from a preset => Цвета из пресета
+default = the colors of the design => default = цвета дизайна
+One or more colors, used instead of the design's own => Один или несколько цветов вместо собственных цветов дизайна
+auto = the font of the design (pixel for arcade) => auto = шрифт дизайна (пиксельный для arcade)
+Text color => Цвет текста
+Empty = the design's own => Пусто = собственные цвета дизайна
+Background => Фон
+design = the gradient of the design; global = the normal background of the program => design = градиент дизайна; global = обычный фон программы
+Color(s) => Цвет(а)
+Darken => Затемнить
+Steam folder => Папка Steam
+Empty = found by itself (the Windows registry, then the usual folders). Set it if Steam is somewhere else => Пусто = найдётся сама (реестр Windows, затем обычные папки). Укажите, если Steam в другом месте
+Order of the games => Порядок игр
+recent = the last played first => recent = сначала последние запущенные
+Only games with a cover => Только игры с обложкой
+Steam keeps the covers of the games it has shown in its library; the others get a generated card => Steam хранит обложки игр, которые показывал в своей библиотеке; другим генерируется карточка
+Seconds per game => Секунд на игру
+Duration of the slide (ms) => Длительность слайда (мс)
+Covers on each side => Обложки по бокам
+Tilt of the side covers (degrees) => Наклон боковых обложек (градусы)
+Reflection (%) => Отражение (%)
+0 = none => 0 = нет
+Name of the game => Имя игры
+Hours played and last time => Наигранные часы и время последней игры
+blur = the cover in the middle, blurred and darkened; global = the normal background of the program (also an animated one) => blur = обложка по центру, размытая и затемнённая; global = обычный фон программы (в том числе анимированный)
+Panel opacity => Непрозрачность панели
+100 = solid, 0 = see-through (only the border) => 100 = сплошная, 0 = прозрачная (только рамка)
+Tiles to show => Показываемые плитки
+Used by the \"tiles\" screen => Используется экраном \"tiles\"
+Theme => Тема
+Tile color => Цвет плитки
+Corner radius => Радиус углов
+Gap between tiles => Промежуток между плитками
+Seconds on the clock => Секунд на часах
+CPU power at 100% (W) => Мощность ЦП при 100% (Вт)
+GPU power at 100% (W) => Мощность GPU при 100% (Вт)
+FPS at 100% => FPS при 100%
+Fan speeds on the CPU tiles => Скорости вентиляторов на плитках ЦП
+Adds a line like \"CPU 1240 / CASE 780 RPM\" to the CPU tiles (needs LibreHardwareMonitor) => Добавляет строку вида \"CPU 1240 / CASE 780 RPM\" к плиткам ЦП (нужен LibreHardwareMonitor)
+Fan speed at 100% (RPM) => Скорость вентилятора при 100% (об/мин)
+Background behind the tiles => Фон за плитками
+global = the normal background of the program => global = обычный фон программы
+Tile colors from the color presets => Цвета плиток из цветовых пресетов
+Every tile gets its own color from these presets, and the colors drift and fade from preset to preset (pick several, or \"all\"). Empty = every tile has the same color => Каждая плитка получает свой цвет из этих пресетов, и цвета плавно перетекают друг в друга (выберите несколько или \"all\"). Пусто = у всех плиток один цвет
+Own colors (for \"custom\") => Свои цвета (для \"custom\")
+Two or more colors, used when \"custom\" is chosen above => Два или более цвета, используются, когда выше выбран \"custom\"
+Seconds per preset => Секунд на пресет
+How long a preset stays before the next one fades in => Как долго пресет остаётся, прежде чем проявится следующий
+Tiles change at different times (%) => Плитки меняются в разное время (%)
+0 = all tiles change preset together; 100 = spread over the whole interval => 0 = все плитки меняют пресет вместе; 100 = разбросано по всему интервалу
+All bars => Все полосы
+auto = by level; one color, or two or more for a gradient => auto = по уровню; один цвет или два и более для градиента
+Moving gradient (seconds per loop) => Движущийся градиент (секунд на цикл)
+0 = still. Above 0 the colour of the bars and rings travels along them (needs \"Moving gradients\" on in Screens) => 0 = неподвижно. Выше 0 цвет полос и колец бежит вдоль них (нужно включить \"Moving gradients\" в «Экранах»)
+Columns => Колонки
+Layout \"deck\": instrument columns with a live gauge, a big value, a graph and four readings => Раскладка \"deck\": колонки-приборы с живой шкалой, большим значением, графиком и четырьмя показаниями
+Gauge line on top of each column => Линия шкалы сверху каждой колонки
+Cards => Карточки
+Layout \"cards\": every group is a column, cards in the same group are stacked => Раскладка \"cards\": каждая группа — колонка, карточки одной группы сложены стопкой
+Card opacity (%) => Непрозрачность карточки (%)
+Lower it to see the background through the cards => Уменьшите, чтобы видеть фон сквозь карточки
+Fan speed in the card => Скорость вентилятора в карточке
+The fan RPM at the top right of the CPU and GPU cards (needs LibreHardwareMonitor) => Обороты вентилятора в правом верхнем углу карточек ЦП и GPU (нужен LibreHardwareMonitor)
+Gap between cards => Промежуток между карточками
+CPU card: one bar per thread => Карточка ЦП: по одной полосе на поток
+The load of each logical processor next to the CPU value, with the number of cores and threads below => Загрузка каждого логического процессора рядом со значением ЦП, снизу число ядер и потоков
+History graph contrast (%) => Контраст графика истории (%)
+How visible the history graph behind each card is: 0 = hidden, 100 = standard, 400 = strongest => Насколько виден график истории за каждой карточкой: 0 = скрыт, 100 = обычный, 400 = сильнейший
+Devices => Устройства
+Layout \"orbit\": a cluster of concentric rings for each (up to 4) => Раскладка \"orbit\": скопление концентрических колец для каждого устройства (до 4)
+Clock block on the right => Блок часов справа
+Legend under the rings => Легенда под кольцами
+Tiles => Плитки
+Layout \"console\": a row of tiles (up to 7); the one in focus grows and shows the details => Раскладка \"console\": ряд плиток (до 7); в фокусе растёт и показывает подробности
+Focus => Фокус
+rotate = the tiles take turns; load = the busiest one (CPU, GPU, RAM, network, disk); none = no focus, all tiles show their details; or the name of a tile (cpu, gpu, ...) = that one is always in focus => rotate = плитки чередуются; load = самая загруженная (ЦП, GPU, ОЗУ, сеть, диск); none = без фокуса, все плитки показывают подробности; или имя плитки (cpu, gpu, ...) = она всегда в фокусе
+Seconds per tile => Секунд на плитку
+How long each tile stays in focus => Как долго каждая плитка остаётся в фокусе
+Bar with names and clock => Полоса с именами и часами
+The strip on top: the names of the tiles (the one in focus underlined) and the clock => Полоса сверху: имена плиток (в фокусе — подчёркнута) и часы
+Panels => Панели
+Layout \"blueprint\": a technical drawing, one framed panel for each (up to 5) => Раскладка \"blueprint\": технический чертёж, по одной панели в рамке на каждое устройство (до 5)
+Frame => Рамка
+corners = four marks in the corners; box = a thin box; none = no frame => corners = четыре метки по углам; box = тонкая рамка; none = без рамки
+Dot grid => Точечная сетка
+Scale under the graph => Шкала под графиком
+Layout \"dots\": a big value and the history as a histogram of dots (up to 5) => Раскладка \"dots\": большое значение и история как гистограмма из точек (до 5)
+Rows of dots => Ряды точек
+Shape of the dots => Форма точек
+Size of a dot (%) => Размер точки (%)
+How much of its space a dot fills: small = airy, 100 = the dots touch => Какую часть своего места занимает точка: мало = просторно, 100 = точки касаются
+Lanes => Дорожки
+Layout \"lanes\": one lane for each, one under the other (up to 5) => Раскладка \"lanes\": по одной дорожке на устройство, друг под другом (до 5)
+Graph => График
+Readings on the right => Показания справа
+Line between the lanes => Линия между дорожками
+Layout \"pillars\": a tall capsule for each, filled to its load (up to 5) => Раскладка \"pillars\": высокая капсула для каждого устройства, заполненная до её загрузки (до 5)
+Thickness of the capsule (%) => Толщина капсулы (%)
+Of the width of its panel => От ширины её панели
+Scale marks => Засечки шкалы
+Graph beside the value => График рядом со значением
+The accent colors of the rings, cards, tiles and graphs (the same presets as the animated backgrounds) => Акцентные цвета колец, карточек, плиток и графиков (те же пресеты, что у анимированных фонов)
+One or more colors, used instead of the preset => Один или несколько цветов вместо пресета
+temp = the temperature in big, the load becomes a small reading; load = the opposite (all these layouts) => temp = температура крупно, загрузка мелким показанием; load = наоборот (во всех этих раскладках)
+light = a white plate, dark text and pastel cards => light = белая пластина, тёмный текст и пастельные карточки
+Empty = by theme => Пусто = по теме
+Plate color (all but cards) => Цвет пластины (всё, кроме карточек)
+The panel behind the screen (not behind the cards). Empty = by theme (black, or white) => Панель за экраном (не за карточками). Пусто = по теме (чёрная или белая)
+Plate opacity (%) => Непрозрачность пластины (%)
+50 on the dark theme, 85 on the light one. Lower it to see the animated background through the plate; 0 = no plate => 50 на тёмной теме, 85 на светлой. Уменьшите, чтобы видеть анимированный фон сквозь пластину; 0 = без пластины
+0 = still. Above 0 the rings of orbit, the gauges of deck, the bars of console and the colour of the cards flow (needs \"Moving gradients\" on in Screens) => 0 = неподвижно. Выше 0 кольца orbit, шкалы deck, полосы console и цвет карточек текут (нужно включить \"Moving gradients\" в «Экранах»)
+Graphs of the last minutes => Графики последних минут
+Network speed at 100% (MB/s) => Скорость сети при 100% (МБ/с)
+Read fans and sensors from LibreHardwareMonitor => Читать вентиляторы и датчики из LibreHardwareMonitor
+Start LibreHardwareMonitor (as administrator), then Options > Remote Web Server > Run. Nothing happens if it is not running => Запустите LibreHardwareMonitor (от администратора), затем Options > Remote Web Server > Run. Если он не запущен, ничего не происходит
+Address => Адрес
+Seconds between readings => Секунд между чтениями
+CPU fan: part of its name => Вентилятор ЦП: часть его имени
+Empty = automatic. Run trofeo_lcd --lhm-list to see the names => Пусто = автоматически. Запустите trofeo_lcd --lhm-list, чтобы увидеть имена
+Case fans: part of their name => Корпусные вентиляторы: часть их имён
+Pump: part of its name => Помпа: часть её имени
+Motherboard temperature: part of its name => Температура материнской платы: часть её имени
+Folder with the pictures => Папка с картинками
+JPG, PNG, WebP, BMP, GIF. Used by the \"frame\" screen => JPG, PNG, WebP, BMP, GIF. Используется экраном \"frame\"
+Style => Стиль
+mosaic = a tidy collage; polaroid = scattered prints with a white border => mosaic = аккуратный коллаж; polaroid = разбросанные снимки с белой рамкой
+Pictures on screen => Картинки на экране
+Seconds between changes => Секунд между сменами
+Every time ONE picture is replaced => Каждый раз меняется ОДНА картинка
+Order => Порядок
+Transition => Переход
+slide = a wipe (mosaic) or a print dropping in (polaroid) => slide = затирка (mosaic) или падение снимка (polaroid)
+Include subfolders => Включая подпапки
+Look for new pictures every (s) => Искать новые картинки каждые (сек)
+blur = the current picture, blurred and dark; global = the normal background of the program => blur = текущая картинка, размытая и тёмная; global = обычный фон программы
+Darken the blurred background (%) => Затемнение размытого фона (%)
+Gap between pictures => Промежуток между картинками
+Left side => Левая сторона
+The tiles in the left column (top strip on a portrait screen) => Плитки в левой колонке (верхняя полоса на вертикальном экране)
+Right side => Правая сторона
+The tiles in the right column (bottom strip on a portrait screen) => Плитки в правой колонке (нижняя полоса на вертикальном экране)
+Width of the sides (%) => Ширина сторон (%)
+Their look comes from the Tiles section (theme, colors, font) => Их вид берётся из раздела «Плитки» (тема, цвета, шрифт)
+Show only these => Показывать только эти
+Empty = everything is shown => Пусто = показывается всё
+Hide these => Скрыть эти
+Show the name of the processor => Показывать имя процессора
+Adds the model (for example Ryzen 7 9800X3D) to the CPU label of tiles, deck, cards, orbit, console and the classic screens; `{cpu_name}` gives it to your own layouts => Добавляет модель (например Ryzen 7 9800X3D) к подписи ЦП на плитках, deck, cards, orbit, console и классических экранах; `{cpu_name}` даёт её вашим раскладкам
+Show the name of the graphics card => Показывать имя видеокарты
+Adds the model (for example RTX 5070 Ti) to the GPU label; `{gpu_name}` gives it to your own layouts => Добавляет модель (например RTX 5070 Ti) к подписи GPU; `{gpu_name}` даёт её вашим раскладкам
+Style of the names => Стиль имён
+short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (for narrow places) => short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (для узких мест)
+Style of the info block => Стиль информационного блока
+lines = three long lines; list = a vertical list => lines = три длинные строки; list = вертикальный список
+Info block position => Положение информационного блока
+Clock position => Положение часов
+Spectrum position => Положение спектра
+Spectrum width (%) => Ширина спектра (%)
+Spectrum height (%) => Высота спектра (%)
+Spectrum bars => Полосы спектра
+default = green to red by level => default = от зелёного к красному по уровню
+Font of all the text => Шрифт всего текста
+pixel = the blocky 5x7 font; smooth = anti-aliased Poppins, in every screen => pixel = блочный шрифт 5x7; smooth = сглаженный Poppins на всех экранах
+Weight of the smooth font => Насыщенность сглаженного шрифта
+auto = bolder for small text, lighter for big text => auto = жирнее для мелкого текста, легче для крупного
+A whole look in one line (background, colors, panel opacity). It only gives defaults: whatever you set yourself wins over the theme => Весь вид одной строкой (фон, цвета, непрозрачность панели). Она задаёт только значения по умолчанию: всё ваше собственное важнее темы
+Info text => Информационный текст
+Big clock => Большие часы
+Panel behind the text => Панель за текстом
+Panel behind the clock => Панель за часами
+Time format => Формат времени
+12h = 2:05 PM instead of 14:05, on every clock of the program => 12h = 2:05 PM вместо 14:05 на всех часах программы
+Show AM / PM => Показывать AM / PM
+Fade between screens (ms, 0 = off) => Затухание между экранами (мс, 0 = выкл)
+when the screen changes (layout rotation, music, gaming) the old picture melts into the new one; 0 = a plain cut, which costs nothing => при смене экрана (поворот раскладок, музыка, игры) старая картинка тает в новую; 0 = простая склейка, ничего не стоит
+Fade style => Стиль затухания
+cross = the pictures dissolve into each other; black = fade out to black, then fade in => cross = картинки растворяются друг в друга; black = затемнение в чёрный, затем появление
+Clock size => Размер часов
+Date size => Размер даты
+Network unit => Единица сети
+RAM unit => Единица ОЗУ
+Decimals in percentages => Знаков после запятой в процентах
+Several = they rotate => Несколько = они чередуются
+Seconds per style => Секунд на стиль
+Unset = the color of \"Spectrum bars\" => Не задано = цвет из «Полосы спектра»
+Own gradient => Свой градиент
+2 or more colors, quiet to loud => 2 или более цвета, от тихого к громкому
+Rainbow speed (°/s) => Скорость радуги (°/с)
+Gain (dB) => Усиление (дБ)
+Makes every spectrum (the main one, the music screens and the free layouts) taller or shorter => Делает каждый спектр (основной, музыкальные экраны и свободные раскладки) выше или ниже
+Compressor => Компрессор
+0 = off. Higher lifts the quiet parts towards the loud ones, so the bars move less between soft and loud => 0 = выкл. Больше поднимает тихие части к громким, поэтому полосы меньше двигаются между тихим и громким
+Follow the volume => Следовать за громкостью
+On: the bars always use the whole height, however low the volume. Off: they are as loud as the music is (then the gain matters) => Вкл: полосы всегда используют всю высоту, какой бы тихой ни была громкость. Выкл: они такие же громкие, как музыка (тогда важно усиление)
+Show the FPS => Показывать FPS
+Adds \"FPS 144\" to the info block of the standard screens (default, default2) while a game gives FPS; nothing shows when no game runs. With the automatic gaming screen on, the screen changes while you play (gaming_screen = false keeps yours) => Добавляет \"FPS 144\" к информационному блоку стандартных экранов (default, default2), пока игра даёт FPS; когда игры нет — ничего не показывается. При включённом автоигровом экране экран меняется во время игры (gaming_screen = false оставляет ваш)
+Show the \"NOW PLAYING\" label => Показывать надпись \"NOW PLAYING\"
+Width of the track (%) => Ширина дорожки (%)
+While a track plays: cover, title, progress bar and spectrum => Пока играет трек: обложка, название, полоса прогресса и спектр
+Design of the music screen => Дизайн музыкального экрана
+classic = the card with cover, text and spectrum; vinyl = a spinning record and tonearm; poster = huge title; minimal = only the title; radial = rays around the cover; equalizer = LED bars; wave = soft waves; cassette = a tape with turning reels; vu = analogue meters => classic = карточка с обложкой, текстом и спектром; vinyl = вращающаяся пластинка с тонармом; poster = огромное название; minimal = только название; radial = лучи вокруг обложки; equalizer = LED-полосы; wave = мягкие волны; cassette = кассета с вращающимися шпулями; vu = аналоговые шкалы
+Background brightness => Яркость фона
+Blur => Размытие
+Blurred cover fit => Вписанность размытой обложки
+Progress bar and times => Полоса прогресса и время
+Spectrum color => Цвет спектра
+Classic card only. cover, main, a color, several colors, or palette names => Только классическая карточка. cover, main, цвет, несколько цветов или имена палитр
+Small info at the bottom => Мелкая информация снизу
+In the new designs (not classic) => В новых дизайнах (не classic)
+Album name => Имя альбома
+Under the artist, in the new designs => Под исполнителем, в новых дизайнах
+Glow around the cover and the title (%) => Свечение вокруг обложки и названия (%)
+Used by the new designs instead of the colors taken from the cover (equalizer, vu and cassette have colors of their own) => Используется новыми дизайнами вместо цветов, взятых из обложки (у equalizer, vu и cassette свои цвета)
+Empty = white => Пусто = белый
+Pixel game under the clock => Пиксельная игра под часами
+Hero => Герой
+Height (%) => Высота (%)
+Coin counter => Счётчик монет
+City => Город
+Empty = found from the internet address => Пусто = определяется по интернет-адресу
+Unit => Единица
+Holidays of => Праздники страны
+auto = the country of the weather place, else the one of the screen language => auto = страна места погоды, иначе страна языка экрана
+Week begins on => Неделя начинается с
+Own days (MM-DD, ...) => Свои дни (ММ-ДД, ...)
+Marked like holidays, every year: 12-24, 08-15 => Отмечаются как праздники, каждый год: 12-24, 08-15
+Weather bar => Полоса погоды
+A thin strip with the weather, the next days, the date and the clock on tiles, deck, orbit, cards and the other screens => Тонкая полоса с погодой, следующими днями, датой и часами на плитках, deck, orbit, cards и других экранах
+Date => Дата
+Next days => Следующие дни
+Opacity of the background (%) => Непрозрачность фона (%)
+0 = see-through => 0 = прозрачно
+Background color => Цвет фона
+Empty = dark for white text, white for black text => Пусто = тёмный для белого текста, белый для чёрного
+Height (% of the short side) => Высота (% короткой стороны)
+Cozy: moving objects => Уют: движущиеся объекты
+false = every cozy scene is a still picture (the lightest) => false = каждая уютная сцена — неподвижная картинка (самый лёгкий вариант)
+Fire => Огонь
+String lights => Гирлянда
+Smoke from the chimneys => Дым из труб
+Fireflies glow and wander => Светлячки светятся и блуждают
+Flying cars => Летающие машины
+The sea ripples => Море колышется
+The northern lights sway => Северное сияние качается
+Bubbles rise => Пузырьки поднимаются
+Fish swim => Рыбы плавают
+The little train runs => Паровозик едет
+Falling snow => Падающий снег
+The fire follows the CPU load => Огонь следует за нагрузкой ЦП
+Frames a second while something moves => Кадров в секунду, пока что-то движется
+Sources => Источники
+RSS/Atom addresses, text addresses or files, comma-separated => Адреса RSS/Atom, текстовые адреса или файлы, через запятую
+Refresh every (minutes) => Обновлять каждые (мин)
+Panel behind => Панель позади
+Width (%) => Ширина (%)
+Address of Pi-hole => Адрес Pi-hole
+For example http://192.168.1.2:8080 (the address you open in the browser, without /admin). Empty = no Pi-hole. Needs Pi-hole version 6. Then use layout = pihole, or a pihole panel or tile, or {pihole_...} in your own layouts => Например http://192.168.1.2:8080 (адрес, который вы открываете в браузере, без /admin). Пусто = нет Pi-hole. Нужна версия Pi-hole 6. Затем используйте layout = pihole или панель/плитку pihole, или {pihole_...} в своих раскладках
+Password (app password) => Пароль (пароль приложения)
+Pi-hole: Settings > Web interface / API > Configure app password. Empty = Pi-hole has no password. It stays in this file in clear text => Pi-hole: Settings > Web interface / API > Configure app password. Пусто = у Pi-hole нет пароля. Он лежит в этом файле открытым текстом
+Refresh every (seconds) => Обновлять каждые (сек)
+The session of the login is kept and used again; the program logs in again only when Pi-hole says it has expired => Сессия входа сохраняется и используется снова; программа входит заново только когда Pi-hole скажет, что она истекла
+Wait for an answer (seconds) => Ждать ответ (сек)
+Silence threshold => Порог тишины
+Lower = the spectrum reacts to quieter sound => Меньше = спектр реагирует на более тихий звук
+Sound to listen to => Какой звук слушать
+Empty = what the computer plays (the default output). Windows: part of the name of an output or of an input (a microphone, a line in), as in the sound settings. Linux: the name of a PulseAudio/PipeWire source (pactl list short sources) => Пусто = то, что играет компьютер (выход по умолчанию). Windows: часть имени выхода или входа (микрофон, линейный вход), как в настройках звука. Linux: имя источника PulseAudio/PipeWire (pactl list short sources)
+Quiet time before idle (ms) => Время тишины перед покоем (мс)
+Frame rate cap (0 = none) => Потолок частоты кадров (0 = нет)
+Caps the frame rate of every screen and animation. 0 = no cap: the usual adaptive rate. => Ограничивает частоту кадров каждого экрана и анимации. 0 = без ограничения: обычная адаптивная частота.
+Sensor refresh interval (ms) => Интервал опроса датчиков (мс)
+How often CPU, memory, GPU, network and disk are read. Higher values use less CPU. => Как часто читаются ЦП, память, GPU, сеть и диск. Большие значения дают меньше нагрузки на ЦП.
+Spectrum analyses per second (0 = every frame) => Анализов спектра в секунду (0 = каждый кадр)
+0 = the spectrum is recomputed on every frame (default). 5-60 = at most that many times a second; the audio capture stays continuous. => 0 = спектр пересчитывается на каждом кадре (по умолчанию). 5-60 = не чаще этого числа раз в секунду; захват звука остаётся непрерывным.
+Name of the processor (empty = found by itself) => Имя процессора (пусто = найдётся само)
+Only when the one found is wrong or you want another text; it is used where the name is shown => Только если найденное неверно или нужен другой текст; используется там, где показывается имя
+Name of the graphics card (empty = found by itself) => Имя видеокарты (пусто = найдётся само)
+GPU usage from => Загрузка GPU из
+auto = the Radeon driver's own figure (what the Radeon software shows), else the Windows counter; windows = always the Windows counter (3D engines only) => auto = собственная цифра драйвера Radeon (то, что показывает софт Radeon), иначе счётчик Windows; windows = всегда счётчик Windows (только 3D-движки)
+Divide the driver's FPS by => Делить FPS драйвера на
+Only for the FPS the Radeon driver reports (games where Windows gives no frame events, such as exclusive-fullscreen DX9 games). Some of them read double: set 2 to halve it. 1 = as the driver says => Только для FPS, которые докладывает драйвер Radeon (игры, где Windows не даёт событий кадров, например эксклюзивный полный экран DX9). Некоторые из них считают вдвое: поставьте 2, чтобы уменьшить. 1 = как говорит драйвер
+Start minimised in the tray => Запускать свёрнутым в трей
+Windows. When the program starts, the console window goes away and an icon appears in the tray: a click shows or hides the window, the right button opens a menu (show / hide, exit) => Windows. При запуске консольное окно исчезает и в трее появляется значок: щелчок показывает или скрывает окно, правая кнопка открывает меню (показать / скрыть, выход)
+Which screen is this one (with two or more) => Какой экран это (при двух и более)
+0 = the first screen plugged in. With two or more screens, each has its own configuration file (add them with the Screens bar of this editor, which sets this number for you); `trofeo_lcd --lcd-list` shows the screens and their numbers. If the two screens are the wrong way round, swap the numbers here => 0 = первый подключённый экран. При двух и более экранах у каждого свой конфигурационный файл (добавляйте их панелью «Экраны» этого редактора, она сама ставит этот номер); `trofeo_lcd --lcd-list` показывает экраны и их номера. Если два экрана перепутаны местами, поменяйте номера здесь
+Start the other screens => Запускать другие экраны
+In the file of screen 1: this copy of the program starts a copy for every trofeo-screen2.conf, trofeo-screen3.conf ... next to it, and they end together. Nothing happens without those files => В файле экрана 1: эта копия программы запускает копию для каждого trofeo-screen2.conf, trofeo-screen3.conf ... рядом с ней, и они завершаются вместе. Без этих файлов ничего не происходит
+Tell me when a new version is out => Сообщать о новой версии
+Looks on GitHub at start-up (one small request) and shows a banner at the bottom of the screen if a newer version exists. Nothing is downloaded. => Проверяет GitHub при запуске (один маленький запрос) и показывает баннер внизу экрана, если есть версия новее. Ничего не скачивается.
+Show the banner for (seconds) => Показывать баннер (сек)
+Check again every (hours, 0 = only at start-up) => Проверять снова каждые (часов, 0 = только при запуске)
+Drive the DeepCool display => Управлять дисплеем DeepCool
+DeepCool section => Раздел DeepCool
+The display has a CPU and a GPU section: show one of them, or both in turn (CH170 / CH270 / CH690 DIGITAL) => У дисплея есть разделы ЦП и GPU: показывайте один из них или оба по очереди (CH170 / CH270 / CH690 DIGITAL)
+DeepCool case display shows => Корпусной дисплей DeepCool показывает
+CH170 / CH270 / CH690 DIGITAL: the CPU frequency, the fan speed in RPM (needs LibreHardwareMonitor), or both in turn => CH170 / CH270 / CH690 DIGITAL: частоту ЦП, скорость вентилятора в об/мин (нужен LibreHardwareMonitor) или оба по очереди
+Fan for the RPM => Вентилятор для об/мин
+both = the CPU fan and the case fans in turn => both = вентилятор ЦП и корпусные по очереди
+Seconds before switching => Секунд перед переключением
+Also used to switch between the CPU and GPU sections => Также используется для переключения между разделами ЦП и GPU
+Measure the FPS of games => Измерять FPS игр
+Needs the program started as administrator => Нужно, чтобы программа была запущена от администратора
+Write a performance log => Писать журнал производительности
+Once a minute, a line in trofeo-perf.txt (next to the program) with where the time went: audio, sensors, drawing, USB, FPS events, and the processor and memory of the program. Off = nothing is measured. To find out what makes the processor busy => Раз в минуту строка в trofeo-perf.txt (рядом с программой) о том, куда ушло время: звук, датчики, отрисовка, USB, события FPS, а также процессор и память программы. Выкл = ничего не измеряется. Чтобы узнать, что грузит процессор
+FPS from => FPS из
+auto = the frames counted through Windows events (like PresentMon), else the Radeon driver's figure; etw = only the first; driver = only the Radeon driver's (exclusive fullscreen games). If the number is wrong, run trofeo_lcd.exe --fps-diag as administrator while the game is in front and send the output => auto = кадры, посчитанные по событиям Windows (как PresentMon), иначе цифра драйвера Radeon; etw = только первое; driver = только драйвер Radeon (эксклюзивный полный экран). Если число неверно, запустите trofeo_lcd.exe --fps-diag от администратора, пока игра на переднем плане, и пришлите вывод
+EN => EN
+IT => IT
+Animated background => Анимированный фон
+Screens (layouts) => Экраны (раскладки)
+Gaming screen => Игровой экран
+Steam cover flow => Coverflow Steam
+Deck, Cards, Orbit and Console => Deck, Cards, Orbit и Console
+Digital frame => Цифровая рамка
+Fans and sensors (LibreHardwareMonitor) => Вентиляторы и датчики (LibreHardwareMonitor)
+What to show => Что показывать
+Colors and text => Цвета и текст
+Single items => Отдельные элементы
+Pixel game => Пиксельная игра
+Weather and news => Погода и новости
+Pi-hole => Pi-hole
+Profiles => Профили
+Screen and sensors => Экран и датчики
+Look => Вид
+Music and games => Музыка и игры
+Online => Онлайн
+System => Система
+Share => Поделиться
+Uptime => Время работы
+Time => Время
+Network => Сеть
+Disk => Диск
+Volume => Громкость
+Now playing => Сейчас играет
+Weather => Погода
+FPS (while gaming) => FPS (во время игр)
+CPU load => Загрузка ЦП
+CPU temperature => Температура ЦП
+CPU power => Мощность ЦП
+GPU load => Загрузка GPU
+GPU temperature => Температура GPU
+GPU hot spot => Горячая точка GPU
+GPU power => Мощность GPU
+RAM => ОЗУ
+Pi-hole (blocked queries) => Pi-hole (заблокированные запросы)
+CPU fan (LibreHardwareMonitor) => Вентилятор ЦП (LibreHardwareMonitor)
+Case fans (LibreHardwareMonitor) => Корпусные вентиляторы (LibreHardwareMonitor)
+Pump / AIO (LibreHardwareMonitor) => Помпа / AIO (LibreHardwareMonitor)
+GPU fan => Вентилятор GPU
+All the fans in one tile => Все вентиляторы в одной плитке
+Motherboard temperature => Температура материнской платы
+Disk temperature => Температура диска
+Calendar (the month, today marked, holidays) => Календарь (месяц, сегодня отмечен, праздники)
+Fans (LibreHardwareMonitor) => Вентиляторы (LibreHardwareMonitor)
+Clock, weather and music => Часы, погода и музыка
+Pi-hole (statistics of the network ad blocker) => Pi-hole (статистика сетевого блокировщика рекламы)
+Drives (used space of each drive letter) => Диски (занятое место каждого диска)
+Standard screen (status, spectrum, big clock) => Стандартный экран (статус, спектр, большие часы)
+Standard screen with per-item size/position/color => Стандартный экран с размером/положением/цветом для каждой строки
+CPU and GPU side by side => ЦП и GPU рядом
+CPU and GPU temperatures, big => Температуры ЦП и GPU, крупные
+CPU, GPU, RAM and clock => ЦП, GPU, ОЗУ и часы
+3x2 grid => Сетка 3x2
+Clock in the middle, CPU left, GPU right => Часы в центре, ЦП слева, GPU справа
+Network, disk and RAM => Сеть, диск и ОЗУ
+Current track, big, and clock => Текущий трек, крупно, и часы
+FPS, GPU and temperatures => FPS, GPU и температуры
+CPU only, big => Только ЦП, крупно
+GPU only, big => Только GPU, крупно
+Glass tiles (choose them in the Tiles section) => Стеклянные плитки (выбираются в разделе «Плитки»)
+Instrument columns with graphs (choose them in the Deck, Cards, Orbit and Console section) => Колонки-приборы с графиками (выбираются в разделе «Deck, Cards, Orbit и Console»)
+Colourful cards in a mosaic (see the Deck, Cards, Orbit and Console section) => Яркие карточки в мозаике (см. раздел «Deck, Cards, Orbit и Console»)
+Concentric rings per device (see the Deck, Cards, Orbit and Console section) => Концентрические кольца для каждого устройства (см. раздел «Deck, Cards, Orbit и Console»)
+Console: a bar and a row of tiles, one in focus (see the Deck, Cards, Orbit and Console section) => Console: полоса и ряд плиток, одна в фокусе (см. раздел «Deck, Cards, Orbit и Console»)
+Blueprint: a technical drawing with corner marks, a dot grid and thin graphs (see the Deck, Cards, Orbit and Console section) => Blueprint: технический чертёж с угловыми метками, точечной сеткой и тонкими графиками (см. раздел «Deck, Cards, Orbit и Console»)
+Dots: the history as a histogram of dots (see the Deck, Cards, Orbit and Console section) => Dots: история как гистограмма из точек (см. раздел «Deck, Cards, Orbit и Console»)
+Lanes: one lane per device with value, graph and readings (see the Deck, Cards, Orbit and Console section) => Lanes: по одной дорожке на устройство с значением, графиком и показаниями (см. раздел «Deck, Cards, Orbit и Console»)
+Pillars: a tall capsule per device that fills to its load (see the Deck, Cards, Orbit and Console section) => Pillars: высокая капсула на устройство, заполняющаяся до его загрузки (см. раздел «Deck, Cards, Orbit и Console»)
+Steam library as a cover flow (see the Steam cover flow section) => Библиотека Steam как cover flow (см. раздел «Coverflow Steam»)
+Digital picture frame (the folder is set in the Digital frame section) => Цифровая рамка (папка задаётся в разделе «Цифровая рамка»)
+Weather, big => Погода, крупно
+News headlines, scrolling => Заголовки новостей, бегущей строкой
+Halo: two big rings (CPU, GPU), the clock in the middle, memory below => Halo: два больших кольца (ЦП, GPU), часы в центре, память снизу
+Gauges: four dials, load and temperature of CPU and GPU => Gauges: четыре циферблата, загрузка и температура ЦП и GPU
+Terminal: green-on-black readout, one line per device => Terminal: зелёное по чёрному, по строке на устройство
+Horizon: a huge clock and three thin lines of load => Horizon: огромные часы и три тонкие линии загрузки
+Ribbon: clock, song and weather above a ribbon of readings => Ribbon: часы, трек и погода над лентой показаний
+Atelier: ivory and gold, a light clock and three fine rings => Atelier: слоновая кость и золото, светлые часы и три тонких кольца
+Noir: white on black, a huge light clock and four quiet figures => Noir: белое по чёрному, огромные светлые часы и четыре спокойных числа
+Pearl: cool and airy, the clock inside a fine ring => Pearl: прохладный и воздушный, часы внутри тонкого кольца
+Volt: four loud colour blocks with giant figures => Volt: четыре громких цветных блока с гигантскими числами
+Blaze: CPU in orange and GPU in magenta, giant figures => Blaze: ЦП в оранжевом и GPU в пурпурном, гигантские числа
+Studio: paper and ink, a light spec sheet with one orange accent => Studio: бумага и чернила, светлый лист спецификации с одним оранжевым акцентом
+Board: an airport departure board, every number on a tile => Board: табло аэропорта, каждое число на плитке
+Mineral: dark cards in sage green, a ring and six readings on each => Mineral: тёмные карточки в шалфейно-зелёном, кольцо и шесть показаний на каждой
+Cluster: a car instrument cluster, three big dials => Cluster: автомобильная приборная панель, три больших циферблата
+Swiss: a red block with a huge clock, big black figures on a light page => Swiss: красный блок с огромными часами, крупные чёрные числа на светлой странице
+Dusk: a sunset gradient, a giant light clock, flowing bars => Dusk: градиент заката, гигантские светлые часы, текущие полосы
+Aurora: glass cards on a teal-to-violet gradient, flowing bars => Aurora: стеклянные карточки на градиенте от бирюзового к фиолетовому, текущие полосы
+Carbon: matte black with amber lines, four columns, flowing bars => Carbon: матовый чёрный с янтарными линиями, четыре колонки, текущие полосы
+Eclipse: three concentric rings that shimmer, the clock in the middle => Eclipse: три концентрических кольца, мерцающих в такт, часы в центре
+Ledger: a navy ledger with gold lines, one row per device, flowing bars => Ledger: тёмно-синяя книга с золотыми линиями, по строке на устройство, текущие полосы
+Haiku: a huge light clock, lots of space, one line of readings => Haiku: огромные светлые часы, много воздуха, одна строка показаний
+Peach: a warm light page with three gradient rings => Peach: тёплая светлая страница с тремя градиентными кольцами
+Calendar: the month with today marked and the holidays, the clock, the weather and the next days => Календарь: месяц с отмеченным сегодня и праздниками, часы, погода и следующие дни
+Week: the weather now and the next seven days, with modern icons => Неделя: погода сейчас и следующие семь дней с современными значками
+Winter: a snowy night with a Christmas tree, lights and gifts => Зима: снежная ночь с ёлкой, гирляндами и подарками
+Autumn: a warm sunset with pumpkins and falling leaves => Осень: тёплый закат с тыквами и падающей листвой
+Spring: a bright sky, green hills, clouds and daisies => Весна: яркое небо, зелёные холмы, облака и ромашки
+Summer: a blue sky, a bright sun and the sea => Лето: голубое небо, яркое солнце и море
+Pulse: a big clock over a wide mirrored spectrum => Pulse: большие часы над широким зеркальным спектром
+Radial: the spectrum in a ring around the clock => Radial: спектр кольцом вокруг часов
+Stereo: two rings, the left and the right channel, the clock between => Stereo: два кольца, левый и правый канал, часы между
+Bands: bass, mid and treble, each in a row of its own => Bands: басы, середина и верха, каждая в своём ряду
+Pi-hole ring: one big ring in the middle, queries and blocked on the sides => Pi-hole кольцо: одно большое кольцо в центре, запросы и блокировки по бокам
+Pi-hole console: a pixel-font readout, one line per figure => Pi-hole консоль: показание пиксельным шрифтом, по строке на число
+Pi-hole minimal: the share blocked, huge and light, one quiet line under it => Pi-hole минимальный: доля блокировок, огромная и светлая, одна тихая строка под ней
+Pi-hole light: a light page, figures in ink, one red accent => Pi-hole светлый: светлая страница, числа чернилами, один красный акцент
+Pi-hole flow: three wide bars with flowing colours (blocked, cache, forwarded) => Pi-hole поток: три широкие полосы с текущими цветами (блокировки, кеш, пересылка)
+Cozy winter: a living room with a fireplace, a snowy window and a Christmas tree, the readings placed in the room => Уютная зима: гостиная с камином, заснеженным окном и ёлкой, показания расставлены по комнате
+Cozy village: a snowy Christmas village at night with a little train; the readings are on the signs of the houses => Уютная деревня: заснеженная рождественская деревня ночью с паровозиком; показания — на вывесках домов
+Cozy tree house: a tree house in a big tree at dusk, with fireflies, lanterns and a rope ladder; the readings hang from the branches => Уютный домик на дереве: домик в большом дереве на закате, со светлячками, фонарями и канатной лестницей; показания свисают с веток
+Cozy city: a futuristic city at night with neon billboards that carry the readings and flying cars => Уютный город: футуристический город ночью с неоновыми щитами, несущими показания, и летающими машинами
+Cozy stilt house: a house on stilts over a calm sea at sunset, with a pier, a lantern, a buoy and a boat; the readings hang from the planks => Уютный дом на сваях: дом на сваях над спокойным морем на закате, с причалом, фонарём, буем и лодкой; показания свисают с досок
+Cozy mountain lodge: a log lodge under the northern lights, with snow, pines and a signpost that carries the readings => Уютный горный дом: бревенчатый дом под северным сиянием, со снегом, соснами и указателем, несущим показания
+Cozy undersea house: a glass-dome house on the sea floor, with a yellow submarine, a treasure chest, fish and bubbles; the readings sit on the plates and hulls => Уютный подводный дом: дом со стеклянным куполом на дне моря, с жёлтой субмариной, сундуком, рыбами и пузырьками; показания — на пластинах и корпусах
+Pi-hole: a big ring with the share of blocked queries and the figures in a list => Pi-hole: большое кольцо с долей блокировок и числа в списке
+Pi-hole cards: four cards (queries, blocked, share blocked, domains on the lists) => Pi-hole карточки: четыре карточки (запросы, блокировки, доля блокировок, домены в списках)
+CPU => ЦП
+GPU => GPU
+FPS => FPS
+Margins (pixels) => Поля (пикс)
+Bar colors => Цвета полос
+Cozy scenes => Уютные сцены
+News ticker => Бегущая строка новостей
+Colors from the presets => Цвета из пресетов
+New version notice => Уведомление о новой версии
+Night mode => Ночной режим
+Alerts => Оповещения
+When to switch => Когда переключаться
+Design and readings => Оформление и показания
+The game => Игра
+Library => Библиотека
+Motion and shape => Движение и форма
+Texts => Тексты
+Side columns => Боковые колонки
+Blueprint => Blueprint
+Dots => Dots
+Pillars => Pillars
+16 tiles => 16 плиток

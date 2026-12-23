@@ -1,4 +1,4 @@
-//! Interface strings in multiple languages (en / it / de / es / fr / pt / ua). The
+//! Interface strings in multiple languages (en / it / de / es / fr / pt / ua / ru). The
 //! bitmap font has upper case Latin and Cyrillic letters but no accents: accented letters
 //! are either dropped (Italian, Spanish, French, Portuguese — e.g. "Lunedi'"
 //! keeps the Italian apostrophe-for-accent convention; the others simply
@@ -6,7 +6,8 @@
 //! languages in all-caps/no-diacritics contexts) or spelled out (German
 //! "AE"/"OE"/"UE" for ä/ö/ü, "SS" for ß — the standard substitution used
 //! whenever umlauts aren't available, e.g. on older systems/keyboards).
-//! Ukrainian is written in Cyrillic, which both fonts draw.
+//! Ukrainian and Russian are written in Cyrillic, which both fonts draw. Russian
+//! needs no accents at all, so every Russian string is drawn as it is spoken.
 
 use chrono::{DateTime, Datelike, Local, Weekday};
 use std::sync::atomic::{AtomicU8, Ordering};
@@ -22,6 +23,8 @@ pub enum Lang {
     Pt,
     /// Ukrainian (`ua`; the ISO code `uk` works too).
     Ua,
+    /// Russian (`ru`).
+    Ru,
 }
 
 impl Lang {
@@ -34,12 +37,13 @@ impl Lang {
             "fr" | "fra" | "french" | "francais" | "français" | "francese" => Some(Lang::Fr),
             "pt" | "por" | "portuguese" | "portugues" | "português" | "portoghese" => Some(Lang::Pt),
             "ua" | "uk" | "ukr" | "ukrainian" | "ucraino" | "українська" => Some(Lang::Ua),
+            "ru" | "rus" | "russian" | "русский" => Some(Lang::Ru),
             _ => None,
         }
     }
 
     /// All valid values, for error messages and `--help`.
-    pub const NAMES: &'static str = "en | it | de | es | fr | pt | ua";
+    pub const NAMES: &'static str = "en | it | de | es | fr | pt | ua | ru";
 }
 
 static LANG: AtomicU8 = AtomicU8::new(0);
@@ -71,6 +75,7 @@ pub fn language() -> Lang {
         4 => Lang::Fr,
         5 => Lang::Pt,
         6 => Lang::Ua,
+        7 => Lang::Ru,
         _ => Lang::En,
     }
 }
@@ -243,6 +248,28 @@ const UA: Strings = Strings {
     ],
 };
 
+// Russian, in Cyrillic. "ОЗУ" is how Russian UIs abbreviate RAM; "ВХ"/"ИСХ"
+// (входящий/исходящий = incoming/outgoing) and "Ч"/"З" (чтение/запись = read/write)
+// mirror the other languages' short network and disk labels.
+const RU: Strings = Strings {
+    uptime: "РАБОТАЕТ",
+    mem: "ОЗУ",
+    net: "СЕТЬ",
+    net_down: "ВХ",
+    net_up: "ИСХ",
+    disk: "ДИСК",
+    disk_read: "Ч",
+    disk_write: "З",
+    mute: "БЕЗ ЗВУКА",
+    now_playing: "СЕЙЧАС ИГРАЕТ",
+    need_admin: "ЗАПУСТИТЬ ОТ АДМИНА",
+    weather: "ПОГОДА",
+    news: "НОВОСТИ",
+    weather_conditions: [
+        "ЯСНО", "МАЛО ОБЛАЧНО", "ОБЛАЧНО", "ТУМАН", "МОРОСЬ", "ДОЖДЬ", "СНЕГ", "ГРОЗА",
+    ],
+};
+
 pub fn t() -> &'static Strings {
     match language() {
         Lang::En => &EN,
@@ -252,6 +279,7 @@ pub fn t() -> &'static Strings {
         Lang::Fr => &FR,
         Lang::Pt => &PT,
         Lang::Ua => &UA,
+        Lang::Ru => &RU,
     }
 }
 
@@ -277,6 +305,9 @@ const PT_WEEKDAYS: [&str; 7] = [
 const UA_WEEKDAYS: [&str; 7] = [
     "Понеділок", "Вівторок", "Середа", "Четвер", "П'ятниця", "Субота", "Неділя",
 ];
+const RU_WEEKDAYS: [&str; 7] = [
+    "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье",
+];
 
 const EN_WEEKDAYS_SHORT: [&str; 7] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const IT_WEEKDAYS_SHORT: [&str; 7] = ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"];
@@ -291,6 +322,8 @@ const FR_WEEKDAYS_SHORT: [&str; 7] = ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", 
 const PT_WEEKDAYS_SHORT: [&str; 7] = ["SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM"];
 // The standard Ukrainian 2-letter abbreviations, like German's.
 const UA_WEEKDAYS_SHORT: [&str; 7] = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "НД"];
+// The standard Russian 2-letter abbreviations, like Ukrainian's.
+const RU_WEEKDAYS_SHORT: [&str; 7] = ["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"];
 
 const IT_MONTHS: [&str; 12] = [
     "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto",
@@ -320,6 +353,11 @@ const UA_MONTHS: [&str; 12] = [
     "січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня",
     "вересня", "жовтня", "листопада", "грудня",
 ];
+// Genitive, as Russian writes a date ("21 января 2026"), and lower case.
+const RU_MONTHS: [&str; 12] = [
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+];
 
 const EN_MONTHS: [&str; 12] = [
     "January", "February", "March", "April", "May", "June", "July", "August",
@@ -329,6 +367,11 @@ const EN_MONTHS: [&str; 12] = [
 const UA_MONTHS_NOM: [&str; 12] = [
     "Січень", "Лютий", "Березень", "Квітень", "Травень", "Червень", "Липень", "Серпень",
     "Вересень", "Жовтень", "Листопад", "Грудень",
+];
+// Nominative, as the title of a calendar page ("Январь 2026").
+const RU_MONTHS_NOM: [&str; 12] = [
+    "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+    "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь",
 ];
 
 /// The name of a month (`month0` 0-11) in the language of the screen, for a calendar title.
@@ -342,6 +385,7 @@ pub fn month_name(month0: u32) -> &'static str {
         Lang::Fr => FR_MONTHS[i],
         Lang::Pt => PT_MONTHS[i],
         Lang::Ua => UA_MONTHS_NOM[i],
+        Lang::Ru => RU_MONTHS_NOM[i],
     }
 }
 
@@ -359,6 +403,7 @@ pub fn weekday(now: &DateTime<Local>) -> String {
         Lang::Fr => FR_WEEKDAYS[wd_index(now.weekday())].to_string(),
         Lang::Pt => PT_WEEKDAYS[wd_index(now.weekday())].to_string(),
         Lang::Ua => UA_WEEKDAYS[wd_index(now.weekday())].to_string(),
+        Lang::Ru => RU_WEEKDAYS[wd_index(now.weekday())].to_string(),
     }
 }
 
@@ -375,6 +420,7 @@ pub fn weekday_short(w: Weekday) -> &'static str {
         Lang::Fr => FR_WEEKDAYS_SHORT[idx],
         Lang::Pt => PT_WEEKDAYS_SHORT[idx],
         Lang::Ua => UA_WEEKDAYS_SHORT[idx],
+        Lang::Ru => RU_WEEKDAYS_SHORT[idx],
     }
 }
 
@@ -388,6 +434,7 @@ pub fn day_month_year(now: &DateTime<Local>) -> String {
         Lang::Fr => format!("{:02} {} {}", now.day(), FR_MONTHS[now.month0() as usize], now.year()),
         Lang::Pt => format!("{:02} {} {}", now.day(), PT_MONTHS[now.month0() as usize], now.year()),
         Lang::Ua => format!("{:02} {} {}", now.day(), UA_MONTHS[now.month0() as usize], now.year()),
+        Lang::Ru => format!("{:02} {} {}", now.day(), RU_MONTHS[now.month0() as usize], now.year()),
     }
 }
 
@@ -401,7 +448,7 @@ mod tests {
     use super::*;
     use chrono::TimeZone;
 
-    const ALL_LANGS: [Lang; 7] = [Lang::En, Lang::It, Lang::De, Lang::Es, Lang::Fr, Lang::Pt, Lang::Ua];
+    const ALL_LANGS: [Lang; 8] = [Lang::En, Lang::It, Lang::De, Lang::Es, Lang::Fr, Lang::Pt, Lang::Ua, Lang::Ru];
     const ALL_WEEKDAYS: [Weekday; 7] = [
         Weekday::Mon, Weekday::Tue, Weekday::Wed, Weekday::Thu, Weekday::Fri, Weekday::Sat, Weekday::Sun,
     ];
@@ -417,6 +464,8 @@ mod tests {
         assert_eq!(Lang::parse("  de  "), Some(Lang::De));
         assert_eq!(Lang::parse("UA"), Some(Lang::Ua));
         assert_eq!(Lang::parse("uk"), Some(Lang::Ua));
+        assert_eq!(Lang::parse("RU"), Some(Lang::Ru));
+        assert_eq!(Lang::parse("  русский  "), Some(Lang::Ru));
         assert_eq!(Lang::parse("klingon"), None);
     }
 

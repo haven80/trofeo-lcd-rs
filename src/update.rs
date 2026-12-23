@@ -139,6 +139,7 @@ pub fn banner_text(lang: crate::i18n::Lang, latest: &str, current: &str) -> Stri
         Fr => format!("NOUVELLE VERSION {latest} DISPONIBLE (VOUS AVEZ LA {current})"),
         Pt => format!("NOVA VERSAO {latest} DISPONIVEL (VOCE TEM A {current})"),
         Ua => format!("ДОСТУПНА НОВА ВЕРСІЯ {latest} (У ВАС {current})"),
+        Ru => format!("ДОСТУПНА НОВАЯ ВЕРСИЯ {latest} (У ВАС {current})"),
     }
 }
 
@@ -189,7 +190,7 @@ mod tests {
     #[test]
     fn banner_is_in_every_language_and_in_capitals() {
         use crate::i18n::Lang::*;
-        for l in [En, It, De, Es, Fr, Pt, Ua] {
+        for l in [En, It, De, Es, Fr, Pt, Ua, Ru] {
             let t = banner_text(l, "2.6.0", "2.5.1");
             assert!(t.contains("2.6.0") && t.contains("2.5.1"), "{t}");
             assert_eq!(t, t.to_uppercase(), "{t}");

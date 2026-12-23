@@ -1,0 +1,732 @@
+Screen test (Trofeo Vision 6.86 and the other 0416:5302 screens)
+Close the vendor program (TRCC) and the main program first. The test shows numbered pictures on the screen; click the number of the one that is upright (readable text, TOP LEFT in the top left corner). The mounting is filled in for you: then press Save.
+Starting the test...
+Look at the screen. The picture changes every 4 seconds; its number is written on it.
+The upright one is:
+Done: the values are filled in above. Press Save.
+Stop the test
+Start the screen test
+trofeo_lcd was not found next to this program.
+none
+Names
+Remove this color
++ color
+your own
+own duration
+Move up
+Remove
++ add a screen
+This arrangement uses names the editor does not know: edit it as text.
+Row
+ring
+A ring instead of a bar
+tall
+Spans two rows (first tile only)
+Remove this tile
++ tile
+remove row
++ row
+no tiles: this side is left to the pictures
++ stacked
+remove column
++ column
+background picture:
+ (drag it into the page too)
+background not included:
+needs a restart of the program
+Back to the default (the line is commented out)
+(not set)
+automatic (the program decides)
+automatic (by level)
+Show
+quotes are not allowed here
+Browse...
+the character # is not allowed in a path
+type the path of the folder
+Opened
+New file: it starts from the example, nothing is saved until you press Save.
+Cannot read the file
+Saved
+Cannot save
+New
+New file from the example (not saved yet).
+Open...
+Open a configuration
+Save
+Save as...
+Reload
+Read the file from the disk again (drops unsaved changes)
+● unsaved changes
+Preview
+Show or hide the picture of the screen (hide it on a small display to have more room)
+File:
+Open this path
+Screens:
+Screen
++ Add a screen
+A new file for one more screen, starting from the settings of this one
+Remove this screen
+The file is renamed (.removed), not deleted
+Which is which?
+Lists the screens that are plugged in and their numbers (lcd_index)
+trofeo_lcd was not found next to the editor.
+this file drives the connected screen no.
+0 is the first
+Screens
+and
+have the same
+only one of them can open that screen. Change the number of one.
+No answer.
+That is the most screens a set can have.
+Cannot create the file
+the new screen
+created from the settings of screen
+change what you like and save; restart trofeo_lcd to start it.
+The file
+is renamed with .removed at the end (nothing is deleted); trofeo_lcd stops using it after a restart.
+Cancel
+a screen was removed
+Cannot remove the file
+Nothing playing
+Music playing (spectrum)
+Music card
+Game running
+turn on "Music card" in the Music section
+screen
+Animate
+Redraws the preview over and over, so animated backgrounds move
+Refresh
+The preview needs trofeo_lcd.exe in the same folder as this program.
+The program says
+Search settings...
+Clear the search
+Settings I changed
+Only the settings that are written in the file
+Raw file
+* needs a restart of trofeo_lcd
+(n) = settings you changed
+go to the section
+Used only when
+Search
+Nothing found. Try another word (for example a color, a size, or the name of a screen).
+settings found, the first 60 are shown: add a word to narrow it down.
+settings found. You can change them here.
+Nothing is set yet: everything is at its default.
+The settings written in your file. The x puts one back to its default.
+Share your design
+Show your screen in the project's gallery on GitHub (you need a GitHub account). Take a picture of what is on the screen now, check it, copy the settings that make up the look, and drop both in the page that opens. Nothing is sent from here: you are the one who posts it.
+The picture is public. Look at it before posting: the title of the song playing, the name of a game, the city of the weather or other names may be on the screen. The preview of this editor uses made-up values instead.
+Done. Look at the picture below.
+The program did not answer. trofeo_lcd must be running with this same configuration file (and be version 2.17 or newer).
+Take a picture of my screen
+Use the preview instead
+Made-up values: nothing personal on it
+waiting for the program...
+Settings of the look
+Only what you changed in the look of the screens. No files, folders, city, sensors or system settings.
+(everything is at its default)
+Copy the settings
+Copied. Paste them (Ctrl+V) in the page.
+Save my look as a theme file to attach
+Writes name.theme.txt next to the picture, and name.background.jpg when the look has a background picture; drag them into the page too (name taken from the box in Your themes, below)
+Theme file saved:
+Open the folder with the picture
+Open the GitHub page
+In the page: drag the picture file into the box for the picture, paste the settings in the box for the settings (or drag the theme file into the box for it, and the background picture into its own box), then send. A background picture is public too: use one you may show.
+See the gallery of the other users
+Import a design
+Paste the settings of a design from the gallery. Only the look is taken: files, folders, the weather city, the sensors and the system settings are never imported, and your own are left as they are. Nothing is saved until you press Save (Reload drops the changes).
+Import
+settings imported
+Left out
+Clear
+Import a theme file...
+Theme file
+ If the post has a background picture, put it in the same folder as the theme file (name.background.jpg) and import the theme again, or use "Background picture..." on the theme below.
+Theme saved:
+settings; use it with  theme = name
+The file name cannot be a theme name: rename the file, or paste its text and give a name.
+or save it as a theme named
+Import as a theme
+Use it with  theme = name  (Theme setting, Colors and text).
+Your profiles
+A profile is a few settings that are laid over this file while it is in use, for example another layout and brightness for gaming. It is a text file in the profiles folder next to this file. Only settings that apply live can be in it. Choosing one here is saved in the profiles folder, not in this file, and trofeo_lcd follows within a second.
+Chosen by hand:
+(nothing: the file decides)
+No profile
+No profile.
+Let the file decide
+Use
+In use:
+Edit
+Open the file
+Name
+Fill with the settings I changed
+Save the profile
+Saved:
+Open the profiles folder
+Your themes
+Save the look you have made as a theme: a small text file in the themes folder next to your configuration file. Then `theme = name` brings it back, and the file (or its text) can be given to anyone, who saves it in the same folder. Only the look is in it: no files, folders, city, sensors or system settings.
+Save my look as a theme
+(no theme of your own yet)
++ background
+Copy the text
+Copied. Paste it in a message; the other person pastes it in Import a design, with a name.
+Background picture...
+Pick a picture to be the background of this theme (made smaller, kept next to the theme file as name.background.jpg)
+Background picture
+Background saved:
+No background
+The background picture of the theme was removed.
+Open the themes folder
+The file as text. Edit freely; the changes apply as you type.
+This screen is not in your list of screens, so the program does not show it yet.
+Add it to the screens
+Unsaved changes
+You have changes that are not saved.
+Discard
+Saved. These settings apply only after trofeo_lcd is restarted:
+A layout with that name exists already.
+Layout builder
+Design a screen of your own: texts with live values, bars, rings, rectangles and pictures, placed anywhere. Drag the boxes, drag the corner to resize, and set the details on the right. Every change is saved at once in the layouts folder; add the layout to your screens and the program shows it (and follows your changes as you make them).
+Layout:
+(choose)
+New layout
+Copy a built-in design
+Open the folder
+Choose a layout, or give a name and press New layout.
+This layout is not in your list of screens, so the program does not show it yet.
+Saved.
+Pine
+Tree
+House
+Mountain
+Cloud
+Lamp post
+Moon
+Sun
+Add:
+Text
+Bar
+Ring
+Rectangle
+Picture
+Spectrum
+Calendar
+Weather icon
+Forecast
+Cozy object
+Cozy scenery
+Undo
+Redo
+Arrows nudge the selected element, Delete removes it, Ctrl+D copies it, Alt while dragging turns the snapping off.
+Elements (the last one is on top)
+Click an element to edit it.
+Details
+Position
+Anchor
+Size
+Text size
+Max width
+0 = no limit; a longer text is made smaller
+Font
+as configured
+auto
+Text inside
+insert a value...
+Shows
+From / to
+back to the usual maximum
+Turns hot at
+Track color
+Gradient to
+The filled part runs from the color to this one
+Flow (s per loop)
+Shape
+row
+column
+circle
+Sound
+L + R
+left
+right
+all
+bass
+mid
+treble
+Bars
+Space between
+Mirrored
+both halves
+Low sounds in the middle, high ones at the edges
+other way
+Down, to the left or inwards
+Hole in the middle
+Start at
+From the first bar's color to this one along the spectrum
+Thickness
+Opacity
+Rounded corners
+Object
+fire
+snow
+string of lights
+little train
+smoke
+fireflies
+flying cars
+sea waves
+northern lights
+bubbles
+fish
+May move
+Still moves only if Cozy animation allows it for this object
+Snow
+Light leaves
+Roof
+Sky behind
+Second color
+own
+Follows the CPU
+The flames grow with the CPU load
+Flakes (0 = by size)
+Cars (0 = 3)
+Puffs (0 = 5)
+Fireflies (0 = by size)
+Cars (0 = by size)
+Rows (0 = by size)
+Curtains (0 = by width)
+Bubbles (0 = by size)
+Fish (0 = by width)
+Tiers (0 = 4)
+Windows (0 = 2)
+Layers (0 = 14)
+Bulbs (0 = by size)
+Layout
+column (one line a day)
+row (one column a day)
+Days
+First day
+Light page
+Darker clouds, for a light background
+Today
+Lines
+Holidays
+File
+Choose a file...
+Color
+(the text color)
+(dark)
+(by level)
+Lock (the mouse does not move it)
+Copy
+Forward
+Backward
+Delete
+Orientation
+landscape = horizontal; portrait = the display is mounted vertically
+Rotate 180°
+If the picture comes out upside down
+Display model
+Unset = recognised automatically when the display is connected
+Own picture size
+Only for unusual panels, e.g. 1920x462
+Mounting of the 6.86 screen
+Trofeo Vision 6.86 (USB 0416:5302): turns the picture by this many degrees for the way the panel is mounted. Use the screen test below (or trofeo_lcd --lcd-test) to find the right value
+Size written for the 6.86
+JPEG screens of the 0416:5302 family (Trofeo Vision 6.86): the size in the frame header is that of the picture sent (raster) or the panel's own (panel). Changed only if --lcd-test shows a partial picture
+Repeat the picture every (ms, 0 = off)
+Screens of the 0416:5302 family: if the whole screen blinks, dims or goes blank between pictures, keep sending the last picture every this many milliseconds, also while the next one is being drawn (try 1). 0 = off
+Pixel order of the small screens
+Only the small 320x240 screens of the 0416:5302 family (RGB565 pictures; not verified on hardware): the byte order of the pixels. Use the screen test to find it
+Brightness
+Dim the screen at night
+Between the two times below the picture is dimmed to the night brightness
+Night starts at (HH:MM)
+Night ends at (HH:MM)
+The night may cross midnight (23:00 to 07:00)
+Night brightness
+Never brighter than the normal brightness
+Alert: seconds above the limit before it shows
+A short spike does not trigger it
+Alert color
+Default red
+Profile in use
+The name of a profile (see below). What the profile says wins over this file. The tray menu, the hotkey and the rules below can change it without touching the file
+Hotkey to go round the profiles
+For example ctrl+alt+p or shift+f9. Empty = none. Needs a restart of trofeo_lcd (Windows)
+Switch by program
+program=profile, comma separated: mygame.exe=gaming, code.exe=work. While that program is in the foreground the profile is used; it goes back 5 seconds after leaving it (Windows)
+Language of the display
+Picture, GIF or video
+jpg, png, bmp, gif or a video (needs ffmpeg)
+Solid color
+Used when there is no picture and no animated background
+Darken the picture
+Fit
+Shift right (px)
+Shift down (px)
+Path of ffmpeg
+Only if ffmpeg.exe is not next to the program
+Effect
+It replaces the picture while on
+Dark or light
+light = a white background (matrix, rain, aquarium, sea, ink, network, globe)
+Water level / number of nodes
+Aquarium and sea: how much of the panel is water. Veil: how many specks of light. Network and globe: how many nodes
+Water level follows
+The water rises and falls with the load of the CPU, the graphics card or the RAM (the level above is then not used)
+Moves with the music
+Taller waves, more light and more ink with the bass (the frame rate goes up to 15)
+Upside down
+The water hangs from the top of the panel; the light and the bubbles go the other way
+Colors
+Several = they rotate. matrix/amber/violet/crimson/snow are for matrix and rain; lagoon/deep/tropical for the aquarium and the sea; network and globe use ice unless you choose
+Own colors
+2 or more colors; used when no palette is chosen, or add "custom" to the palettes
+Speed
+Size of the shapes (%)
+Lower = text easier to read. Unset: 65 for the aquarium and the light variants, 70 for network and globe
+Frames per second
+Lower = lighter on the CPU
+Seconds per palette
+One screen, or several that take turns (each can have its own duration)
+Seconds per screen
+Spectrum over the panels
+Show the audio spectrum on top of a panel while music plays
+Moving gradients on the bars and rings of free layouts
+Some screens (free layouts) have bars whose gradient flows; false keeps them still
+Stay on the first screen while music plays
+Switch to the gaming screen by itself
+When the GPU stays busy the screen changes to the in-game dashboard (FPS, GPU, CPU). Turn it off to keep your own screen (for example a Tiles layout with the FPS) while gaming
+GPU usage that counts as gaming (%)
+Seconds above it before switching
+A short spike on the desktop (a video, a browser) no longer flashes the gaming screen; 0 = at once
+Seconds to stay after the GPU drops
+Design of the in-game screen
+arena = elegant cards with a big FPS; zen = minimal; cockpit = racing dials; tactical = HUD with brackets; neon = synthwave; telemetry = engineer's charts; quest = RPG panels; arcade = pixel retro; classic = the old big squares
+Readings shown
+Up to four, the first one gets the most room
+Big number of CPU and GPU
+load = the usage in big and the temperature small; temp = the opposite
+Graph of the FPS
+In the designs that have one
+Seconds of history
+FPS at the end of the gauges
+Set it to the refresh rate of your monitor
+Temperature that turns red (°C)
+Glow around numbers and lines (%)
+Show the game
+The name of the game, found from the program in the foreground and, for Steam games, from your library
+Facts about the game
+session = time since it started; total = hours played (Steam); resolution = size of the game window; memory = RAM used by the game; store = Steam, Epic, GOG, Xbox
+Show the cover (Steam)
+Where the design has room for it, for games found in your Steam library
+Clock
+Colors from a preset
+default = the colors of the design
+One or more colors, used instead of the design's own
+auto = the font of the design (pixel for arcade)
+Text color
+Empty = the design's own
+Background
+design = the gradient of the design; global = the normal background of the program
+Color(s)
+Darken
+Steam folder
+Empty = found by itself (the Windows registry, then the usual folders). Set it if Steam is somewhere else
+Order of the games
+recent = the last played first
+Only games with a cover
+Steam keeps the covers of the games it has shown in its library; the others get a generated card
+Seconds per game
+Duration of the slide (ms)
+Covers on each side
+Tilt of the side covers (degrees)
+Reflection (%)
+0 = none
+Name of the game
+Hours played and last time
+blur = the cover in the middle, blurred and darkened; global = the normal background of the program (also an animated one)
+Panel opacity
+100 = solid, 0 = see-through (only the border)
+Tiles to show
+Used by the "tiles" screen
+Theme
+Tile color
+Corner radius
+Gap between tiles
+Seconds on the clock
+CPU power at 100% (W)
+GPU power at 100% (W)
+FPS at 100%
+Fan speeds on the CPU tiles
+Adds a line like "CPU 1240 / CASE 780 RPM" to the CPU tiles (needs LibreHardwareMonitor)
+Fan speed at 100% (RPM)
+Background behind the tiles
+global = the normal background of the program
+Tile colors from the color presets
+Every tile gets its own color from these presets, and the colors drift and fade from preset to preset (pick several, or "all"). Empty = every tile has the same color
+Own colors (for "custom")
+Two or more colors, used when "custom" is chosen above
+Seconds per preset
+How long a preset stays before the next one fades in
+Tiles change at different times (%)
+0 = all tiles change preset together; 100 = spread over the whole interval
+All bars
+auto = by level; one color, or two or more for a gradient
+Moving gradient (seconds per loop)
+0 = still. Above 0 the colour of the bars and rings travels along them (needs "Moving gradients" on in Screens)
+Columns
+Layout "deck": instrument columns with a live gauge, a big value, a graph and four readings
+Gauge line on top of each column
+Cards
+Layout "cards": every group is a column, cards in the same group are stacked
+Card opacity (%)
+Lower it to see the background through the cards
+Fan speed in the card
+The fan RPM at the top right of the CPU and GPU cards (needs LibreHardwareMonitor)
+Gap between cards
+CPU card: one bar per thread
+The load of each logical processor next to the CPU value, with the number of cores and threads below
+History graph contrast (%)
+How visible the history graph behind each card is: 0 = hidden, 100 = standard, 400 = strongest
+Devices
+Layout "orbit": a cluster of concentric rings for each (up to 4)
+Clock block on the right
+Legend under the rings
+Tiles
+Layout "console": a row of tiles (up to 7); the one in focus grows and shows the details
+Focus
+rotate = the tiles take turns; load = the busiest one (CPU, GPU, RAM, network, disk); none = no focus, all tiles show their details; or the name of a tile (cpu, gpu, ...) = that one is always in focus
+Seconds per tile
+How long each tile stays in focus
+Bar with names and clock
+The strip on top: the names of the tiles (the one in focus underlined) and the clock
+Panels
+Layout "blueprint": a technical drawing, one framed panel for each (up to 5)
+Frame
+corners = four marks in the corners; box = a thin box; none = no frame
+Dot grid
+Scale under the graph
+Layout "dots": a big value and the history as a histogram of dots (up to 5)
+Rows of dots
+Shape of the dots
+Size of a dot (%)
+How much of its space a dot fills: small = airy, 100 = the dots touch
+Lanes
+Layout "lanes": one lane for each, one under the other (up to 5)
+Graph
+Readings on the right
+Line between the lanes
+Layout "pillars": a tall capsule for each, filled to its load (up to 5)
+Thickness of the capsule (%)
+Of the width of its panel
+Scale marks
+Graph beside the value
+The accent colors of the rings, cards, tiles and graphs (the same presets as the animated backgrounds)
+One or more colors, used instead of the preset
+temp = the temperature in big, the load becomes a small reading; load = the opposite (all these layouts)
+light = a white plate, dark text and pastel cards
+Empty = by theme
+Plate color (all but cards)
+The panel behind the screen (not behind the cards). Empty = by theme (black, or white)
+Plate opacity (%)
+50 on the dark theme, 85 on the light one. Lower it to see the animated background through the plate; 0 = no plate
+0 = still. Above 0 the rings of orbit, the gauges of deck, the bars of console and the colour of the cards flow (needs "Moving gradients" on in Screens)
+Graphs of the last minutes
+Network speed at 100% (MB/s)
+Read fans and sensors from LibreHardwareMonitor
+Start LibreHardwareMonitor (as administrator), then Options > Remote Web Server > Run. Nothing happens if it is not running
+Address
+Seconds between readings
+CPU fan: part of its name
+Empty = automatic. Run trofeo_lcd --lhm-list to see the names
+Case fans: part of their name
+Pump: part of its name
+Motherboard temperature: part of its name
+Folder with the pictures
+JPG, PNG, WebP, BMP, GIF. Used by the "frame" screen
+Style
+mosaic = a tidy collage; polaroid = scattered prints with a white border
+Pictures on screen
+Seconds between changes
+Every time ONE picture is replaced
+Order
+Transition
+slide = a wipe (mosaic) or a print dropping in (polaroid)
+Include subfolders
+Look for new pictures every (s)
+blur = the current picture, blurred and dark; global = the normal background of the program
+Darken the blurred background (%)
+Gap between pictures
+Left side
+The tiles in the left column (top strip on a portrait screen)
+Right side
+The tiles in the right column (bottom strip on a portrait screen)
+Width of the sides (%)
+Their look comes from the Tiles section (theme, colors, font)
+Show only these
+Empty = everything is shown
+Hide these
+Show the name of the processor
+Adds the model (for example Ryzen 7 9800X3D) to the CPU label of tiles, deck, cards, orbit, console and the classic screens; `{cpu_name}` gives it to your own layouts
+Show the name of the graphics card
+Adds the model (for example RTX 5070 Ti) to the GPU label; `{gpu_name}` gives it to your own layouts
+Style of the names
+short = Ryzen 7 9800X3D, RTX 5070 Ti; full = AMD Ryzen 7 9800X3D, NVIDIA GeForce RTX 5070 Ti; model = 9800X3D, RTX 5070 Ti (for narrow places)
+Style of the info block
+lines = three long lines; list = a vertical list
+Info block position
+Clock position
+Spectrum position
+Spectrum width (%)
+Spectrum height (%)
+Spectrum bars
+default = green to red by level
+Font of all the text
+pixel = the blocky 5x7 font; smooth = anti-aliased Poppins, in every screen
+Weight of the smooth font
+auto = bolder for small text, lighter for big text
+A whole look in one line (background, colors, panel opacity). It only gives defaults: whatever you set yourself wins over the theme
+Info text
+Big clock
+Panel behind the text
+Panel behind the clock
+Time format
+12h = 2:05 PM instead of 14:05, on every clock of the program
+Show AM / PM
+Fade between screens (ms, 0 = off)
+when the screen changes (layout rotation, music, gaming) the old picture melts into the new one; 0 = a plain cut, which costs nothing
+Fade style
+cross = the pictures dissolve into each other; black = fade out to black, then fade in
+Clock size
+Date size
+Network unit
+RAM unit
+Decimals in percentages
+Several = they rotate
+Seconds per style
+Unset = the color of "Spectrum bars"
+Own gradient
+2 or more colors, quiet to loud
+Rainbow speed (°/s)
+Gain (dB)
+Makes every spectrum (the main one, the music screens and the free layouts) taller or shorter
+Compressor
+0 = off. Higher lifts the quiet parts towards the loud ones, so the bars move less between soft and loud
+Follow the volume
+On: the bars always use the whole height, however low the volume. Off: they are as loud as the music is (then the gain matters)
+Show the FPS
+Adds "FPS 144" to the info block of the standard screens (default, default2) while a game gives FPS; nothing shows when no game runs. With the automatic gaming screen on, the screen changes while you play (gaming_screen = false keeps yours)
+Show the "NOW PLAYING" label
+Width of the track (%)
+While a track plays: cover, title, progress bar and spectrum
+Design of the music screen
+classic = the card with cover, text and spectrum; vinyl = a spinning record and tonearm; poster = huge title; minimal = only the title; radial = rays around the cover; equalizer = LED bars; wave = soft waves; cassette = a tape with turning reels; vu = analogue meters
+Background brightness
+Blur
+Blurred cover fit
+Progress bar and times
+Spectrum color
+Classic card only. cover, main, a color, several colors, or palette names
+Small info at the bottom
+In the new designs (not classic)
+Album name
+Under the artist, in the new designs
+Glow around the cover and the title (%)
+Used by the new designs instead of the colors taken from the cover (equalizer, vu and cassette have colors of their own)
+Empty = white
+Pixel game under the clock
+Hero
+Height (%)
+Coin counter
+City
+Empty = found from the internet address
+Unit
+Holidays of
+auto = the country of the weather place, else the one of the screen language
+Week begins on
+Own days (MM-DD, ...)
+Marked like holidays, every year: 12-24, 08-15
+Weather bar
+A thin strip with the weather, the next days, the date and the clock on tiles, deck, orbit, cards and the other screens
+Date
+Next days
+Opacity of the background (%)
+0 = see-through
+Background color
+Empty = dark for white text, white for black text
+Height (% of the short side)
+Cozy: moving objects
+false = every cozy scene is a still picture (the lightest)
+Fire
+String lights
+Smoke from the chimneys
+Fireflies glow and wander
+Flying cars
+The sea ripples
+The northern lights sway
+Bubbles rise
+Fish swim
+The little train runs
+Falling snow
+The fire follows the CPU load
+Frames a second while something moves
+Sources
+RSS/Atom addresses, text addresses or files, comma-separated
+Refresh every (minutes)
+Panel behind
+Width (%)
+Address of Pi-hole
+For example http://192.168.1.2:8080 (the address you open in the browser, without /admin). Empty = no Pi-hole. Needs Pi-hole version 6. Then use layout = pihole, or a pihole panel or tile, or {pihole_...} in your own layouts
+Password (app password)
+Pi-hole: Settings > Web interface / API > Configure app password. Empty = Pi-hole has no password. It stays in this file in clear text
+Refresh every (seconds)
+The session of the login is kept and used again; the program logs in again only when Pi-hole says it has expired
+Wait for an answer (seconds)
+Silence threshold
+Lower = the spectrum reacts to quieter sound
+Sound to listen to
+Empty = what the computer plays (the default output). Windows: part of the name of an output or of an input (a microphone, a line in), as in the sound settings. Linux: the name of a PulseAudio/PipeWire source (pactl list short sources)
+Quiet time before idle (ms)
+Frame rate cap (0 = none)
+Caps the frame rate of every screen and animation. 0 = no cap: the usual adaptive rate.
+Sensor refresh interval (ms)
+How often CPU, memory, GPU, network and disk are read. Higher values use less CPU.
+Spectrum analyses per second (0 = every frame)
+0 = the spectrum is recomputed on every frame (default). 5-60 = at most that many times a second; the audio capture stays continuous.
+Name of the processor (empty = found by itself)
+Only when the one found is wrong or you want another text; it is used where the name is shown
+Name of the graphics card (empty = found by itself)
+GPU usage from
+auto = the Radeon driver's own figure (what the Radeon software shows), else the Windows counter; windows = always the Windows counter (3D engines only)
+Divide the driver's FPS by
+Only for the FPS the Radeon driver reports (games where Windows gives no frame events, such as exclusive-fullscreen DX9 games). Some of them read double: set 2 to halve it. 1 = as the driver says
+Start minimised in the tray
+Windows. When the program starts, the console window goes away and an icon appears in the tray: a click shows or hides the window, the right button opens a menu (show / hide, exit)
+Which screen is this one (with two or more)
+0 = the first screen plugged in. With two or more screens, each has its own configuration file (add them with the Screens bar of this editor, which sets this number for you); `trofeo_lcd --lcd-list` shows the screens and their numbers. If the two screens are the wrong way round, swap the numbers here
+Start the other screens
+In the file of screen 1: this copy of the program starts a copy for every trofeo-screen2.conf, trofeo-screen3.conf ... next to it, and they end together. Nothing happens without those files
+Tell me when a new version is out
+Looks on GitHub at start-up (one small request) and shows a banner at the bottom of the screen if a newer version exists. Nothing is downloaded.
+Show the banner for (seconds)
+Check again every (hours, 0 = only at start-up)
+Drive the DeepCool display
+DeepCool section
+The display has a CPU and a GPU section: show one of them, or both in turn (CH170 / CH270 / CH690 DIGITAL)
+DeepCool case display shows
+CH170 / CH270 / CH690 DIGITAL: the CPU frequency, the fan speed in RPM (needs LibreHardwareMonitor), or both in turn
+Fan for the RPM
+both = the CPU fan and the case fans in turn
+Seconds before switching
+Also used to switch between the CPU and GPU sections
+Measure the FPS of games
+Needs the program started as administrator
+Write a performance log
+Once a minute, a line in trofeo-perf.txt (next to the program) with where the time went: audio, sensors, drawing, USB, FPS events, and the processor and memory of the program. Off = nothing is measured. To find out what makes the processor busy
+FPS from
+auto = the frames counted through Windows events (like PresentMon), else the Radeon driver's figure; etw = only the first; driver = only the Radeon driver's (exclusive fullscreen games). If the number is wrong, run trofeo_lcd.exe --fps-diag as administrator while the game is in front and send the output
+EN
+IT
