@@ -961,7 +961,7 @@ fn tiles_inner(ui: &mut egui::Ui, ed: &mut Ed, key: &str, l: Lang) {
             ed.set(key, &tiles_to_string(&rows));
         }
     }
-    ui.label(RichText::new(format!("{total} / 16 tiles")).weak().small());
+                ui.label(RichText::new(format!("{total} / {}", tr(l, "16 tiles", "16 piastrelle"))).weak().small());
 }
 
 /// One column of tiles (`frame_left` / `frame_right`): a row of choices, possibly none.
@@ -1120,10 +1120,10 @@ fn pick_file(title: &str, start: Option<&Path>) -> Option<PathBuf> {
     }
 }
 
-fn save_file_dialog(start: &Path) -> Option<PathBuf> {
+fn save_file_dialog(l: Lang, start: &Path) -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        let mut d = rfd::FileDialog::new().set_title("Save").add_filter("trofeo.conf", &["conf", "config"]).set_file_name("trofeo.conf");
+    let mut d = rfd::FileDialog::new().set_title(tr(l, "Save", "Salva")).add_filter("trofeo.conf", &["conf", "config"]).set_file_name("trofeo.conf");
         if let Some(dir) = start.parent() {
             d = d.set_directory(dir);
         }
@@ -1608,7 +1608,7 @@ impl App {
                 self.save();
             }
             if ui.button(tr(l, "Save as...", "Salva con nome...")).clicked() {
-                if let Some(p) = save_file_dialog(&self.path) {
+                if let Some(p) = save_file_dialog(l, &self.path) {
                     self.save_to(&p);
                 }
             }
