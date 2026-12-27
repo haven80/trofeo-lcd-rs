@@ -1,0 +1,12 @@
+# processes
+rect  x=0 y=0 w=100 h=100 color=#0A0B0D opacity=80
+text  x=50 y=5.5 anchor=c size=15 font=smooth weight=light color=#F4F4F5 text="{time_short}"
+text  x=50 y=10.5 anchor=c w=88 size=5 font=smooth weight=regular color=#8B8F96 text="{date}"
+text  x=50 y=14 anchor=c w=88 size=6 font=smooth weight=light color=#C9CBCF text="CPU {cpu}   RAM {ram}"
+rect  x=6 y=17 w=88 h=0.15 color=#2A2C31 opacity=100
+rect  x=6 y=20 w=88 h=0.2 color=#55C8FF opacity=100
+text  x=6 y=21.5 anchor=tl size=7 font=smooth weight=medium color=#55C8FF text="TOP CPU"
+procs x=6 y=26 w=88 h=28 sort=cpu count=5 font=smooth color=#F4F4F5 color2=#55C8FF back=#23252A
+rect  x=6 y=58 w=88 h=0.2 color=#FF6FA8 opacity=100
+text  x=6 y=59.5 anchor=tl size=7 font=smooth weight=medium color=#FF6FA8 text="TOP RAM"
+procs x=6 y=64 w=88 h=28 sort=ram count=5 font=smooth color=#F4F4F5 color2=#FF6FA8 back=#23252A

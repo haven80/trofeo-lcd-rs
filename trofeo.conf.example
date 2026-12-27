@@ -424,6 +424,15 @@ language = en
 # pillars_width = 24                    # thickness of the capsule, % of the width of its panel (8-60)
 # pillars_ticks = true                  # the marks of the scale beside the capsule
 # pillars_graph = true                  # the graph beside the value
+# The programs that use the most (3.20.0): list "top_cpu" and "top_ram" among the panels of any of the layouts above, e.g.
+#   cards = cpu | top_cpu | top_ram | gpu        orbit = cpu, top_cpu, top_ram        pillars = cpu, top_cpu, top_ram
+# or use layout = processes, or the "procs" element in your own layout. Read live by a thread of its own, and only while a screen shows them.
+# top_count = 5                         # how many programs (1-10; the panels draw up to 5)
+# top_interval = 2                      # seconds between two readings (1-30)
+# top_group = true                      # add the processes of the same name up (a browser is dozens of them)
+# top_exclude =                         # names left out, separated by commas, e.g. MsMpEng, Memory Compression
+# top_cpu_of = pc                       # pc = % of the whole processor (like the Task Manager) | core = % of one core
+# top_hide_names = false                # show PROGRAM 1, PROGRAM 2 ... instead of the names (for a screen shown on video)
 # For all of them:
 # dash_palette = default                # accent colours (try midnight, dusk, mint with the console layout): default or a preset of the animated backgrounds
 # dash_colors = #A76BFF, #38C6F4, #FF6FB1   # or your own colours (used instead of the preset)

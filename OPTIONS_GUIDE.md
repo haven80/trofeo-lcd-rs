@@ -1364,6 +1364,7 @@ ring  x=80 y=62 w=30 h=70 anchor=c value=gpu text="{gpu}"
 - `rect`: `w`, `h`, `color`, `opacity` (0-100) and `radius` (rounded corners, 0-50, a % of the shorter side; 50 is a pill).
 - `calendar`, `weather`, `forecast`: the month, the weather now and the next days. See [Calendar and weather](#calendar-and-weather).
 - `cozy`: a fire, falling snow, a string of lights, smoke, fireflies, flying cars, sea waves, the northern lights, bubbles, fish or a little train. See [Cozy scenes](#cozy-scenes).
+- `procs`: the programs that use the most processor or memory, live: `sort=cpu` (default) or `sort=ram`, `count` (how many, 0 = `top_count`), `color` (the text), `color2` (the bars), `back` (the track of the bars) and `font`. `w` and `h` are the box of the whole list. See [Top programs](#top-programs-live).
 - `spectrum`: the music spectrum, as a row, a column or a circle, with its own colours, the left or the right channel, or only the bass, the mids or the highs. See [The spectrum in a layout](#the-spectrum-in-a-layout).
 - `image`: `file="C:\Pictures\logo.png"` (a path, or relative to the folder of the configuration file), `w`, `h` (the picture is fitted in), `opacity`. PNG, JPEG, GIF (first frame), BMP, WebP.
 - A mistake is written on the screen with its line number (and in the console), and the rest of your settings keep working. The file is looked at again once a second, so what you save appears at once without a restart.
@@ -1784,8 +1785,8 @@ with `update_check = false`).
 ## Deck, Cards, Orbit and Console
 
 Four more full screens (`layout = deck`, `cards`, `orbit`, `console`), and four quiet ones below ([Blueprint, Dots, Lanes and Pillars](#blueprint-dots-lanes-and-pillars)) that share the same panels and the same `dash_*` look. On a portrait panel (`orientation = portrait`) they stack their parts in a column: one row per device in `deck` and `orbit`, one card under the other in `cards` (the `|` groups are read in order), one tile under the other in `console`. Every key can also be a command-line
-flag and all of them apply live. Panels: `cpu gpu ram fans net disk clock weather music fps pihole drives` (`clock` also shows
-the weather and the playing track; `drives` has one bar per drive letter, filled to how much of it is used). `fans` needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor).
+flag and all of them apply live. Panels: `cpu gpu ram fans net disk clock weather music fps pihole drives top_cpu top_ram` (`clock` also shows
+the weather and the playing track; `drives` has one bar per drive letter, filled to how much of it is used; `top_cpu` and `top_ram` list the programs that use the most, see [Top programs](#top-programs-live)). `fans` needs [LibreHardwareMonitor](#fans-and-sensors-librehardwaremonitor).
 
 ![The fps panel in deck, cards, orbit and console](img/dash-fps.png)
 
@@ -1854,9 +1855,32 @@ dash_plate = 35            # see the aurora through a white veil
 When the cards are see-through (below 65 on the dark theme) their text turns white, since what is behind them is the dark background.
 
 
+## Top programs (live)
+
+Which program is eating the processor, or the memory, right now? Three ways to show it:
+
+- the panels **`top_cpu`** and **`top_ram`**, listed like any other panel of `deck`, `cards`, `orbit`, `console`, `blueprint`, `dots`, `lanes` and `pillars` (`cards = cpu | top_cpu | top_ram | gpu`, `orbit = cpu, top_cpu, top_ram`). Where there is room they draw up to five rows with a bar under each name; where there is not (the rings of `orbit`, a narrow lane) the first program is the big text and the others are small readings;
+- the **`procs`** element of a free layout and of the visual builder (*Top programs*), with its own size, colours and font: `procs x=54 y=22 w=42 h=66 sort=ram count=5 color2=#FF6FA8`;
+- the screen **`layout = processes`** (also for a portrait screen): the clock and the two lists.
+
+![The programs that use the most, in the cards](img/dash-top.png)
+
+The processes are read by a thread of its own (`top-procs` in the `perf_log`), every `top_interval` seconds and only while a screen shows one of the lists; when none does, nothing is read. The processes of the same name are added up (a browser is dozens of them), and the idle process is never listed. Memory is what the process holds in RAM now (the working set on Windows, which can differ a little from the figure the Task Manager shows). CPU is a change between two readings, so the first list after the screen starts to show it is empty for a second or so.
+
+| Key | What it does | Default |
+|---|---|---|
+| `top_count` | how many programs, 1-10 (the panels draw up to 5, the `procs` element up to 10) | `5` |
+| `top_interval` | seconds between two readings, 1-30 | `2` |
+| `top_group` | `true`/`false`: add the processes of the same name up | `true` |
+| `top_exclude` | names left out, separated by commas, with or without `.exe` (`MsMpEng, Memory Compression`) | empty |
+| `top_cpu_of` | `pc`: the CPU in % of the whole processor, like the Task Manager; `core`: in % of one core (it can pass 100) | `pc` |
+| `top_hide_names` | `true`/`false`: show `PROGRAM 1`, `PROGRAM 2` ... instead of the names, for a screen that is shown on video | `false` |
+
+All of them apply live, and are in the editor under *Deck, Cards, Orbit and Console*.
+
 ## Blueprint, Dots, Lanes and Pillars
 
-Four quiet screens of the same family as [Deck, Cards, Orbit and Console](#deck-cards-orbit-and-console): `layout = blueprint`, `dots`, `lanes`, `pillars`. They show the same panels (`cpu gpu ram fans net disk clock weather music fps pihole drives`), take their colours, theme, font, history and background from the same `dash_*` keys (`dash_theme`, `dash_palette`, `dash_colors`, `dash_history`, `dash_plate`, `dash_flow`, ...) and stack their parts in a column on a portrait panel. Every key can also be a command-line flag and all of them apply live. In the settings editor they are in the *Deck, Cards, Orbit and Console* section.
+Four quiet screens of the same family as [Deck, Cards, Orbit and Console](#deck-cards-orbit-and-console): `layout = blueprint`, `dots`, `lanes`, `pillars`. They show the same panels (`cpu gpu ram fans net disk clock weather music fps pihole drives top_cpu top_ram`), take their colours, theme, font, history and background from the same `dash_*` keys (`dash_theme`, `dash_palette`, `dash_colors`, `dash_history`, `dash_plate`, `dash_flow`, ...) and stack their parts in a column on a portrait panel. Every key can also be a command-line flag and all of them apply live. In the settings editor they are in the *Deck, Cards, Orbit and Console* section.
 
 So each of them comes in a black and in a white version: `dash_theme = dark` (black plate, white text) or `light` (white plate, dark text), with any of the colour presets (`dash_palette = ocean`, `sunset`, `mint`, ...) or your own colours (`dash_colors`), and a background of its own (`dash_bg = color | gradient | effect | image`). For a pure black or pure white screen use `dash_bg = color` with `dash_bg_color = #000000` or `#FFFFFF`.
 

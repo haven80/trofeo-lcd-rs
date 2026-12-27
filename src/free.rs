@@ -63,10 +63,12 @@ pub enum Kind {
     /// A cosy object (3.10.0): a fire, falling snow or a string of lights, drawn from shapes and
     /// moving a little when `cozy_animation` allows it.
     Cozy,
+    /// The programs that use the most processor or memory (3.20.0), read live.
+    Procs,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 10] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum, Kind::Calendar, Kind::Weather, Kind::Forecast, Kind::Cozy];
+    pub const ALL: [Kind; 11] = [Kind::Text, Kind::Bar, Kind::Ring, Kind::Rect, Kind::Image, Kind::Spectrum, Kind::Calendar, Kind::Weather, Kind::Forecast, Kind::Cozy, Kind::Procs];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -80,6 +82,7 @@ impl Kind {
             Kind::Weather => "weather",
             Kind::Forecast => "forecast",
             Kind::Cozy => "cozy",
+            Kind::Procs => "procs",
         }
     }
 
@@ -320,6 +323,8 @@ pub struct Element {
     pub react: bool,
     /// Cozy: how many flakes / bulbs (0 = by the size).
     pub count: u32,
+    /// Procs: what the list is sorted by.
+    pub sort: crate::procs::Sort,
 }
 
 impl Element {
@@ -335,6 +340,7 @@ impl Element {
             Kind::Weather => (12.0, 24.0),
             Kind::Forecast => (48.0, 22.0),
             Kind::Cozy => (16.0, 30.0),
+            Kind::Procs => (26.0, 40.0),
         };
         Element {
             kind,
@@ -377,6 +383,7 @@ impl Element {
             anim: true,
             react: true,
             count: 0,
+            sort: crate::procs::Sort::Cpu,
         }
     }
 }
@@ -498,7 +505,7 @@ fn color(key: &str, v: &str) -> Result<Rgb, String> {
 fn parse_line(line: &str) -> Result<Element, String> {
     let w = words(line)?;
     let kind_word = w.first().map(|s| s.to_ascii_lowercase()).unwrap_or_default();
-    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum, calendar, weather, forecast, cozy)"))?;
+    let kind = Kind::parse(&kind_word).ok_or_else(|| format!("'{kind_word}' is not an element (text, bar, ring, rect, image, spectrum, calendar, weather, forecast, cozy, procs)"))?;
     let mut e = Element::new(kind);
     if kind == Kind::Text {
         e.text.clear();
@@ -553,6 +560,13 @@ fn parse_line(line: &str) -> Result<Element, String> {
             "anim" => e.anim = boolean(&k, v)?,
             "react" => e.react = boolean(&k, v)?,
             "count" => e.count = number(&k, v, 0.0, 200.0)? as u32,
+            "sort" => {
+                e.sort = match v.to_ascii_lowercase().as_str() {
+                    "cpu" => crate::procs::Sort::Cpu,
+                    "ram" | "memory" | "mem" => crate::procs::Sort::Ram,
+                    _ => return Err(format!("sort: '{v}' is not cpu or ram")),
+                }
+            }
             "font" => {
                 e.font = Some(match v.to_ascii_lowercase().as_str() {
                     "pixel" => crate::TextFont::Pixel,
@@ -725,13 +739,27 @@ pub fn render_element(e: &Element) -> String {
             s.push_str(&format!(" color2={}", fmt_color(c)));
         }
     }
+    if e.kind == Kind::Procs {
+        if e.sort != d.sort {
+            s.push_str(" sort=ram");
+        }
+        if e.count != 0 {
+            s.push_str(&format!(" count={}", e.count));
+        }
+        if let Some(c) = e.color2 {
+            s.push_str(&format!(" color2={}", fmt_color(c)));
+        }
+        if e.back != d.back {
+            s.push_str(&format!(" back={}", fmt_color(e.back)));
+        }
+    }
     if e.kind == Kind::Ring && e.thick != d.thick {
         s.push_str(&format!(" thick={}", fmt_num(e.thick)));
     }
     if matches!(e.kind, Kind::Rect | Kind::Image) && e.opacity != 100 {
         s.push_str(&format!(" opacity={}", e.opacity));
     }
-    if matches!(e.kind, Kind::Text | Kind::Ring | Kind::Calendar | Kind::Forecast) {
+    if matches!(e.kind, Kind::Text | Kind::Ring | Kind::Calendar | Kind::Forecast | Kind::Procs) {
         match e.font {
             Some(crate::TextFont::Pixel) => s.push_str(" font=pixel"),
             Some(crate::TextFont::Smooth) => s.push_str(" font=smooth"),
@@ -802,6 +830,7 @@ pub const BUILTIN: &[(&str, &str, &str, &str)] = &[
     ("autumn", "Autumn: a warm sunset with pumpkins and falling leaves", "Autunno: un tramonto caldo con zucche e foglie che cadono", include_str!("free_builtin/autumn.layout")),
     ("spring", "Spring: a bright sky, green hills, clouds and daisies", "Primavera: cielo luminoso, colline verdi, nuvole e margherite", include_str!("free_builtin/spring.layout")),
     ("summer", "Summer: a blue sky, a bright sun and the sea", "Estate: cielo azzurro, sole splendente e il mare", include_str!("free_builtin/summer.layout")),
+    ("processes", "Processes: the clock and the programs that use the most processor and memory right now, live", "Processi: l'orologio e i programmi che usano più processore e memoria in questo momento, in tempo reale", include_str!("free_builtin/processes.layout")),
     ("pulse", "Pulse: a big clock over a wide mirrored spectrum", "Pulse: un grande orologio sopra uno spettro speculare a tutta larghezza", include_str!("free_builtin/pulse.layout")),
     ("radial", "Radial: the spectrum in a ring around the clock", "Radial: lo spettro in un anello attorno all'orologio", include_str!("free_builtin/radial.layout")),
     ("stereo", "Stereo: two rings, the left and the right channel, the clock between", "Stereo: due anelli, canale sinistro e destro, l'orologio in mezzo", include_str!("free_builtin/stereo.layout")),
@@ -831,6 +860,7 @@ pub const BUILTIN_PORTRAIT: &[(&str, &str)] = &[
     ("autumn", include_str!("free_builtin/autumn.portrait.layout")),
     ("spring", include_str!("free_builtin/spring.portrait.layout")),
     ("summer", include_str!("free_builtin/summer.portrait.layout")),
+    ("processes", include_str!("free_builtin/processes.portrait.layout")),
     ("gauges", include_str!("free_builtin/gauges.portrait.layout")),
     ("terminal", include_str!("free_builtin/terminal.portrait.layout")),
     ("horizon", include_str!("free_builtin/horizon.portrait.layout")),
@@ -989,6 +1019,17 @@ mod tests {
     }
 
     #[test]
+    fn the_procs_element_round_trips_and_its_sort_is_checked() {
+        let f = parse("procs x=4 y=22 w=42 h=66\nprocs x=54 y=22 w=42 h=66 sort=ram count=3 color=#F4F4F5 color2=#FF6FA8 back=#23252A font=smooth\n").unwrap();
+        assert_eq!(f.elements[0].sort, crate::procs::Sort::Cpu);
+        assert_eq!((f.elements[1].sort, f.elements[1].count), (crate::procs::Sort::Ram, 3));
+        assert_eq!(parse(&render("t", &f)).unwrap(), f);
+        assert!(!f.animated());
+        assert!(parse("procs x=1 y=1 sort=disk\n").unwrap_err().contains("sort"));
+        assert_eq!(Kind::parse("procs"), Some(Kind::Procs));
+    }
+
+    #[test]
     fn the_built_in_screens_of_the_calendar_and_the_week_are_there_in_both_shapes() {
         for name in ["calendar", "week", "winter", "autumn", "spring", "summer", "cozy-winter", "cozy-village", "cozy-treehouse", "cozy-city", "cozy-stilts", "cozy-lodge", "cozy-deep"] {
             assert!(builtin(name).is_some(), "{name}");
@@ -996,6 +1037,16 @@ mod tests {
                 let f = load_builtin_for(name, portrait).unwrap();
                 assert!(f.elements.iter().any(|e| matches!(e.kind, Kind::Calendar | Kind::Forecast)), "{name} {portrait}");
             }
+        }
+    }
+
+    #[test]
+    fn the_processes_screen_is_there_in_both_shapes_with_two_lists() {
+        assert!(builtin("processes").is_some());
+        for portrait in [false, true] {
+            let f = load_builtin_for("processes", portrait).unwrap();
+            let lists: Vec<_> = f.elements.iter().filter(|e| e.kind == Kind::Procs).map(|e| e.sort).collect();
+            assert_eq!(lists, [crate::procs::Sort::Cpu, crate::procs::Sort::Ram], "portrait: {portrait}");
         }
     }
 

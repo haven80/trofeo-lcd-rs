@@ -25,6 +25,8 @@ use std::collections::{HashMap, VecDeque};
 
 /// The DRIVES card of the dash layouts.
 mod drives;
+/// The TOP CPU / TOP RAM cards: the programs that use the most.
+mod top;
 /// `cards_cpu_threads`: one bar per logical processor in the CPU card of `cards`.
 mod cpu_threads;
 /// `blueprint`, `dots`, `lanes` and `pillars`: four quiet layouts.
@@ -60,7 +62,7 @@ pub enum Focus {
 }
 
 impl Focus {
-    pub const NAMES: &'static str = "rotate | load | none | cpu | gpu | ram | fans | net | disk | clock | weather | music | fps | pihole | drives";
+    pub const NAMES: &'static str = "rotate | load | none | cpu | gpu | ram | fans | net | disk | clock | weather | music | fps | pihole | drives | top_cpu | top_ram";
 
     pub fn parse(s: &str) -> Option<Focus> {
         Some(match s.trim().to_ascii_lowercase().as_str() {
@@ -104,10 +106,14 @@ pub enum PKind {
     Fps,
     Pihole,
     Drives,
+    /// The programs that use the most processor.
+    TopCpu,
+    /// The programs that use the most memory.
+    TopRam,
 }
 
 impl PKind {
-    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole, drives";
+    pub const NAMES: &'static str = "cpu, gpu, ram, fans, net, disk, clock, weather, music, fps, pihole, drives, top_cpu, top_ram";
 
     pub fn parse(s: &str) -> Option<PKind> {
         Some(match s.trim().to_ascii_lowercase().replace(['-', ' '], "_").as_str() {
@@ -118,6 +124,8 @@ impl PKind {
             "net" | "network" | "rete" => PKind::Net,
             "disk" | "storage" | "disco" => PKind::Disk,
             "drives" | "volumes" | "partitions" => PKind::Drives,
+            "top_cpu" | "topcpu" | "top_processes_cpu" | "processes_cpu" => PKind::TopCpu,
+            "top_ram" | "topram" | "top_memory" | "top_processes_ram" | "processes_ram" => PKind::TopRam,
             "clock" | "time" | "orologio" => PKind::Clock,
             "weather" | "meteo" => PKind::Weather,
             "music" | "nowplaying" | "now_playing" | "musica" => PKind::Music,
@@ -596,6 +604,8 @@ pub(super) struct Panel {
     pub(super) fan: Option<u32>,
     /// The volumes of the DRIVES card.
     pub(super) drives: Vec<drives::DriveUsage>,
+    /// The programs of the TOP CPU / TOP RAM cards.
+    pub(super) procs: Vec<top::ProcLine>,
     /// Load of each logical processor (CPU card, with `cards_cpu_threads`), and its caption.
     pub(super) cpu_threads: Vec<f32>,
     pub(super) cpu_threads_label: String,
@@ -646,6 +656,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
         text: false,
         fan: None,
         drives: Vec::new(),
+        procs: Vec::new(),
         cpu_threads: Vec::new(),
         cpu_threads_label: String::new(),
     };
@@ -820,6 +831,7 @@ pub(super) fn panel(kind: PKind, d: &WidgetData, hw: &lhm::Readings, s: &Setting
             p.rings.push(Ring { label: "UP".into(), frac: (d.net_kb.1 / (s.net_max as f64 * 1024.0)) as f32 });
         }
         PKind::Drives => drives::fill_panel(&mut p),
+        PKind::TopCpu | PKind::TopRam => top::fill_panel(&mut p, kind, smooth),
         PKind::Disk => {
             p.title = i18n::t().disk.to_string();
             let (v, u) = rate_parts(d.disk_mb.0 * 1024.0);
@@ -1169,6 +1181,10 @@ fn deck_column(p: &mut Painter, c: &Ctx, panel: &Panel, acc: Rgb, (x, y, w, h): 
         deck_clock(p, c, panel, acc, (x, y, w, h), pad, lbase);
         return;
     }
+    if matches!(panel.kind, PKind::TopCpu | PKind::TopRam) {
+        top::draw(p, c, panel, acc, (x, y, h), pad, inner, lbase, lcap, ink, is_light(c.s));
+        return;
+    }
     // hero value (+ graph to its right)
     let graph = graph_data(c, panel);
     let top = lbase + pad * 0.6;
@@ -1315,7 +1331,7 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
     };
     let head = fan_txt.as_deref().unwrap_or(&panel.sub);
     let sub_w = if head.is_empty() { 0.0 } else { p.width(head, lcap * 0.9, W::Regular) };
-    let show_sub = !head.is_empty() && sub_w + pad < inner * 0.6 && panel.kind != PKind::Clock;
+    let show_sub = !head.is_empty() && sub_w + pad < inner * 0.6 && !matches!(panel.kind, PKind::Clock | PKind::TopCpu | PKind::TopRam);
     p.text(x + pad, lbase, &clip(p, &panel.title, lcap, inner - if show_sub { sub_w + pad } else { 0.0 }, lw), lcap, lw, ink, 175);
     if show_sub {
         p.text(x + w - pad - sub_w, lbase, head, lcap * 0.9, W::Regular, ink, if fan_txt.is_some() { 175 } else { 130 });
@@ -1325,6 +1341,10 @@ fn card(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): (f32,
     let stats: Vec<&Stat> = panel.stats.iter().filter(|s| !(hide_fan && s.label == "FAN")).collect();
     if panel.kind == PKind::Drives {
         drives::draw(p, c, panel, idx, (x, y, h), pad, inner, lbase, lcap, ink, light);
+        return;
+    }
+    if matches!(panel.kind, PKind::TopCpu | PKind::TopRam) {
+        top::draw(p, c, panel, ink, (x, y, h), pad, inner, lbase, lcap, ink, light);
         return;
     }
     if panel.kind == PKind::Clock {
@@ -1654,13 +1674,17 @@ fn console_tile(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, focused: bo
     // title, and for the detailed tiles the sub-title at the right
     let head = if detailed { panel.sub.as_str() } else { "" };
     let sub_w = if head.is_empty() { 0.0 } else { p.width(head, lcap * 0.9, W::Regular) };
-    let show_sub = !head.is_empty() && sub_w + pad < inner * 0.55 && panel.kind != PKind::Clock;
+    let show_sub = !head.is_empty() && sub_w + pad < inner * 0.55 && !matches!(panel.kind, PKind::Clock | PKind::TopCpu | PKind::TopRam);
     let title_w = inner - if show_sub { sub_w + pad } else { 0.0 };
     p.text(x + pad, y + pad + lcap, &clip(p, &panel.title, lcap, title_w, lw), lcap, lw, ink, dim);
     if show_sub {
         p.text(x + w - pad - sub_w, y + pad + lcap, head, lcap * 0.9, W::Regular, ink, 160);
     }
     let body_top = y + pad + lcap * 2.0;
+    if matches!(panel.kind, PKind::TopCpu | PKind::TopRam) {
+        top::draw(p, c, panel, col, (x, y, h), pad, inner, y + pad + lcap, lcap, ink, light);
+        return;
+    }
     if panel.text {
         // a title (the music): up to two lines
         let cap = if detailed { (h * 0.085).clamp(11.0, 26.0) } else { (h * 0.065).clamp(10.0, 18.0) };

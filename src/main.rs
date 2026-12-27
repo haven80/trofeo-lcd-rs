@@ -1110,7 +1110,7 @@ fn item_key(key: &str) -> Option<(usize, &str)> {
 }
 
 fn is_override_key(key: &str) -> bool {
-    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key.starts_with("calendar_") || key == "weather_bar" || key.starts_with("cozy_") || key.starts_with("weather_bar_") || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
+    OVERRIDE_KEYS.contains(&key) || item_key(key).is_some() || key == "net_unit" || key == "mem_unit" || key == "ram_unit" || key == "nowplaying_width" || key == "nowplaying_label" || key == "fps_item" || key == "clock_backdrop" || key == "clock_format" || key == "clock_ampm" || key == "theme" || key.starts_with("night_") || key.starts_with("alert_") || key.starts_with("profile") || key == "bar_animation" || key == "screen_fade_ms" || key == "screen_fade_style" || key == "clock_time_size" || key == "clock_date_size" || key == "weather_unit" || key.starts_with("calendar_") || key == "weather_bar" || key.starts_with("cozy_") || key.starts_with("weather_bar_") || key == "ticker_position" || key == "ticker_size" || key == "ticker_color" || key == "ticker_backdrop" || key == "ticker_width" || key == "percent_decimals" || key == "font" || key == "font_weight" || key == "tiles" || key.starts_with("tiles_") || key.starts_with("frame_") || key == "lcd_index" || key == "start_other_screens" || key == "lhm" || key.starts_with("lhm_") || key.starts_with("dash_") || key == "deck" || key == "deck_gauge" || key == "cards" || key.starts_with("cards_") || key == "orbit" || key.starts_with("orbit_") || key == "console" || key.starts_with("console_") || key == "blueprint" || key.starts_with("blueprint_") || key == "dots" || key.starts_with("dots_") || key == "lanes" || key.starts_with("lanes_") || key == "pillars" || key.starts_with("pillars_") || key.starts_with("top_") || key.starts_with("gaming_") || key.starts_with("steam_") || key.starts_with("hid_") || key == "deepcool_source" || key == "deepcool_mode" || key == "deepcool_fan" || key == "deepcool_alternate" || (key.starts_with("tile_") && key.ends_with("_color"))
 }
 
 /// Style for a single item of the info block.
@@ -1337,6 +1337,28 @@ fn parse_ui_options(file: &ConfigFile) -> anyhow::Result<UiOptions> {
             Some(0) => 0,
             Some(1) => 1,
             Some(v) => anyhow::bail!("percent_decimals: must be 0 or 1 (got {v})"),
+        },
+        top: {
+            let d = trofeo_lcd::procs::Options::default();
+            let in_range = |key: &str, lo: u32, hi: u32, def: u32| -> anyhow::Result<u32> {
+                match file.get_u32(key).map_err(|e| anyhow::anyhow!(e))? {
+                    None => Ok(def),
+                    Some(v) if (lo..=hi).contains(&v) => Ok(v),
+                    Some(v) => anyhow::bail!("{key}: must be {lo} to {hi} (got {v})"),
+                }
+            };
+            trofeo_lcd::procs::Options {
+                count: in_range("top_count", 1, 10, d.count)?,
+                interval: in_range("top_interval", 1, 30, d.interval)?,
+                group: file.get_bool("top_group").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(d.group),
+                exclude: trofeo_lcd::procs::parse_exclude(file.get("top_exclude").map(|v| v.trim().to_string()).as_deref().unwrap_or("")),
+                per_core: match file.get("top_cpu_of").map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+                    None | Some("") | Some("pc") | Some("total") => false,
+                    Some("core") | Some("one") => true,
+                    Some(v) => anyhow::bail!("top_cpu_of: '{v}' not valid (pc | core)"),
+                },
+                hide_names: file.get_bool("top_hide_names").map_err(|e| anyhow::anyhow!(e))?.unwrap_or(d.hide_names),
+            }
         },
         clock_backdrop: file.get_bool("clock_backdrop").map_err(|e| anyhow::anyhow!(e))?,
         clock_12h: match file.get("clock_format").map(|v| v.trim().to_ascii_lowercase()).as_deref() {
@@ -3444,6 +3466,7 @@ fn reconnect_screen(lcd: &mut LyLcd, hs: &mut trofeo_lcd::Handshake, index: usiz
 /// tiles, the screen itself (layout / clock / spectrum / music card), the pixel game, the
 /// status lines and the ticker. Nothing is sent to the LCD and no sensor or audio device is opened.
 fn run_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<()> {
+    trofeo_lcd::procs::use_sample_data();
     let fb = render_preview(config, req)?;
     std::fs::write(&req.path, png_save::encode(&fb))
         .map_err(|e| anyhow::anyhow!("cannot write {}: {e}", req.path.display()))?;
@@ -4026,6 +4049,8 @@ struct UiOptions {
     /// a second decimal digit (`37.42%`) reads as noise rather than useful
     /// precision at this size.
     percent_decimals: u8,
+    /// The lists of the programs that use the most (`top_*`).
+    top: trofeo_lcd::procs::Options,
     /// The font of every text of the program: the 5x7 pixel font (default) or anti-aliased Poppins.
     font: trofeo_lcd::TextFont,
     /// Weight of the smooth font (`None` = by text size).
@@ -4134,6 +4159,7 @@ impl Default for UiOptions {
             ticker_backdrop: None,
             ticker_width: 100,
             percent_decimals: 0,
+            top: trofeo_lcd::procs::Options::default(),
             font: trofeo_lcd::TextFont::Pixel,
             font_weight: None,
             layout_hold_on_music: false,
@@ -5226,7 +5252,7 @@ mod layout_tests {
     fn the_calendar_and_week_screens_cost_little_to_draw() {
         let (wd, _, _) = preview_data();
         let mut screen = free_draw::FreeScreen::new();
-        for name in ["calendar", "week", "winter", "autumn", "spring", "summer", "cozy-winter", "cozy-village", "cozy-treehouse", "cozy-city", "cozy-stilts", "cozy-lodge", "cozy-deep"] {
+        for name in ["calendar", "week", "winter", "autumn", "spring", "summer", "processes", "cozy-winter", "cozy-village", "cozy-treehouse", "cozy-city", "cozy-stilts", "cozy-lodge", "cozy-deep"] {
             for (w, h) in [(1920u32, 462u32), (462, 1920)] {
                 let mut fb = Framebuffer::new(trofeo_lcd::Resolution::new(w, h));
                 screen.draw(&mut fb, (0, 0, w, h), name, &wd, ColorMode::Default); // the first frame draws the icons

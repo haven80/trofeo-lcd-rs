@@ -250,6 +250,7 @@ pub const LAYOUT_NAMES: &[(&str, &str, &str)] = &[
     ("autumn", "Autumn: a warm sunset with pumpkins and falling leaves", "Autunno: un tramonto caldo con zucche e foglie che cadono"),
     ("spring", "Spring: a bright sky, green hills, clouds and daisies", "Primavera: cielo luminoso, colline verdi, nuvole e margherite"),
     ("summer", "Summer: a blue sky, a bright sun and the sea", "Estate: cielo azzurro, sole splendente e il mare"),
+    ("processes", "Processes: the clock and the programs that use the most processor and memory right now, live", "Processi: l'orologio e i programmi che usano più processore e memoria in questo momento, in tempo reale"),
     ("pulse", "Pulse: a big clock over a wide mirrored spectrum", "Pulse: un grande orologio sopra uno spettro speculare a tutta larghezza"),
     ("radial", "Radial: the spectrum in a ring around the clock", "Radial: lo spettro in un anello attorno all'orologio"),
     ("stereo", "Stereo: two rings, the left and the right channel, the clock between", "Stereo: due anelli, canale sinistro e destro, l'orologio in mezzo"),
@@ -304,6 +305,8 @@ pub const PANEL_KINDS: &[(&str, &str, &str)] = &[
     ("fps", "FPS (while gaming)", "FPS (mentre giochi)"),
     ("pihole", "Pi-hole (statistics of the network ad blocker)", "Pi-hole (statistiche del blocco pubblicità di rete)"),
     ("drives", "Drives (used space of each drive letter)", "Unità (spazio usato di ogni lettera)"),
+    ("top_cpu", "Top programs by CPU (the ones that use the most processor, live)", "Programmi per CPU (quelli che usano più processore, in tempo reale)"),
+    ("top_ram", "Top programs by memory (the ones that use the most RAM, live)", "Programmi per RAM (quelli che usano più memoria, in tempo reale)"),
 ];
 
 /// Named colors offered as swatches (all of them are understood by the program).
@@ -833,6 +836,30 @@ pub fn fields() -> Vec<Field> {
         .help("Of the width of its panel", "Della larghezza del suo pannello"));
     add(Field::new("pillars_ticks", "dash", "Scale marks", "Tacche della scala", Bool).def("true").group("pillars"));
     add(Field::new("pillars_graph", "dash", "Graph beside the value", "Grafico accanto al valore", Bool).def("true").group("pillars"));
+    add(Field::new("top_count", "dash", "How many programs", "Quanti programmi", int(1, 10))
+        .def("5")
+        .group("top")
+        .help("Rows of the \"top_cpu\" and \"top_ram\" panels and of the \"procs\" element (the panel is drawn with up to 5)", "Righe dei pannelli \"top_cpu\" e \"top_ram\" e dell'elemento \"procs\" (il pannello ne disegna al massimo 5)"));
+    add(Field::new("top_interval", "dash", "Seconds between readings", "Secondi tra le letture", int(1, 30))
+        .def("2")
+        .group("top")
+        .help("The programs are read by a thread of their own, and only while a screen shows them", "I programmi sono letti da un thread a parte, e solo mentre una schermata li mostra"));
+    add(Field::new("top_group", "dash", "Add the processes of a program up", "Somma i processi dello stesso programma", Bool)
+        .def("true")
+        .group("top")
+        .help("A browser is dozens of processes: added up by name it is one row", "Un browser sono decine di processi: sommati per nome sono una riga"));
+    add(Field::new("top_exclude", "dash", "Programs left out", "Programmi esclusi", Text)
+        .def("")
+        .group("top")
+        .help("Names separated by commas, e.g. \"MsMpEng, Memory Compression\" (the idle process is never listed)", "Nomi separati da virgole, ad es. \"MsMpEng, Memory Compression\" (il processo inattivo non compare mai)"));
+    add(Field::new("top_cpu_of", "dash", "CPU is shown as % of", "La CPU è mostrata come % di", Choice(&["pc", "core"]))
+        .def("pc")
+        .group("top")
+        .help("pc = the whole processor (like the Task Manager); core = one core (can pass 100%)", "pc = tutto il processore (come Gestione attività); core = un solo core (può superare 100%)"));
+    add(Field::new("top_hide_names", "dash", "Hide the names of the programs", "Nascondi i nomi dei programmi", Bool)
+        .def("false")
+        .group("top")
+        .help("Shows PROGRAM 1, PROGRAM 2 ... : for a screen that is shown on video", "Mostra PROGRAM 1, PROGRAM 2 ...: per uno schermo che si mostra in video"));
     add(Field::new("dash_palette", "dash", "Colors from a preset", "Colori da un preset", Choice(DASH_PALETTES))
         .def("default")
         .group("look")
@@ -1369,6 +1396,7 @@ pub fn group_title(group: &str) -> (&str, &str) {
         "dots" => ("Dots", "Dots"),
         "lanes" => ("Lanes", "Lanes"),
         "pillars" => ("Pillars", "Pillars"),
+        "top" => ("Top programs", "Programmi in cima"),
         other => (other, other),
     }
 }

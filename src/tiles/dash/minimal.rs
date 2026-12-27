@@ -82,7 +82,7 @@ fn vhair(p: &mut Painter, x: f32, y: f32, h: f32, rgb: Rgb, alpha: u8) {
 
 /// A panel that is text, not a number: the clock, the music, the drives.
 fn is_textual(panel: &Panel) -> bool {
-    panel.text || matches!(panel.kind, PKind::Clock | PKind::Drives)
+    panel.text || matches!(panel.kind, PKind::Clock | PKind::Drives | PKind::TopCpu | PKind::TopRam)
 }
 
 /// The panels without a number: title, then the clock / track / drives.
@@ -97,6 +97,10 @@ fn text_panel(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h):
     p.text(x + pad + lcap * 0.9, lbase, &clip(p, &panel.title, lcap, inner - lcap, W::Medium), lcap, W::Medium, ink, 175);
     if panel.kind == PKind::Drives {
         drives::draw(p, c, panel, idx, (x, y, h), pad, inner, lbase, lcap, ink, is_light(c.s));
+        return;
+    }
+    if matches!(panel.kind, PKind::TopCpu | PKind::TopRam) {
+        top::draw(p, c, panel, acc, (x, y, h), pad, inner, lbase, lcap, ink, is_light(c.s));
         return;
     }
     let tw = if p.font == FontStyle::Smooth { W::Light } else { W::Regular };
@@ -495,6 +499,12 @@ fn lane(p: &mut Painter, c: &Ctx, panel: &Panel, idx: usize, (x, y, w, h): R) {
         if panel.kind == PKind::Drives {
             let line = format!("{}   {}", panel.hero, panel.drives.iter().map(|d| d.name.clone()).collect::<Vec<_>>().join("  "));
             p.text(x, y + h * 0.72, &clip(p, &line, lcap * 1.5, w, W::Regular), lcap * 1.5, W::Regular, ink, 230);
+            return;
+        }
+        if matches!(panel.kind, PKind::TopCpu | PKind::TopRam) {
+            let line = top::one_line(panel);
+            let line = if line.is_empty() { "READING...".to_string() } else { line };
+            p.text(x, y + h * 0.72, &clip(p, &line, lcap * 1.3, w, W::Regular), lcap * 1.3, W::Regular, ink, 230);
             return;
         }
         let cap = if panel.text { (h * 0.26).min(lcap * 2.0) } else { p.fit(&panel.hero, h * 0.4, w * 0.5, tw(p)) };

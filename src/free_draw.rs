@@ -12,6 +12,7 @@ use trofeo_lcd::free::{self, Element, Free, Kind};
 mod spectrum_el;
 mod calendar_el;
 mod cozy_el;
+mod procs_el;
 
 /// The screens of the free layouts: the files read so far and the images loaded for them.
 pub struct FreeScreen {
@@ -149,6 +150,10 @@ impl FreeScreen {
             Kind::Cozy => {
                 let (px, py) = free::place(e, aw, ah, w_px, h_px);
                 cozy_el::draw_cozy(fb, area, e, (ax + px, ay + py, w_px, h_px), wd);
+            }
+            Kind::Procs => {
+                let (px, py) = free::place(e, aw, ah, w_px, h_px);
+                procs_el::draw_procs(fb, area, e, (ax + px, ay + py, w_px, h_px), text_color);
             }
             Kind::Calendar | Kind::Weather | Kind::Forecast => {
                 let (px, py) = free::place(e, aw, ah, w_px, h_px);

@@ -461,6 +461,7 @@ impl Builder {
                     Kind::Weather => tr(l, "Weather icon", "Icona meteo"),
                     Kind::Forecast => tr(l, "Forecast", "Previsioni"),
                     Kind::Cozy => tr(l, "Cozy object", "Oggetto cozy"),
+                    Kind::Procs => tr(l, "Top programs", "Programmi in cima"),
                 };
                 if ui.button(label).clicked() {
                     let mut e = Element::new(k);
@@ -633,6 +634,7 @@ impl Builder {
                     Kind::Weather => "weather icon".to_string(),
                     Kind::Forecast => format!("forecast  {} days", e.days),
                     Kind::Cozy => format!("cozy  {}", e.object.name()),
+                    Kind::Procs => format!("procs  {}", if e.sort == trofeo_lcd::procs::Sort::Cpu { "cpu" } else { "ram" }),
                 };
                 let lock = if self.locked.get(i).copied().unwrap_or(false) { "\u{1F512} " } else { "" };
                 if ui.selectable_label(self.sel == Some(i), format!("{lock}{summary}")).clicked() {
@@ -990,6 +992,49 @@ impl Builder {
                             ui.end_row();
                         }
                     }
+                    if e.kind == Kind::Procs {
+                        use trofeo_lcd::procs::Sort;
+                        ui.label(tr(l, "Sorted by", "Ordinati per"));
+                        egui::ComboBox::from_id_salt("builder_procs_sort")
+                            .selected_text(if e.sort == Sort::Cpu { tr(l, "CPU (processor)", "CPU (processore)") } else { tr(l, "RAM (memory)", "RAM (memoria)") })
+                            .width(190.0)
+                            .show_ui(ui, |ui| {
+                                ui.selectable_value(&mut e.sort, Sort::Cpu, tr(l, "CPU (processor)", "CPU (processore)"));
+                                ui.selectable_value(&mut e.sort, Sort::Ram, tr(l, "RAM (memory)", "RAM (memoria)"));
+                            });
+                        ui.end_row();
+                        ui.label(tr(l, "Programs (0 = top_count)", "Programmi (0 = top_count)"));
+                        ui.add(egui::Slider::new(&mut e.count, 0..=10));
+                        ui.end_row();
+                        ui.label(tr(l, "Bars", "Barre"));
+                        ui.horizontal(|ui| {
+                            let mut on = e.color2.is_some();
+                            if ui.checkbox(&mut on, tr(l, "own", "mio")).changed() {
+                                e.color2 = on.then(|| e.color.unwrap_or((0x55, 0xC8, 0xFF)));
+                            }
+                            if let Some(c) = e.color2.as_mut() {
+                                color_button(ui, c);
+                            }
+                        });
+                        ui.end_row();
+                        ui.label(tr(l, "Track of the bars", "Fondo delle barre"));
+                        color_button(ui, &mut e.back);
+                        ui.end_row();
+                        ui.label(tr(l, "Font", "Carattere"));
+                        ui.horizontal(|ui| {
+                            let name = |f: Option<trofeo_lcd::TextFont>| match f {
+                                None => tr(l, "as configured", "come da configurazione"),
+                                Some(trofeo_lcd::TextFont::Pixel) => "pixel",
+                                Some(trofeo_lcd::TextFont::Smooth) => "smooth",
+                            };
+                            egui::ComboBox::from_id_salt("builder_font3").selected_text(name(e.font)).width(120.0).show_ui(ui, |ui| {
+                                for f in [None, Some(trofeo_lcd::TextFont::Pixel), Some(trofeo_lcd::TextFont::Smooth)] {
+                                    ui.selectable_value(&mut e.font, f, name(f));
+                                }
+                            });
+                        });
+                        ui.end_row();
+                    }
                     if e.kind == Kind::Forecast {
                         ui.label(tr(l, "Layout", "Disposizione"));
                         egui::ComboBox::from_id_salt("builder_fshape")
@@ -1069,6 +1114,7 @@ impl Builder {
                                 ui.label(RichText::new(match e.kind {
                                     Kind::Text => tr(l, "(the text color)", "(il colore del testo)"),
                                     Kind::Rect => tr(l, "(dark)", "(scuro)"),
+                                    Kind::Procs => tr(l, "(the text color)", "(il colore del testo)"),
                                     _ => tr(l, "(by level)", "(secondo il livello)"),
                                 }).weak());
                             }

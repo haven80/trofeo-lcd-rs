@@ -163,8 +163,8 @@ If a feature is nice but heavy, it is made light or it stays out.<br>
 </tr>
 <tr>
 <td width="33%" align="center"><img src="img/layout-summer.png" width="100%" alt="summer"><br><sub><code>layout = summer</code></sub></td>
-<td width="33%"></td>
-<td width="33%"></td>
+<td width="33%" align="center"><img src="img/layout-processes.png" width="100%" alt="processes"><br><sub><code>layout = processes</code></sub></td>
+<td width="33%" align="center"><img src="img/dash-top.png" width="100%" alt="top programs in the cards"><br><sub><code>cards = cpu | top_cpu | top_ram | gpu</code></sub></td>
 </tr>
 <tr>
 <td width="33%" align="center"><img src="img/layout-temps.png" width="100%" alt="temps"><br><sub><code>layout = temps</code></sub></td>
@@ -488,6 +488,7 @@ Texts with live values (`{cpu}`, `{gpu_temp}`, `{song}`, `{weather_temp}` …), 
 
 ## What's new
 
+**3.20.0 — the programs that use the most, live.** The panels `top_cpu` and `top_ram` (the five programs that use the most processor and memory, added up by name) in every dash layout (`deck`, `cards`, `orbit`, `console`, `blueprint`, `dots`, `lanes`, `pillars`), the `procs` element for your own layouts and the visual builder, and the screen `layout = processes`. Read by a thread of its own, only while a screen shows them.<br>
 **3.10.1 — Russian, and a performance log that names the busy thread.** `language = ru` (by Whishp): the screens, the settings editor (an `RU` button) and the Russian holidays; `perf_log` now lists, by name, the threads of the program that use the processor.<br>
 **3.10.0 — cozy scenes and four seasons.** Cozy scenes where the readings live in the scenery (`cozy-winter`, `cozy-village` with a little train, `cozy-treehouse` with fireflies, `cozy-city` with flying cars, `cozy-stilts` on the sea, `cozy-lodge` in the mountains, `cozy-deep` under the sea), the `cozy` element for your own layouts, screens `winter`, `autumn`, `spring` and `summer`, and the temperature of Intel Core processors on Linux.<br>
 **3.8.0 — a calendar, a week of weather, rounded cards.** Screens `calendar` and `week`, modern weather icons, the elements `calendar`, `weather` and `forecast` for your own layouts, a `calendar` tile and the holidays of eight countries. Light on CPU: icons drawn once, nothing from the network.<br>
