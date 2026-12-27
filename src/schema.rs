@@ -1397,6 +1397,7 @@ pub fn group_title(group: &str) -> (&str, &str) {
         "lanes" => ("Lanes", "Lanes"),
         "pillars" => ("Pillars", "Pillars"),
         "top" => ("Top programs", "Programmi in cima"),
+        "names" => ("Names", "Nomi"),
         other => (other, other),
     }
 }

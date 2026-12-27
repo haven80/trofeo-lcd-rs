@@ -523,7 +523,9 @@ impl Builder {
     fn box_of(e: &Element, img: (f32, f32)) -> (f32, f32) {
         match e.kind {
             Kind::Text => {
-                let sample = free::substitute(&e.text, &|_| "00000".to_string());
+                // Measure the text as drawn: literal words are localized for
+                // the current language just like in `free_draw::resolve`.
+                let sample = free::substitute(&trofeo_lcd::i18n::localize_layout_text(&e.text), &|_| "00000".to_string());
                 let sample = if sample.is_empty() { "?".to_string() } else { sample };
                 let size = e.size.max(1);
                 let mut w = Framebuffer::text_width(&sample, size) as f32;

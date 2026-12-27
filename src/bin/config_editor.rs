@@ -789,7 +789,8 @@ fn multi_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, options: &[&str], l: 
     ui.horizontal_wrapped(|ui| {
         for o in options {
             let selected = on.iter().any(|w| w == o) && !(none_set && f.default.is_empty());
-            if ui.selectable_label(selected, *o).clicked() {
+            let shown_o = if l == Lang::Ru { ru::choice_label(o) } else { o };
+            if ui.selectable_label(selected, shown_o).clicked() {
                 let base = if none_set { ed.default_of(f) } else { cur.clone() };
                 let new = toggle_multi(&base, o, options);
                 if new.is_empty() {
@@ -1189,10 +1190,11 @@ fn field_widget(ui: &mut egui::Ui, ed: &mut Ed, f: &Field, l: Lang) {
             }
         }
         Kind::Choice(opts) => {
-            let shown = if eff.is_empty() { tr(l, "(not set)", "(non impostato)").to_string() } else { eff.clone() };
+            let shown = if eff.is_empty() { tr(l, "(not set)", "(non impostato)").to_string() } else if l == Lang::Ru { ru::choice_label(&eff).to_string() } else { eff.clone() };
             egui::ComboBox::from_id_salt(&f.key).selected_text(shown).width(170.0).height(menu_height(ui)).show_ui(ui, |ui| {
                 for o in opts.iter() {
-                    if ui.selectable_label(eff == *o, *o).clicked() {
+                    let shown_o = if l == Lang::Ru { ru::choice_label(o) } else { o };
+                    if ui.selectable_label(eff == *o, shown_o).clicked() {
                         ed.set(&f.key, o);
                     }
                 }
