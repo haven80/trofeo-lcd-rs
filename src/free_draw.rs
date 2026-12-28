@@ -227,9 +227,12 @@ impl FreeScreen {
 
 type Rgb = (u8, u8, u8);
 
-/// A text with its `{...}` filled in.
+/// A text with its `{...}` filled in. The layout's literal words are first
+/// translated for the current language (`i18n::localize_layout_text`, a no-op
+/// outside Russian), so the built-in `.layout` files stay in English on disk
+/// and only the drawn text is localized.
 fn resolve(text: &str, wd: &layouts::WidgetData) -> String {
-    free::substitute(text, &|name| placeholder(name, wd))
+    free::substitute(&crate::i18n::localize_layout_text(text), &|name| placeholder(name, wd))
 }
 
 fn gb(mb: u64) -> String {

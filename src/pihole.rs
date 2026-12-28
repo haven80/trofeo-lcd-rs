@@ -110,6 +110,16 @@ pub enum Status {
 impl Status {
     /// The word shown by `{pihole_status}`.
     pub fn word(&self) -> &'static str {
+        // `{pihole_status}` is substituted after `localize_layout_text`, so the
+        // status words are translated here, in the one place they are made.
+        if crate::i18n::language() == crate::i18n::Lang::Ru {
+            return match self {
+                Status::Waiting => "ОЖИДАНИЕ",
+                Status::Online => "ОНЛАЙН",
+                Status::AuthFailed => "LOGIN?",
+                Status::Offline(_) => "ОФФЛАЙН",
+            };
+        }
         match self {
             Status::Waiting => "WAIT",
             Status::Online => "ONLINE",

@@ -24,7 +24,7 @@ pub(super) fn fill_panel(p: &mut Panel, kind: PKind, smooth: bool) {
     let o = opts().top.clone();
     let sort = if kind == PKind::TopCpu { Sort::Cpu } else { Sort::Ram };
     let view = procs::top(sort, &o, (o.count as usize).min(MAX_ROWS));
-    p.title = if kind == PKind::TopCpu { "TOP CPU" } else { "TOP RAM" }.into();
+    p.title = if kind == PKind::TopCpu { i18n::t().top_cpu } else { i18n::t().top_ram }.into();
     p.lines = Vec::new();
     for (i, row) in view.rows.iter().enumerate() {
         let name = row.label(i, o.hide_names);
