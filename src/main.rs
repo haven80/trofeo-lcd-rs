@@ -3125,7 +3125,8 @@ fn main() -> anyhow::Result<()> {
         };
 
         // Data of the panel layouts (also used by the tiles screen, which paints on `fb`).
-        let widget_data = (game_style.is_some() || (is_idle && active_def.is_some() && !(gaming_mode && ui_show.dashboard))).then(|| layouts::WidgetData {
+        let weather_bar_music = opts().weather_bar.music;
+        let widget_data = (game_style.is_some() || (music_style && weather_bar_music) || (is_idle && active_def.is_some() && !(gaming_mode && ui_show.dashboard))).then(|| layouts::WidgetData {
             cpu_pct: sys.global_cpu_info().cpu_usage(),
             cpu_threads: sys.cpus().iter().map(|c| c.cpu_usage()).collect(),
             cpu_cores: sys.physical_core_count(),
@@ -3185,7 +3186,7 @@ fn main() -> anyhow::Result<()> {
             (0, 0, fb.width(), fb.height())
         };
         // The weather bar (`weather_bar`) takes a strip of the area from the screen drawn here.
-        let bar_on = widget_data.is_some() && (tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some());
+        let bar_on = widget_data.is_some() && (tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some() || (music_style && track.is_some() && weather_bar_music) || (game_style.is_some() && opts().weather_bar.gaming));
         let (screen_area, bar_rect) = if bar_on { tiles::strip::split(&opts().weather_bar, full_area) } else { (full_area, None) };
 // The tiles screen blends its tiles into `fb` itself (they are semi-transparent with
         // rounded, anti-aliased corners, which the keyed `ui` buffer cannot express).
@@ -3201,22 +3202,14 @@ fn main() -> anyhow::Result<()> {
             dash_screen.draw(&mut fb, area, style, wd, color_mode, &o.dash, &o.tiles, &env);
         }
         if let (Some(_), Some(wd)) = (game_style, widget_data.as_ref()) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: None };
             let o = opts();
             let hint = if wd.fps.is_none() && fps_etw::status() == fps_etw::Status::NeedsAdmin { i18n::t().need_admin.to_string() } else { String::new() };
             game_screen.draw(&mut fb, area, wd, game_tracker.info(), &hint, color_mode, &o.game, &o.tiles, &env);
         }
         if let (true, Some(t)) = (music_style, &track) {
-            let area = if composite {
-                (config.margins.left, config.margins.top, ui.width(), ui.height())
-            } else {
-                (0, 0, fb.width(), fb.height())
-            };
+            let area = screen_area;
             let stats = music_screen::Stats {
                 cpu: Some(sys.global_cpu_info().cpu_usage()),
                 cpu_temp: latest_cpu_temp,
@@ -3620,7 +3613,7 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
     } else {
         (0, 0, fb.width(), fb.height())
     };
-    let bar_on = tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some();
+    let bar_on = tiles_now || dash_now.is_some() || frame_now || steam_now || free_name.is_some() || (music_style && o.weather_bar.music) || (game_style.is_some() && o.weather_bar.gaming);
     let (screen_area, bar_rect) = if bar_on { tiles::strip::split(&o.weather_bar, full_area) } else { (full_area, None) };
     if tiles_now {
         let area = screen_area;
@@ -3639,11 +3632,7 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
         tiles::steam_flow::SteamScreen::new().draw(&mut fb, area, lib.as_ref(), color_mode, &o.steam, &env);
     }
     if game_style.is_some() {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let env = tiles::Env { fps: config.active_fps, ffmpeg: config.ffmpeg.as_deref(), effect: &config.ui.effect, secs: Some(req.secs) };
         tiles::game::GameScreen::new().draw(&mut fb, area, &wd, Some(&game_info::GameInfo::sample()), "", color_mode, &o.game, &o.tiles, &env);
     }
@@ -3685,11 +3674,7 @@ fn render_preview(config: &Config, req: &PreviewReq) -> anyhow::Result<Framebuff
     }
 
     if music_style {
-        let area = if composite {
-            (config.margins.left, config.margins.top, ui.width(), ui.height())
-        } else {
-            (0, 0, fb.width(), fb.height())
-        };
+        let area = screen_area;
         let stats = music_screen::Stats {
             cpu: Some(wd.cpu_pct),
             cpu_temp: wd.cpu_temp,
