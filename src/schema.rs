@@ -1133,6 +1133,12 @@ pub fn fields() -> Vec<Field> {
     add(bar(Field::new("weather_bar_color", "online", "Background color", "Colore dello sfondo", Color).help("Empty = dark for white text, white for black text", "Vuoto = scuro per il testo bianco, bianco per il testo nero")));
     add(bar(Field::new("weather_bar_size", "online", "Height (% of the short side)", "Altezza (% del lato corto)", int(5, 25)).def("11")));
     add(bar(Field::new("weather_bar_font", "online", "Font", "Font", Choice(&["smooth", "pixel"])).def("smooth")));
+    add(bar(Field::new("weather_bar_music", "online", "Show on music screen", "Mostra sulla schermata musica", Bool)
+        .def("false")
+        .help("Also show the weather bar on the music layouts", "Mostra la barra del meteo anche sulle schermate musica")));
+    add(bar(Field::new("weather_bar_gaming", "online", "Show on gaming screen", "Mostra sulla schermata gioco", Bool)
+        .def("false")
+        .help("Also show the weather bar on the gaming layouts", "Mostra la barra del meteo anche sulle schermate gioco")));
     add(Field::new("cozy_animation", "layouts", "Cozy: moving objects", "Cozy: oggetti che si muovono", Bool)
         .def("true")
         .group("cozy")

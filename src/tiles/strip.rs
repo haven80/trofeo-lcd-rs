@@ -30,11 +30,15 @@ pub struct Settings {
     pub font: FontStyle,
     /// Height as a % of the shorter side of the screen.
     pub size: u32,
+    /// Also show the bar on the music layouts.
+    pub music: bool,
+    /// Also show the bar on the gaming layouts.
+    pub gaming: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { pos: Pos::Off, clock: true, date: true, days: 3, opacity: 60, black_text: false, color: None, font: FontStyle::Smooth, size: 11 }
+        Settings { pos: Pos::Off, clock: true, date: true, days: 3, opacity: 60, black_text: false, color: None, font: FontStyle::Smooth, size: 11, music: false, gaming: false }
     }
 }
 
@@ -80,6 +84,12 @@ pub fn parse(file: &ConfigFile) -> anyhow::Result<Settings> {
             "pixel" | "normal" | "normale" => FontStyle::Pixel,
             _ => anyhow::bail!("weather_bar_font: '{v}' not valid (smooth | pixel)"),
         };
+    }
+    if let Some(v) = file.get_bool("weather_bar_music").map_err(|e| anyhow::anyhow!(e))? {
+        s.music = v;
+    }
+    if let Some(v) = file.get_bool("weather_bar_gaming").map_err(|e| anyhow::anyhow!(e))? {
+        s.gaming = v;
     }
     Ok(s)
 }

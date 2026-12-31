@@ -1465,6 +1465,8 @@ A thin strip along the top or the bottom of the screen with the weather now (ico
 | `weather_bar_color` | the colour of the background (empty = dark for white text, white for black text) | none |
 | `weather_bar_size` | `5`-`25`: height, % of the short side of the screen | `11` |
 | `weather_bar_font` | `smooth` or `pixel` | `smooth` |
+| `weather_bar_music` | `true`/`false`: also show the bar on the music layouts | `false` |
+| `weather_bar_gaming` | `true`/`false`: also show the bar on the gaming layouts | `false` |
 
 When the screen is too narrow, the bar drops what does not fit: first the conditions, then the days from the last, then the date. Every screen has its own config file, so each one can have its own bar. Music screens are full-panel cards and have no bar.
 

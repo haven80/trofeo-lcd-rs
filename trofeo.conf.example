@@ -637,6 +637,8 @@ language = en
 # weather_bar_color =            # background colour, e.g. #FFFFFF (empty = dark / white by the text)
 # weather_bar_size = 11          # height, 5-25 (% of the short side of the screen)
 # weather_bar_font = smooth      # smooth | pixel
+# weather_bar_music = false      # also show on the music layouts
+# weather_bar_gaming = false     # also show on the gaming layouts
 
 # --- Calendar (3.8.0) -------------------------------------------------------
 # The month calendar (screens "calendar" and "week", the "calendar" tile and the
